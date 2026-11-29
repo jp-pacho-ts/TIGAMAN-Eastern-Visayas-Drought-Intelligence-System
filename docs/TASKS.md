@@ -9,7 +9,7 @@ The full definition of each task (dependencies, owned paths, acceptance criteria
 | OR-03 | Province GeoJSON (geoBoundaries ADM2, PSGC ids) | Orca | READY | Tacloban merge decision (default: merge into Leyte) |
 | BE-01 | FastAPI skeleton, settings, error envelope, /health | Codex | VERIFIED | – |
 | BE-02 | Models + Alembic initial migration | Codex | BACKLOG | BE-01 |
-| BE-03 | packages/climate classify + agreement | Codex | BACKLOG | OR-02 |
+| BE-03 | packages/climate classify + agreement | Codex | REVIEW | OR-02 |
 | BE-04 | Deterministic seed | Codex | BACKLOG | BE-02, BE-03 |
 | BE-05 | Public endpoints | Codex | BACKLOG | BE-04, OR-02 |
 | BE-06 | Prediction providers + endpoints | Codex | BACKLOG | BE-03 |

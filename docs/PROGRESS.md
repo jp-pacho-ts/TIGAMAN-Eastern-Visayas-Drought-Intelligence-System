@@ -19,3 +19,11 @@ Each handover entry gives the task, date, agent, branch, files changed, tests ru
 - From `services/api`, `uv run pytest` reported 9 passed, `uv run ruff check` reported all checks passed, and `uv lock --check` exited 0. Database tests used a mock engine and a missing URL.
 - Skills used include Superpowers writing-plans, executing-plans, test-driven-development, systematic-debugging, and verification-before-completion. The approved implementation plan supplied the design, and T3 had already provisioned the isolated worktree. Consulted official FastAPI and Pydantic Settings documentation.
 - Blockers. None for BE-01. The live database was outside this worktree's verification. Run the scaffold with `uv run uvicorn app.main:app --reload` from `services/api`.
+
+## BE-03 — 2026-11-29 — Codex — `be/BE-03`
+
+- Added `packages/climate/.python-version`, `pyproject.toml`, `uv.lock`, `README.md`, `src/tigaman_climate/__init__.py`, and `tests/test_climate.py`. Updated the BE-03 task row to REVIEW.
+- The package reads the shared drought contract directly from the checkout. The README documents the editable uv path dependency for a future API consumer.
+- From `packages/climate`, `uv run python -m pytest` reported 31 passed, `uv run ruff check` reported all checks passed, and `uv lock --check` exited 0. A separate Python 3.12 uv project imported the editable path dependency and read the contract while running outside the checkout.
+- Skills used include Superpowers writing-plans, executing-plans, test-driven-development, systematic-debugging, and verification-before-completion. The supplied specification defined the design, and T3 provided the isolated worktree. Cross-agent review is pending.
+- Blocker. Windows Application Control blocked the generated launcher used by `uv run pytest` (OS error 4551). Running pytest as a Python module verified the suite.
