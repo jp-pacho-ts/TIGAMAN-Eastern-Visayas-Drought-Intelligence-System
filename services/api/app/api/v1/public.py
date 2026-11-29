@@ -4,6 +4,7 @@ from datetime import date, datetime
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import Connection, func, select
 from sqlalchemy.dialects.postgresql import distinct_on
@@ -11,6 +12,7 @@ from sqlalchemy.orm import Session
 from tigaman_climate import class_label
 
 from app.core.errors import APIError
+from app.core.report_csv import report_csv
 from app.core.responses import ResponseMeta, SuccessResponse
 from app.db.models import ClimateRecord, EnsoRecord, ModelVersion, Prediction, Province
 from app.predictions import ProviderStatus, next_month, select_provider
@@ -205,6 +207,27 @@ def climate_data(rows) -> list[ClimateData]:
     ]
 
 
+def filtered_climate(bounds: tuple[date, date], province_id: int | None):
+    query = climate_rows.where(ClimateRecord.observation_month.between(*bounds))
+    if province_id is not None:
+        query = query.where(ClimateRecord.province_id == province_id)
+    return query
+
+
+climate_order = (
+    ClimateRecord.observation_month,
+    Province.code,
+    ClimateRecord.is_synthetic,
+)
+
+
+def filtered_predictions(bounds: tuple[date, date], province_id: int | None):
+    query = prediction_rows.where(Prediction.forecast_month.between(*bounds))
+    if province_id is not None:
+        query = query.where(Prediction.province_id == province_id)
+    return query
+
+
 def enso_data(row) -> EnsoData:
     return EnsoData.model_validate(dict(row, month=format_month(row.observation_month)))
 
@@ -229,22 +252,14 @@ def climate(
     page_size: Annotated[int, Query(ge=1, le=500)] = 50,
 ) -> ClimateResponse:
     province_id = find_province(connection, province)
-    query = climate_rows.where(ClimateRecord.observation_month.between(*bounds))
-    if province_id is not None:
-        query = query.where(ClimateRecord.province_id == province_id)
+    query = filtered_climate(bounds, province_id)
 
     total = connection.scalar(select(func.count()).select_from(query.subquery()))
     offset = (page - 1) * page_size
     records = []
     if offset < total:
         rows = connection.execute(
-            query.order_by(
-                ClimateRecord.observation_month,
-                Province.code,
-                ClimateRecord.is_synthetic,
-            )
-            .offset(offset)
-            .limit(page_size)
+            query.order_by(*climate_order).offset(offset).limit(page_size)
         ).mappings()
         records = climate_data(rows)
 
@@ -400,7 +415,98 @@ def prediction_history(
     page_size: Annotated[int, Query(ge=1, le=500)] = 50,
 ) -> PredictionPage:
     province_id = find_province(connection, province)
-    query = prediction_rows.where(Prediction.forecast_month.between(*bounds))
-    if province_id is not None:
-        query = query.where(Prediction.province_id == province_id)
+    query = filtered_predictions(bounds, province_id)
     return prediction_page(connection, query, page, page_size)
+
+
+prediction_columns = (
+    "province",
+    "forecast_month",
+    "issued_at",
+    "data_cutoff",
+    "decision_tree.class",
+    "decision_tree.label",
+    "knn.spi3",
+    "knn.derived_class",
+    "knn.label",
+    "models_agree",
+    "provider",
+    "model_versions.dt",
+    "model_versions.knn",
+    "is_synthetic",
+)
+
+
+def prediction_csv_row(record: PredictionData) -> Iterator[object]:
+    data = record.model_dump(mode="json", by_alias=True)
+    for column in prediction_columns:
+        parent, _, child = column.partition(".")
+        value = data[parent]
+        yield (value or {}).get(child) if child else value
+
+
+def summary_csv_rows(records: Sequence[ClimateData]) -> Iterator[tuple]:
+    by_month: dict[str, Counter[int | None]] = {}
+    for record in records:
+        counts = by_month.setdefault(record.observation_month, Counter())
+        counts[record.drought_class] += 1
+    for month, counts in by_month.items():
+        yield month, counts[0], counts[1], counts[2], counts[3], counts[None]
+
+
+@router.get(
+    "/reports/export",
+    response_class=StreamingResponse,
+    responses={
+        200: {
+            "description": "CSV report with provenance comments",
+            "content": {"text/csv": {"schema": {"type": "string"}}},
+            "headers": {"Content-Disposition": {"schema": {"type": "string"}}},
+        },
+        **filter_errors,
+    },
+)
+def export_report(
+    bounds: MonthBounds,
+    connection: Database,
+    report_type: Annotated[
+        Literal["climate", "predictions", "summary"], Query(alias="type")
+    ],
+    province: str | None = None,
+    file_format: Annotated[Literal["csv"], Query(alias="format")] = "csv",
+) -> StreamingResponse:
+    province_id = find_province(connection, province)
+    start, end = map(format_month, bounds)
+    filters = {
+        "type": report_type,
+        "province": province,
+        "from": start,
+        "to": end,
+        "format": file_format,
+    }
+    if report_type == "predictions":
+        query = filtered_predictions(bounds, province_id).order_by(
+            Prediction.forecast_month.desc(), *newest_first
+        )
+        predictions = [prediction_data(row) for row in connection.execute(query)]
+        meta = ResponseMeta(**provenance(predictions))
+        columns = prediction_columns
+        rows = (prediction_csv_row(record) for record in predictions)
+    else:
+        query = filtered_climate(bounds, province_id).order_by(*climate_order)
+        observations = climate_data(connection.execute(query).mappings())
+        meta = ResponseMeta(**provenance(observations))
+        if report_type == "summary":
+            columns = ("month", "0", "1", "2", "3", "missing")
+            rows = summary_csv_rows(observations)
+        else:
+            columns = tuple(ClimateData.model_fields)
+            rows = (record.model_dump(mode="json").values() for record in observations)
+
+    return StreamingResponse(
+        report_csv(meta, filters, columns, rows),
+        media_type="text/csv",
+        headers={
+            "Content-Disposition": f'attachment; filename="tigaman-{report_type}-{start}-{end}.csv"'
+        },
+    )
