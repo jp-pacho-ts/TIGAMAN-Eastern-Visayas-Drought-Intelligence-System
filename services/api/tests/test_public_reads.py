@@ -73,7 +73,7 @@ def test_climate_filters_and_pagination(client):
     [
         ("climate", "from=2025-13&to=2025-12", 422, "VALIDATION_ERROR"),
         ("climate", "from=2025-12&to=2025-01", 422, "VALIDATION_ERROR"),
-        ("climate", "from=2025-01&to=2025-12&page_size=501", 422, "VALIDATION_ERROR"),
+        ("climate", "from=2025-01&to=2025-12&page_size=1001", 422, "VALIDATION_ERROR"),
         ("climate", "from=2025-01&to=2025-12&page=0", 422, "VALIDATION_ERROR"),
         ("climate", "from=2025-01&to=2025-12&province=unknown", 404, "NOT_FOUND"),
         ("enso", "from=0000-01&to=2025-02", 422, "VALIDATION_ERROR"),
@@ -120,6 +120,7 @@ def test_dashboard_latest_and_regional_counts(client):
         "available_months",
         "enso",
         "prediction",
+        "predictions",
         "climate",
         "regional_summary",
     }
@@ -147,6 +148,8 @@ def test_models(client):
     assert response.status_code == 200
     data = response.json()["data"]
     assert data["provider"] == "sklearn"
+    assert data["provider_is_synthetic"] is False
+    assert response.json()["meta"]["is_synthetic"] is False
     assert {m["model_name"] for m in data["model_versions"]} == {
         "decision_tree_classifier",
         "knn_regressor",
@@ -189,3 +192,11 @@ def test_dashboard_counts_an_absent_province(client, migration_db):
         assert sum(dashboard["regional_summary"].values()) == 6
     finally:
         savepoint.rollback()
+
+
+def test_climate_accepts_page_size_of_1000(client):
+    response = client.get(
+        "/api/v1/climate",
+        params={"from": "2025-01", "to": "2025-12", "page_size": 1000},
+    )
+    assert response.status_code == 200

@@ -18,6 +18,7 @@ The full definition of each task (dependencies, owned paths, acceptance criteria
 | BE-09 | Report CSV export | Codex | REVIEW | Cross-agent OpenAPI review |
 | BE-10 | Native Postgres setup doc + DB script | Codex | REVIEW | Web and interactive admin startup unverified |
 | BE-12 | ML_INTEGRATION.md | Codex | REVIEW | Orchestrator review |
+| BE-fixes-1 | Model provenance, activity log, dashboard predictions, climate pagination | Codex | REVIEW | Cross-agent OpenAPI review |
 | FE-01 | Design tokens, logo, DESIGN_SYSTEM.md | Claude | DONE | – |
 | FE-02 | Next.js shell, nav, API client | Claude | DONE | FE-01, OR-02 |
 | FE-03 | Public pages | Claude | DONE | FE-02, BE-05 |

@@ -176,3 +176,38 @@ def test_sklearn_is_unavailable_and_never_persists_mock(client, auth_db, seeded,
     assert result.status_code == 503
     assert result.json()["error"]["code"] == "PROVIDER_UNAVAILABLE"
     assert auth_db.scalar(select(func.count()).select_from(Prediction)) == 213
+
+
+@pytest.mark.db
+def test_mock_model_status_marks_provider_and_response_synthetic(client):
+    response = client.get("/api/v1/models/status")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["data"]["provider"] == "mock"
+    assert payload["meta"]["is_synthetic"] is True
+    assert payload["data"]["provider_is_synthetic"] is True
+
+
+@pytest.mark.db
+def test_dashboard_includes_one_prediction_per_province_for_next_month(client, seeded):
+    path = "/api/v1/dashboard"
+    payload = client.get(path, params={"month": "2025-12"}).json()
+    data = payload["data"]
+    assert data["prediction"] is None
+    predictions = data["predictions"]
+    assert len(predictions) == 6
+    assert {row["province"] for row in predictions} == {
+        "PH-BIL",
+        "PH-EAS",
+        "PH-LEY",
+        "PH-NSA",
+        "PH-SLE",
+        "PH-WSA",
+    }
+    assert {row["forecast_month"] for row in predictions} == {"2026-01"}
+    selected = client.get(path, params={"month": "2025-12", "province": "PH-BIL"})
+    assert selected.json()["data"]["prediction"] == predictions[0]
+    assert (
+        client.get(path, params={"month": "2000-01"}).json()["data"]["predictions"]
+        == []
+    )

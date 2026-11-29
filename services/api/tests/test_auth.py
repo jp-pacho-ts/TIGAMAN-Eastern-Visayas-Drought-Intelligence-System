@@ -257,3 +257,44 @@ def test_admin_cli_creates_and_updates(auth_db, monkeypatch):
         assert user.role == "admin"
         assert user.display_name == "Updated"
         assert PasswordHasher().verify(user.password_hash, PASSWORD)
+
+
+@pytest.mark.db
+def test_admin_activity_is_filtered_paginated_and_password_free(client, users, auth_db):
+    path = f"{PREFIX}/admin/activity"
+    assert client.get(path).status_code == 401
+    assert login(client).status_code == 200
+    assert client.get(path).status_code == 403
+
+    assert login(client, "viewer", password="wrong test password").status_code == 401
+    assert login(client, "missing", password="wrong test password").status_code == 401
+    assert login(client, "admin").status_code == 200
+
+    params = {"action": "login_failure", "page_size": 1}
+    response = client.get(path, params=params)
+    assert response.status_code == 200
+    newest = response.json()
+    older = client.get(path, params=params | {"page": 2}).json()
+    assert newest["meta"]["total"] == older["meta"]["total"] == 2
+    assert len(newest["data"]) == len(older["data"]) == 1
+    first, second = newest["data"][0], older["data"][0]
+    assert (first["created_at"], first["id"]) > (second["created_at"], second["id"])
+    assert first["action"] == second["action"] == "login_failure"
+    assert first["user_email"] is None
+    assert second["user_email"] == "viewer@example.invalid"
+    assert first["metadata"] == {"email": "missing@example.invalid"}
+    assert second["metadata"] == {"email": "viewer@example.invalid"}
+    assert client.get(path, params=params | {"page": 3}).json()["data"] == []
+    assert client.get(path).json()["meta"]["total"] == 4
+
+    auth_db.execute(
+        ActivityLog.__table__.insert().values(
+            action="legacy_login_failure",
+            metadata={
+                "password": "test-only value",
+                "details": [{"PasswordHash": "test-only hash", "attempt": 1}],
+            },
+        )
+    )
+    legacy = client.get(path, params={"action": "legacy_login_failure"}).json()
+    assert legacy["data"][0]["metadata"] == {"details": [{"attempt": 1}]}

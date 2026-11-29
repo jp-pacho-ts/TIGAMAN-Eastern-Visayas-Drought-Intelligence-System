@@ -109,6 +109,9 @@ class DashboardData(BaseModel):
     enso: EnsoData | None
     regional_summary: CategoryCounts
     prediction: PredictionData | None
+    predictions: list[PredictionData] = Field(
+        description="Newest prediction per province for the month after the selected observation month."
+    )
 
 
 class ModelVersionData(BaseModel):
@@ -122,6 +125,7 @@ class ModelVersionData(BaseModel):
 
 
 class ModelStatusData(ProviderStatus):
+    provider_is_synthetic: bool
     model_versions: list[ModelVersionData]
 
 
@@ -249,7 +253,9 @@ def climate(
     connection: Database,
     province: str | None = None,
     page: Annotated[int, Query(ge=1)] = 1,
-    page_size: Annotated[int, Query(ge=1, le=500)] = 50,
+    page_size: Annotated[
+        int, Query(ge=1, le=1000, description="Climate records per page, up to 1000.")
+    ] = 50,
 ) -> ClimateResponse:
     province_id = find_province(connection, province)
     query = filtered_climate(bounds, province_id)
@@ -285,7 +291,7 @@ def dashboard(
     province: str | None = None,
     month: Annotated[str | None, Query(pattern=MONTH_PATTERN)] = None,
 ) -> SuccessResponse[DashboardData]:
-    province_id = find_province(connection, province)
+    find_province(connection, province)
     available_months = [
         format_month(value)
         for value in connection.scalars(
@@ -298,7 +304,7 @@ def dashboard(
     selected_month = month or latest
     regional_records = []
     enso_record = None
-    prediction = None
+    predictions = []
     if selected_month is not None:
         month_start = date.fromisoformat(f"{selected_month}-01")
         # Real rows sort first. Keep one row per province for regional counts.
@@ -323,17 +329,15 @@ def dashboard(
         if row is not None:
             enso_record = enso_data(row)
 
-        if province_id is not None and month_start != date(9999, 12, 1):
-            row = connection.execute(
+        if month_start != date(9999, 12, 1):
+            query = (
                 prediction_rows.where(
-                    Prediction.province_id == province_id,
-                    Prediction.forecast_month == next_month(month_start),
+                    Prediction.forecast_month == next_month(month_start)
                 )
-                .order_by(*newest_first)
-                .limit(1)
-            ).first()
-            if row is not None:
-                prediction = prediction_data(row)
+                .ext(distinct_on(Province.code))
+                .order_by(Province.code, *newest_first)
+            )
+            predictions = [prediction_data(row) for row in connection.execute(query)]
 
     counts = Counter(record.drought_class for record in regional_records)
     province_count = connection.scalar(select(func.count()).select_from(Province))
@@ -343,11 +347,9 @@ def dashboard(
         | {"missing": counts[None]}
     )
     # The regional summary uses every regional row, even with a province filter.
-    contributing_rows = [*regional_records]
+    contributing_rows = [*regional_records, *predictions]
     if enso_record is not None:
         contributing_rows.append(enso_record)
-    if prediction is not None:
-        contributing_rows.append(prediction)
     return SuccessResponse(
         data=DashboardData(
             month=selected_month,
@@ -360,7 +362,10 @@ def dashboard(
             ],
             enso=enso_record,
             regional_summary=summary,
-            prediction=prediction,
+            prediction=next(
+                (row for row in predictions if row.province == province), None
+            ),
+            predictions=predictions,
         ),
         meta=ResponseMeta(**provenance(contributing_rows)),
     )
@@ -375,12 +380,15 @@ def model_status(
         select(table).order_by(ModelVersion.model_name, ModelVersion.version)
     ).mappings()
     provider = select_provider(request.app.state.settings, lambda *_: None)
+    status = provider.status()
+    is_synthetic = status.provider == "mock"
     return SuccessResponse(
         data=ModelStatusData(
-            **provider.status().model_dump(),
+            **status.model_dump(),
+            provider_is_synthetic=is_synthetic,
             model_versions=[ModelVersionData.model_validate(row) for row in rows],
         ),
-        meta=ResponseMeta(**provenance()),
+        meta=ResponseMeta(is_synthetic=is_synthetic, data_sources=[]),
     )
 
 

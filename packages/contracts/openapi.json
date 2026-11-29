@@ -1,6 +1,48 @@
 {
   "components": {
     "schemas": {
+      "ActivityEntry": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "title": "Metadata",
+            "type": "object"
+          },
+          "user_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Email"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "action",
+          "user_email",
+          "metadata"
+        ],
+        "title": "ActivityEntry",
+        "type": "object"
+      },
       "AuthData": {
         "properties": {
           "user": {
@@ -346,6 +388,14 @@
               }
             ]
           },
+          "predictions": {
+            "description": "Newest prediction per province for the month after the selected observation month.",
+            "items": {
+              "$ref": "#/components/schemas/PredictionData"
+            },
+            "title": "Predictions",
+            "type": "array"
+          },
           "regional_summary": {
             "$ref": "#/components/schemas/CategoryCounts"
           }
@@ -357,7 +407,8 @@
           "climate",
           "enso",
           "regional_summary",
-          "prediction"
+          "prediction",
+          "predictions"
         ],
         "title": "DashboardData",
         "type": "object"
@@ -731,6 +782,26 @@
         "title": "ListMeta",
         "type": "object"
       },
+      "ListResponse_ActivityEntry_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityEntry"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[ActivityEntry]",
+        "type": "object"
+      },
       "ListResponse_ClimateEntry_": {
         "properties": {
           "data": {
@@ -788,6 +859,10 @@
             "title": "Provider",
             "type": "string"
           },
+          "provider_is_synthetic": {
+            "title": "Provider Is Synthetic",
+            "type": "boolean"
+          },
           "reason": {
             "anyOf": [
               {
@@ -811,6 +886,7 @@
         "required": [
           "provider",
           "status",
+          "provider_is_synthetic",
           "model_versions"
         ],
         "title": "ModelStatusData",
@@ -1500,6 +1576,85 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/activity": {
+      "get": {
+        "operationId": "list_activity_api_v1_admin_activity_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Exact activity action",
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Exact activity action",
+              "title": "Action"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_ActivityEntry_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "List Activity",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/datasets": {
       "get": {
         "operationId": "list_datasets_api_v1_admin_datasets_get",
@@ -2041,12 +2196,14 @@
             }
           },
           {
+            "description": "Climate records per page, up to 1000.",
             "in": "query",
             "name": "page_size",
             "required": false,
             "schema": {
               "default": 50,
-              "maximum": 500,
+              "description": "Climate records per page, up to 1000.",
+              "maximum": 1000,
               "minimum": 1,
               "title": "Page Size",
               "type": "integer"
