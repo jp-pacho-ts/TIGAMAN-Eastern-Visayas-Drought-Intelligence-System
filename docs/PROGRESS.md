@@ -19,3 +19,10 @@ Each handover entry gives the task, date, agent, branch, files changed, tests ru
 - From `services/api`, `uv run pytest` reported 9 passed, `uv run ruff check` reported all checks passed, and `uv lock --check` exited 0. Database tests used a mock engine and a missing URL.
 - Skills used include Superpowers writing-plans, executing-plans, test-driven-development, systematic-debugging, and verification-before-completion. The approved implementation plan supplied the design, and T3 had already provisioned the isolated worktree. Consulted official FastAPI and Pydantic Settings documentation.
 - Blockers. None for BE-01. The live database was outside this worktree's verification. Run the scaffold with `uv run uvicorn app.main:app --reload` from `services/api`.
+
+## BE-02 — 2026-11-29 — Codex — `be/BE-02`
+
+- Added the eight typed models in `services/api/app/db/models.py`, the Alembic configuration and initial revision under `services/api`, PostgreSQL tests in `services/api/tests/test_schema.py`, the pytest marker in `services/api/pyproject.toml`, and the reference in `docs/DATABASE_SCHEMA.md`. Reviewed the generated revision against §7, including the named checks, index expressions, and downgrade order.
+- `uv run pytest` reported 33 passed, including 24 database tests with zero skips. The suite ran upgrade, downgrade, upgrade, and Alembic's metadata check inside a rollback-only transaction on local `tigaman_test`. `uv run ruff check` passed.
+- Used Superpowers writing-plans, test-driven-development, systematic-debugging, and verification-before-completion, plus the official SQLAlchemy and Alembic documentation. The existing T3 worktree and approved schema brief supplied the isolated workspace and design.
+- No remaining blockers. Windows Application Control blocked the new worktree virtual environment launcher, so verification used the owner checkout's existing Python 3.12 environment with uv sync disabled. Loaded only test connection settings into the test process. Prediction columns follow the §8 payload, with a date-valued data cutoff and nullable `created_by`, `updated_by`, and `updated_at` audit fields.
