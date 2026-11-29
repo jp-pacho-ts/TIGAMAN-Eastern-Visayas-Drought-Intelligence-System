@@ -141,3 +141,30 @@
     rgb(255 255 255 / 0.7) 3px 4.5px
   );
 }
+
+/* Map: plain sea fill, no tiles (offline-friendly). */
+.tig-map.leaflet-container {
+  background: #e9eef0;
+  font-family: var(--font-sans);
+}
+.tig-map path.leaflet-interactive:focus-visible {
+  outline: none;
+  stroke: var(--forest);
+  stroke-width: 3px;
+}
+.tig-map .leaflet-control-attribution {
+  background: rgb(255 255 255 / 0.9);
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+.tig-tooltip {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgb(32 41 35 / 0.12);
+  color: var(--ink);
+  font-size: 13px;
+  padding: 4px 8px;
+}
+.tig-map .leaflet-bar a {
+  color: var(--ink);
+}
