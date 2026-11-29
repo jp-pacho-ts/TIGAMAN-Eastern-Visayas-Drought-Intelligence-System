@@ -44,8 +44,8 @@ export function DashboardView() {
       {/* Status band: observed (large) beside the experimental outlook (separate). */}
       <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
         <section aria-labelledby="observed-title" className="rounded-md border border-line bg-surface p-4 lg:p-5">
-          <h2 id="observed-title" className="text-xs text-ink-muted">
-            Observed, {monthLabel(shownMonth)}
+          <h2 id="observed-title" className="text-sm font-semibold text-ink">
+            Observed in {monthLabel(shownMonth)}
           </h2>
           {province ? (
             <>
@@ -91,13 +91,13 @@ export function DashboardView() {
         )}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+      <div className="grid gap-4 lg:grid-cols-[3fr_2fr] lg:items-stretch">
         <Choropleth
           rows={d.climate}
           selected={province}
           onSelect={setProvince}
           monthText={monthLabel(shownMonth)}
-          className="h-[360px] lg:h-[480px]"
+          className="h-[360px] lg:h-auto lg:min-h-[480px]"
         />
         <Panel title="Provinces" action={<span className="text-xs text-ink-muted">{monthLabel(shownMonth, "short")}</span>}>
           <p className="mb-3 text-sm text-ink">{regionalCountsText(d.regional_summary)}</p>

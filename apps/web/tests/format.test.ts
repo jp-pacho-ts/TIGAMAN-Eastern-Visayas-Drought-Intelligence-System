@@ -21,8 +21,12 @@ describe("monthLabel", () => {
 describe("statusSentence", () => {
   it("states class, month, SPI-3 with a true minus and rainfall", () => {
     expect(statusSentence("Leyte", row(), "2025-11")).toBe(
-      "Leyte: Moderate drought, November 2025. SPI-3 −1.22, rainfall 182 mm.",
+      "Leyte: Moderate drought, November 2025. Rain over the past three months was below normal for this time of year (SPI-3 −1.22, 182 mm this month).",
     );
+  });
+  it("explains near-normal and wet conditions in plain words", () => {
+    expect(statusSentence("Leyte", row({ spi3: -0.43, drought_class: 0 }), "2025-11")).toMatch(/close to normal/);
+    expect(statusSentence("Leyte", row({ spi3: 1.6, drought_class: 0 }), "2025-11")).toMatch(/well above normal/);
   });
   it("labels the class from the contract JSON, not the API label", () => {
     expect(statusSentence("Leyte", row({ drought_class: 2, drought_label: "whatever" }), "2025-11")).toMatch(/Severe drought/);

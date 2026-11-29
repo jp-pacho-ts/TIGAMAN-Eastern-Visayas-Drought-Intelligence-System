@@ -189,3 +189,11 @@
 .tig-print-only {
   display: none;
 }
+.tig-map .leaflet-bar {
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  box-shadow: none;
+}
+.tig-map .leaflet-bar a:hover {
+  background: var(--ground);
+}

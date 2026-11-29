@@ -43,8 +43,10 @@ export function Choropleth({
   monthText,
   className,
   dimmed,
+  legend = true,
 }: {
   dimmed?: string[];
+  legend?: boolean;
   rows: ClimateRow[];
   selected: string | null;
   onSelect: (code: string) => void;
@@ -64,8 +66,8 @@ export function Choropleth({
           <MapPlaceholder text="Loading map…" />
         )}
       </div>
-      <figcaption className="border-t border-line px-3 py-2.5">
-        <MapLegend />
+      <figcaption className={legend ? "border-t border-line px-3 py-2.5" : "sr-only"}>
+        {legend && <MapLegend />}
         <p className="sr-only">{BOUNDARY_CREDIT}</p>
       </figcaption>
     </figure>

@@ -85,7 +85,7 @@ function Distribution({ rows, names }: { rows: ClimateRow[]; names: Record<strin
                   <tr key={code} className="border-b border-line last:border-0">
                     <th scope="row" className="py-2 pr-2 text-left font-normal">{names[code] ?? code}</th>
                     <td className="num py-2 pr-2 text-right">{rs.length}</td>
-                    <td className="num py-2 pr-2 text-right">{bad} <span className="text-ink-muted">({Math.round((bad / rs.length) * 100)}%)</span></td>
+                    <td className="num whitespace-nowrap py-2 pr-2 text-right">{bad} <span className="text-ink-muted">({Math.round((bad / rs.length) * 100)}%)</span></td>
                     <td className="num py-2 text-right">{miss}</td>
                   </tr>
                 );
@@ -169,7 +169,7 @@ export function AnalyticsView() {
                 />
               </Panel>
               <Panel title={`SPI-3, ${names[province] ?? province}`}>
-                <SeriesChart title="SPI-3 with drought thresholds" refs={SPI_REFS} domain={[-3, 3]} ticks={[-3, -2, -1, 0, 1, 2, 3]} points={mine.map((r) => ({ month: r.observation_month, value: r.spi3 }))} />
+                <SeriesChart title="SPI-3 with drought thresholds" refs={SPI_REFS} domain={[-3, 3]} format={(v) => signed(v, 1)} ticks={[-3, -2, -1, 0, 1, 2, 3]} points={mine.map((r) => ({ month: r.observation_month, value: r.spi3 }))} />
               </Panel>
             </div>
           ) : (
@@ -228,7 +228,7 @@ export function AnalyticsView() {
             ) : (
               <>
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[620px] text-sm">
+                  <table className="w-full min-w-[520px] text-sm">
                     <caption className="sr-only">Climate records</caption>
                     <thead>
                       <tr className="border-b border-line text-left text-xs text-ink-muted">
@@ -237,18 +237,18 @@ export function AnalyticsView() {
                         <th scope="col" className="py-2 pr-3 text-right font-medium">Rain (mm)</th>
                         <th scope="col" className="py-2 pr-3 text-right font-medium">SPI-3</th>
                         <th scope="col" className="py-2 pr-3 font-medium">Status</th>
-                        <th scope="col" className="py-2 font-medium">Source</th>
+                        <th scope="col" className="hidden py-2 font-medium md:table-cell">Source</th>
                       </tr>
                     </thead>
                     <tbody className={records.isPlaceholderData ? "opacity-60" : undefined}>
                       {records.data.data.map((r) => (
                         <tr key={r.province + r.observation_month} className="border-b border-line last:border-0">
-                          <td className="num py-2 pr-3">{r.observation_month}</td>
+                          <td className="num whitespace-nowrap py-2 pr-3">{monthLabel(r.observation_month, "short")}</td>
                           <td className="py-2 pr-3">{names[r.province] ?? r.province}</td>
                           <td className="num py-2 pr-3 text-right">{r.rainfall_mm == null ? "–" : r.rainfall_mm.toFixed(1)}</td>
                           <td className="num py-2 pr-3 text-right">{r.spi3 == null ? "–" : signed(r.spi3)}</td>
                           <td className="py-2 pr-3"><SeverityLabel classId={r.drought_class} /></td>
-                          <td className="py-2 text-xs text-ink-muted">{r.data_source}</td>
+                          <td className="hidden py-2 text-xs text-ink-muted md:table-cell">{r.data_source}</td>
                         </tr>
                       ))}
                     </tbody>

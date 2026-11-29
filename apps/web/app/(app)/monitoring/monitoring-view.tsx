@@ -62,7 +62,7 @@ export function MonitoringView() {
             <ChevronRight aria-hidden className="size-4" />
           </button>
         </div>
-        <fieldset className="flex flex-wrap items-center gap-2">
+        <fieldset className="flex flex-wrap items-center gap-1.5">
           <legend className="sr-only">Show drought classes</legend>
           {[...SEVERITY_CLASSES, MISSING].map((s) => {
             const on = shown.includes(s.key);
@@ -73,7 +73,7 @@ export function MonitoringView() {
                 aria-pressed={on}
                 onClick={() => toggle(s.key)}
                 className={cn(
-                  "rounded-md border px-2.5 py-1.5 transition-colors",
+                  "rounded-md border px-2 py-1 transition-colors",
                   on ? "border-line-strong/60 bg-surface" : "border-line bg-transparent opacity-55",
                 )}
               >
@@ -89,6 +89,7 @@ export function MonitoringView() {
         <Choropleth
           rows={d.climate}
           dimmed={dimmed}
+          legend={false}
           selected={province}
           onSelect={setProvince}
           monthText={monthLabel(d.month)}

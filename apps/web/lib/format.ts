@@ -17,11 +17,24 @@ export function signed(n: number, digits = 2): string {
   return n < 0 ? `−${s}` : s;
 }
 
+/** Plain meaning of an SPI-3 value: how the last three months' rain compares with normal. */
+function spiMeaning(spi3: number, classId: number): string {
+  if (classId === 3) return "far below normal";
+  if (classId === 2) return "well below normal";
+  if (classId === 1) return "below normal";
+  if (spi3 >= 1.5) return "well above normal";
+  if (spi3 >= 0.5) return "above normal";
+  return "close to normal";
+}
+
 /** Plain-language status line. Missing SPI-3 reads "No data", never "No drought". */
 export function statusSentence(provinceName: string, row: ClimateRow | undefined, month: string): string {
   if (!row || row.spi3 == null || row.drought_class == null) return `${provinceName}: No data for ${monthLabel(month)}.`;
-  const rain = row.rainfall_mm == null ? "rainfall not recorded" : `rainfall ${Math.round(row.rainfall_mm)} mm`;
-  return `${provinceName}: ${severityFor(row.drought_class).label}, ${monthLabel(month)}. SPI-3 ${signed(row.spi3)}, ${rain}.`;
+  const rain = row.rainfall_mm == null ? "rainfall not recorded" : `${Math.round(row.rainfall_mm)} mm this month`;
+  return (
+    `${provinceName}: ${severityFor(row.drought_class).label}, ${monthLabel(month)}. ` +
+    `Rain over the past three months was ${spiMeaning(row.spi3, row.drought_class)} for this time of year (SPI-3 ${signed(row.spi3)}, ${rain}).`
+  );
 }
 
 /** Regional view is category counts, never an averaged SPI-3. */
