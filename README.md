@@ -50,7 +50,17 @@ Use the `python -m` commands above. Keep the `LIBPQ_DIR` value quoted in
 API uses the native PostgreSQL `libpq.dll` from that directory.
 
 The backend bootstrap was checked against a temporary local PostgreSQL 18
-instance. The interactive administrator password prompt and the web
-commands are unverified.
+instance. The interactive administrator password prompt is unverified.
+
+For a production build, run `pnpm --filter web build` and then
+`pnpm --filter web start`. Both were checked in INT-01.
+
+## End-to-end tests
+
+Run `pnpm exec playwright install chromium` once. Then run `pnpm test:e2e` from the repository root.
+The suite builds the web app and starts it on port 3100. It starts the API on
+port 8100 against `TEST_DATABASE_URL` only. It migrates and seeds `tigaman_test`
+before the run, and it empties that database again afterwards, because the API
+pytest suite expects it empty.
 
 Docs: `docs/IMPLEMENTATION_PLAN.md`, `docs/TASKS.md`, `docs/PROGRESS.md`.

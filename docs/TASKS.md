@@ -26,5 +26,5 @@ The full definition of each task (dependencies, owned paths, acceptance criteria
 | FE-05 | Login + admin routing | Claude | DONE | FE-02, BE-07 |
 | FE-06 | Admin pages | Claude | DONE | FE-05, BE-08 |
 | FE-07 | PWA | Claude | DONE | FE-03 |
-| INT-01 | Integration | Both | BACKLOG | FE-03, BE-05, BE-06 |
-| QA-01 | E2E, a11y, review, completion report | Orca | BACKLOG | all |
+| INT-01 | Integration | Both | VERIFIED | – |
+| QA-01 | E2E, a11y, review, completion report | Orca | VERIFIED | 3 criteria UNVERIFIED (see PROGRESS QA-01) |

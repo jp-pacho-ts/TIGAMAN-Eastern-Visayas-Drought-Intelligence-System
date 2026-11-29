@@ -145,3 +145,76 @@ Each handover entry gives the task, date, agent, branch, files changed, tests ru
 - **Skills.** impeccable (context, craft-floor, detect: regex scan, no findings), superpowers test-driven-development and verification-before-completion, context7 (Serwist `@serwist/next` setup, `Serwist` constructor and route order).
 - **Outside my paths.** `pnpm-lock.yaml` (root) changed for `@serwist/next`, `serwist` and `sharp`.
 - **Blockers.** None.
+
+## INT-01 + QA-01 — 2026-11-29 — Claude Code — `qa/INT-01-QA-01`
+
+- **INT-01 run from a clean state.** I followed the README steps against `tigaman_test` only. For each process, `DATABASE_URL` was overridden to `TEST_DATABASE_URL`. These steps all worked:
+  - `uv sync`
+  - `python -m alembic downgrade base` and `upgrade head`
+  - `python -m app.seed` (216 climate rows and 36 ENSO rows)
+  - `python -m uvicorn app.main:app --port 8000`
+  - `pnpm install`, then `pnpm --filter web build && pnpm --filter web start`
+
+  I did not run the interactive `create_admin` prompt. The e2e fixture `tests/e2e/support/seed_users.py` creates the users with the API's own `PASSWORD_HASHER` instead. In the README, I replaced only the "web commands are unverified" sentence and added an e2e section.
+- **Regional outlook.** With no province selected, the dashboard outlook now uses `data.predictions` to show how many provinces fall in each KNN-derived class, plus "Models disagree in N of 6 provinces". It never averages. The logic is `regionalOutlook()` in `lib/format.ts`, and I wrote its test first.
+- **Fixtures and hardcoded values.** I grepped `app components hooks lib` for fixtures, samples, hardcoded months and province codes. There are none. Province names appear only in the methodology prose.
+- **Consistency.** For Leyte, November 2025, these all match `/climate`: the dashboard row, the monitoring row and detail, the analytics table, the `/reports/export` CSV and the reports print view. `consistency.spec.ts` checks this. Only the display rounding differs: rainfall shows as 273 on the dashboard and monitoring, 272.5 in analytics and 272.53 in the CSV. The stored value is the same everywhere. No backend change was needed.
+- **Fixes from QA:**
+  - The outlook panel tint `#F0F3EE` gave muted text 4.44:1. It is now `#F3F6F1` (4.55:1).
+  - The `LoadingBlock` pulse faded its label below AA. Now only the fill pulses, and it stops under `motion-reduce`.
+  - The nine `overflow-x-auto` table wrappers are now focusable, labelled regions (fixes axe `scrollable-region-focusable`).
+- **Impeccable audit** (`context --target apps/web`, `audit`) on `/dashboard`, `/monitoring` and `/admin/datasets`. After the fixes, axe found no violations at 1440 or on Pixel 7. The mobile test found no horizontal overflow. `detect` (regex only) found nothing. I did not measure text scaling or touch-target sizes.
+
+### QA-01 acceptance (brief §28)
+
+Commands and results:
+- `pnpm test:e2e`: 54 passed, 8 skipped. The skips are by design: the admin specs run on desktop only, because they write to the shared test DB.
+- `services/api: python -m pytest`: 83 passed.
+- `packages/climate: python -m pytest`: 31 passed.
+- `pnpm --filter web test`: 75 passed.
+- Web typecheck, lint and build: clean.
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | TIGAMAN branding consistent | PASS | DESIGN.md was written from the shipped code. `grep -ril amihan apps/web/app apps/web/components` returns nothing. |
+| 2 | Starts from documented instructions | PASS | The INT-01 run above (README steps). The interactive admin prompt was not run. |
+| 3 | Public navigation works | PASS | `public.spec.ts` › public navigation reaches every public page (desktop + mobile) |
+| 4 | All six provinces selectable | PASS | `public.spec.ts` › all six provinces can be selected |
+| 5 | Real boundaries displayed | PASS | `public.spec.ts` › map click selects the matching table row (clicks the geoBoundaries path for Samar) |
+| 6 | Dashboard filters work | PASS | `public.spec.ts` › dashboard: province and month change update every panel |
+| 7 | Historical charts use consistent DB records | UNVERIFIED | The tables and the export are checked against `/climate` (`consistency.spec.ts`). The charts use the same query, but no test checks the plotted values. |
+| 8 | Predictions show both model outputs | PASS | `public.spec.ts` › predictions page shows both model outputs |
+| 9 | Classification thresholds correct | PASS | `packages/climate` pytest: 31 passed. `admin.spec.ts`: an imported SPI-3 of −1.20 is stored as class 1, and an empty value as class null. |
+| 10 | Model agreement correct | PASS | `admin.spec.ts` › admin generates and stores, which asserts `models_agree == (dt.class == knn.derived_class)`. The API pytest suite also passes. |
+| 11 | Evaluation unavailable until supplied | PASS | `public.spec.ts` › evaluation shows the awaiting state and no metrics |
+| 12 | Admin authentication works | PASS | `admin.spec.ts` › signed-out redirect and login (a wrong password gets the generic error) and › logout |
+| 13 | Admin API routes protected | PASS | `admin.spec.ts` › protected without a session (401) and › non-admin 403 (UI state and API) |
+| 14 | CSV import validates and stores | PASS | `admin.spec.ts` › invalid file rejected with nothing stored, and › valid file imported and served by the API |
+| 15 | Predictions generated and stored | PASS | `admin.spec.ts` › admin generates and stores (verified through `/predictions/history`) |
+| 16 | Reports exportable | PASS | `public.spec.ts` › analytics CSV export downloads, and the export row check in `consistency.spec.ts` |
+| 17 | Desktop and mobile layouts functional | PASS | Desktop and Pixel 7 projects, plus `public.spec.ts` › mobile bottom nav and More sheet (no horizontal overflow) |
+| 18 | PWA installation works | UNVERIFIED | The manifest and service worker work (offline specs). Lighthouse installability and a real install prompt were not tested. |
+| 19 | Offline information labelled | PASS | `offline.spec.ts` › stale banner on offline reload, and › `/admin` not served offline and never cached |
+| 20 | Synthetic data identified | PASS | `consistency.spec.ts` (print view text "Demonstration data…") and the CSV line `# synthetic: true` in `public.spec.ts` |
+| 21 | Trained-model integration documented | PASS | `docs/ML_INTEGRATION.md` (BE-12) |
+| 22 | Automated tests executed | PASS | The command results above |
+| 23 | No unresolved critical security/integration defects | UNVERIFIED | This run left no defects open, but `security-review` was not run on this branch. |
+
+Totals: 20 PASS, 0 FAIL, 3 UNVERIFIED.
+
+- **Axe** (`a11y.spec.ts`, WCAG 2.2 AA tags, 8 public pages and 5 admin pages, at both viewports). The first run found serious issues:
+  - color-contrast on the dashboard and admin predictions;
+  - scrollable-region-focusable on the mobile analytics and admin tables.
+
+  After the fixes, the final run found no violations.
+- **DESIGN.md.** The `impeccable-documenter` agent wrote `DESIGN.md` and `.impeccable/design.json`. The contract's FORM line is now `seed: none (pinned) "Forest GIS Dashboard (your original brief)"`. The owner should confirm the North Star "The Provincial Field Sheet" and the colour names. The documenter also flagged that `--destructive` uses the same hex as severity-extreme.
+- **Skills used:**
+  - superpowers verification-before-completion, systematic-debugging and test-driven-development;
+  - impeccable (context, audit, detect) and impeccable-documenter;
+  - Playwright through the `@playwright/test` suite. I did not drive the MCP browser interactively.
+  - I did not load dataviz, because no chart changed.
+- **Open issues:**
+  1. The API pytest suite and the e2e suite share `tigaman_test`. The e2e teardown downgrades it back to empty, so never run the two at the same time.
+  2. Application Control blocked `_multiprocessing` once when uvicorn started. A rerun passed.
+  3. The admin prediction history shows province codes, not names.
+  4. The three UNVERIFIED criteria above.
