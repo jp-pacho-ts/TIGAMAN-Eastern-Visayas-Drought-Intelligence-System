@@ -79,3 +79,9 @@ Each handover entry gives the task, date, agent, branch, files changed, tests ru
 - Added `tests/test_reports.py` and `postman/reports-smoke.postman_collection.json`. The first regression test failed with 404 before implementation. The API suite passed 79 tests on local `tigaman_test` with zero skips and one existing Starlette warning. Ruff lint passed and the changed Python files are formatted. Four untouched files fail the repository-wide Ruff formatter check.
 - Postman CLI passed four assertions over two requests against the seeded loopback API with reporting disabled. Regenerated `packages/contracts/openapi.json` with `uv run python -m app.export_openapi`. Cross-agent contract review is pending.
 - Used Superpowers writing-plans, TDD and verification-before-completion, plus Postman API testing. The supplied brief defined the design and T3 provided the isolated worktree.
+
+## BE-10 — Windows local setup
+
+- Updated the root `README.md` setup section and added `infra/db/README.md`. Verified the existing bootstrap script via native PostgreSQL 18 `psql.exe` on a temporary loopback instance. Verified `cp .env.example .env`, `uv sync`, both Alembic launch forms, `uv run python -m app.seed` (216 climate and 36 ENSO rows), and Uvicorn startup with reload on port 8000 (health reported database `ok`). Wrote test data only to the temporary instance's `tigaman_test`.
+- Verified `uv run python -m app.create_admin --help`. The interactive admin prompt and web commands were excluded from verification. The documented Alembic invocation uses `python -m` for Windows Application Control compatibility.
+- Used Superpowers writing-plans and verification-before-completion. This documentation-only task did not introduce code requiring TDD.
