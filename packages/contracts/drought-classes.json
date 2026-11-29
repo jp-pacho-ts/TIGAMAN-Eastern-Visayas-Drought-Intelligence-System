@@ -4,7 +4,7 @@
   "index": "SPI-3",
   "classes": [
     { "id": 0, "key": "none",     "label": "No drought",       "lower_exclusive": -1.0, "upper_inclusive": null, "color": "#6E8F5E" },
-    { "id": 1, "key": "moderate", "label": "Moderate drought", "lower_exclusive": -1.5, "upper_inclusive": -1.0, "color": "#D9A32B" },
+    { "id": 1, "key": "moderate", "label": "Moderate drought", "lower_exclusive": -1.5, "upper_inclusive": -1.0, "color": "#B07D12" },
     { "id": 2, "key": "severe",   "label": "Severe drought",   "lower_exclusive": -2.0, "upper_inclusive": -1.5, "color": "#C2611F" },
     { "id": 3, "key": "extreme",  "label": "Extreme drought",  "lower_exclusive": null, "upper_inclusive": -2.0, "color": "#8E1F1F" }
   ],

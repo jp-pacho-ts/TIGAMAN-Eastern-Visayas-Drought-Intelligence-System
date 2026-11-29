@@ -1,5 +1,6 @@
 "use client";
 
+import { useProvinceNames } from "@/components/map/choropleth";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { components } from "@tigaman/contracts/api";
 import { AlertTriangle } from "lucide-react";
@@ -108,6 +109,7 @@ function Generate() {
 }
 
 function History() {
+  const names = useProvinceNames();
   const [page, setPage] = useState(1);
   const q = useQuery({
     queryKey: ["admin", "predictions", page, ADMIN_PAGE_SIZE],
@@ -141,7 +143,7 @@ function History() {
               <tbody>
                 {q.data.data.map((p, i) => (
                   <tr key={`${p.province}-${p.forecast_month}-${p.issued_at}-${i}`} className="border-b border-line last:border-0">
-                    <td className={`${td} num`}>{p.province}</td>
+                    <td className={td}>{names[p.province] ?? p.province}</td>
                     <td className={`${td} num whitespace-nowrap`}>{monthLabel(p.forecast_month, "short")}</td>
                     <td className={td}><SeverityLabel classId={p.decision_tree.class} /></td>
                     <td className={`${td} num text-right`}>{signed(p.knn.spi3)}</td>
