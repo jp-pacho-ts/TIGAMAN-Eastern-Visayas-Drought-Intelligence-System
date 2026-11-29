@@ -198,7 +198,7 @@ Commands and results:
 | 20 | Synthetic data identified | PASS | `consistency.spec.ts` (print view text "Demonstration data…") and the CSV line `# synthetic: true` in `public.spec.ts` |
 | 21 | Trained-model integration documented | PASS | `docs/ML_INTEGRATION.md` (BE-12) |
 | 22 | Automated tests executed | PASS | The command results above |
-| 23 | No unresolved critical security/integration defects | UNVERIFIED | This run left no defects open, but `security-review` was not run on this branch. |
+| 23 | No unresolved critical security/integration defects | PASS | `security-review` run by the orchestrator on `dev` (0eaddcd), 2026-11-29: no high-confidence vulnerabilities. Verified: HS256 JWT with required exp and no fallback secret; admin role read from the DB; ORM-only queries; no pickle/joblib/subprocess; password fields redacted from activity; CORS allowlist; `safeNext` same-site; admin and auth are network-only in the service worker; no dangerouslySetInnerHTML. |
 
 Totals: 20 PASS, 0 FAIL, 3 UNVERIFIED.
 
