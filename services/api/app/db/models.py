@@ -29,6 +29,44 @@ _drought_class_ids = ", ".join(
 )
 
 
+
+def spi3_class_sql(column: str) -> str:
+    """SQL CASE mapping an SPI-3 column to its class id, built from the contract."""
+    whens = []
+    for entry in _class_contract["classes"]:
+        bounds = []
+        if entry["lower_exclusive"] is not None:
+            bounds.append(f"{column} > {entry['lower_exclusive']}")
+        if entry["upper_inclusive"] is not None:
+            bounds.append(f"{column} <= {entry['upper_inclusive']}")
+        whens.append(f"WHEN {' AND '.join(bounds)} THEN {int(entry['id'])}")
+    return f"CASE {' '.join(whens)} END"
+
+
+# Derived columns are stored (they record what was shown); these checks keep them consistent.
+DERIVED_CHECKS = {
+    "climate_records": {
+        "ck_climate_spi3_class_match": "drought_class IS NULL OR drought_class = "
+        + spi3_class_sql("spi3"),
+    },
+    "predictions": {
+        "ck_predictions_spi3_class_match": "knn_derived_class = "
+        + spi3_class_sql("knn_spi3"),
+    },
+    "enso_records": {
+        "ck_enso_phase_matches_oni": "enso_phase = CASE WHEN oni >= 0.5 THEN 'el_nino' "
+        "WHEN oni <= -0.5 THEN 'la_nina' ELSE 'neutral' END",
+    },
+    "ingestion_runs": {
+        "ck_ingestion_counts": "accepted >= 0 AND rejected >= 0 AND total = accepted + rejected",
+    },
+}
+
+
+def _derived(table: str) -> tuple[CheckConstraint, ...]:
+    return tuple(CheckConstraint(sql, name=name) for name, sql in DERIVED_CHECKS[table].items())
+
+
 class Base(DeclarativeBase):
     pass
 
@@ -80,6 +118,7 @@ class ClimateRecord(Observation, Base):
             name="uq_climate_province_month_synthetic",
         ),
         Index("ix_climate_records_observation_month", "observation_month"),
+        *_derived("climate_records"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
@@ -104,6 +143,7 @@ class EnsoRecord(Observation, Base):
         UniqueConstraint(
             "observation_month", "is_synthetic", name="uq_enso_month_synthetic"
         ),
+        *_derived("enso_records"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
@@ -141,6 +181,7 @@ class Prediction(CreatedAt, Base):
         Index(
             "ix_predictions_province_forecast_month", "province_id", "forecast_month"
         ),
+        *_derived("predictions"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
@@ -202,6 +243,7 @@ class IngestionRun(CreatedAt, Base):
         CheckConstraint(
             "status IN ('validated', 'imported', 'failed')", name="ck_ingestion_status"
         ),
+        *_derived("ingestion_runs"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
