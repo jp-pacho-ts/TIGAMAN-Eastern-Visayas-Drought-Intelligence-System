@@ -16,6 +16,8 @@ from tigaman_climate import classify_spi3
 from app.core.config import REPO_ROOT, Settings
 from app.db.connection import build_engine
 from app.db.models import ClimateRecord, EnsoRecord, ModelVersion, Province
+from app.predictions import MockPredictionProvider, PredictionInputs
+from app.predictions.records import prediction_table, prediction_values
 
 SEED = 20261129
 SOURCE = f"TIGAMAN synthetic demo (seed {SEED})"
@@ -73,7 +75,7 @@ MISSING_SPI3 = {
     ("PH-LEY", date(2024, 6, 1)),
     ("PH-SLE", date(2025, 9, 1)),
 }
-CSV_NAMES = ("climate.csv", "enso.csv")
+CSV_NAMES = ("climate.csv", "enso.csv", "predictions.csv")
 
 
 def enso_phase(oni: Decimal) -> str:
@@ -123,8 +125,29 @@ def generate_observations() -> tuple[list[dict], list[dict]]:
     return climate, enso
 
 
+def generate_demo_predictions(climate: list[dict], enso: list[dict]) -> list[dict]:
+    oni_by_month = {row["observation_month"]: row["oni"] for row in enso}
+    inputs = {
+        (row["province_code"], row["observation_month"]): PredictionInputs(
+            row["spi3"], oni_by_month.get(row["observation_month"]), row["available_at"]
+        )
+        for row in climate
+        if row["spi3"] is not None
+    }
+    provider = MockPredictionProvider(lambda province, month: inputs[province, month])
+    return [
+        {"province_code": province, "observation_month": month}
+        | prediction_values(provider.predict(province, month))
+        for province, month in inputs
+    ]
+
+
 def write_csvs(output_dir: Path, climate: list[dict], enso: list[dict]) -> None:
-    for filename, rows in zip(CSV_NAMES, (climate, enso), strict=True):
+    predictions = [
+        row | {"models_agree": str(row["models_agree"]).lower()}
+        for row in generate_demo_predictions(climate, enso)
+    ]
+    for filename, rows in zip(CSV_NAMES, (climate, enso, predictions), strict=True):
         with (output_dir / filename).open("w", encoding="utf-8", newline="") as stream:
             writer = csv.DictWriter(
                 stream, fieldnames=list(rows[0]), lineterminator="\n"
@@ -136,7 +159,7 @@ def write_csvs(output_dir: Path, climate: list[dict], enso: list[dict]) -> None:
 def seed_database(
     connection: Connection, climate: list[dict], enso: list[dict]
 ) -> None:
-    """Replace demo observations inside the caller's transaction."""
+    """Replace demo observations and predictions inside the caller's transaction."""
     # Serialize seed runs so a concurrent replacement sees the preceding commit.
     connection.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": SEED})
 
@@ -163,6 +186,14 @@ def seed_database(
         climate_values.append(values)
     connection.execute(climate_table.insert(), climate_values)
     connection.execute(enso_table.insert(), enso)
+
+    connection.execute(prediction_table.delete().where(prediction_table.c.is_synthetic))
+    predictions = generate_demo_predictions(climate, enso)
+    for row in predictions:
+        row["province_id"] = province_ids[row.pop("province_code")]
+        del row["observation_month"]
+    if predictions:
+        connection.execute(prediction_table.insert(), predictions)
 
     models = ModelVersion.__table__
     connection.execute(

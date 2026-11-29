@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from app.api.v1.admin_datasets import router as datasets_router
+from app.api.v1.admin_predictions import router as predictions_router
 from app.core.auth import require_admin
 from app.core.responses import ResponseMeta, SuccessResponse
 
@@ -17,3 +18,4 @@ def ping() -> SuccessResponse[dict[str, str]]:
 
 
 router.include_router(datasets_router)
+router.include_router(predictions_router)

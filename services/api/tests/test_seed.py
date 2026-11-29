@@ -111,9 +111,23 @@ def test_reseed_replaces_demo_and_preserves_real_rows(
     connection.execute(
         enso_table.update().where(enso_table.c.is_synthetic).values(oni=0)
     )
+    predictions = Prediction.__table__
+    first_prediction = connection.execute(select(predictions)).mappings().first()
+    real_prediction = dict(first_prediction) | {
+        "is_synthetic": False,
+        "provider": "sklearn",
+    }
+    for key in ("id", "created_at"):
+        del real_prediction[key]
+    real_id = connection.scalar(
+        predictions.insert().values(real_prediction).returning(predictions.c.id)
+    )
+    connection.execute(
+        predictions.delete().where(predictions.c.id == first_prediction["id"])
+    )
     seed.main()
     assert [call.args[0] for call in build_engine.call_args_list] == [url, url]
-    assert set(first_csvs) == {"climate.csv", "enso.csv"}
+    assert set(first_csvs) == {"climate.csv", "enso.csv", "predictions.csv"}
     assert first_csvs == {
         path.name: path.read_bytes() for path in output_dir.glob("*.csv")
     }
@@ -142,4 +156,13 @@ def test_reseed_replaces_demo_and_preserves_real_rows(
     assert all(
         model["status"] == "unavailable" and model["metadata"] == {} for model in models
     )
-    assert connection.execute(select(Prediction.__table__)).first() is None
+    with (output_dir / "predictions.csv").open(newline="", encoding="utf-8") as stream:
+        csv_predictions = list(csv.DictReader(stream))
+    rows = connection.execute(select(predictions)).mappings().all()
+    synthetic = [row for row in rows if row["is_synthetic"]]
+    assert len(synthetic) == len(csv_predictions) == 213
+    assert all(
+        row["provider"] == "mock" and row["is_synthetic"] == "true"
+        for row in csv_predictions
+    )
+    assert [row["id"] for row in rows if not row["is_synthetic"]] == [real_id]

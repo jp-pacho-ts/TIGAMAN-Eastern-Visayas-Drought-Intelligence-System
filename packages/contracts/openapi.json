@@ -337,8 +337,14 @@
             "title": "Month"
           },
           "prediction": {
-            "title": "Prediction",
-            "type": "null"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PredictionData"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "regional_summary": {
             "$ref": "#/components/schemas/CategoryCounts"
@@ -413,6 +419,24 @@
           "drought_class"
         ],
         "title": "DatasetRow",
+        "type": "object"
+      },
+      "DecisionTreeData": {
+        "properties": {
+          "class": {
+            "title": "Class",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "class",
+          "label"
+        ],
+        "title": "DecisionTreeData",
         "type": "object"
       },
       "EnsoData": {
@@ -555,6 +579,25 @@
         "title": "EvaluationData",
         "type": "object"
       },
+      "GeneratePredictionRequest": {
+        "properties": {
+          "observation_month": {
+            "pattern": "^([1-9][0-9]{3}|0[1-9][0-9]{2}|00[1-9][0-9]|000[1-9])-(0[1-9]|1[0-2])$",
+            "title": "Observation Month",
+            "type": "string"
+          },
+          "province": {
+            "title": "Province",
+            "type": "string"
+          }
+        },
+        "required": [
+          "province",
+          "observation_month"
+        ],
+        "title": "GeneratePredictionRequest",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -632,6 +675,29 @@
           "imported"
         ],
         "title": "ImportResult",
+        "type": "object"
+      },
+      "KnnData": {
+        "properties": {
+          "derived_class": {
+            "title": "Derived Class",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "spi3": {
+            "title": "Spi3",
+            "type": "number"
+          }
+        },
+        "required": [
+          "spi3",
+          "derived_class",
+          "label"
+        ],
+        "title": "KnnData",
         "type": "object"
       },
       "ListMeta": {
@@ -721,10 +787,30 @@
             ],
             "title": "Provider",
             "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
           }
         },
         "required": [
           "provider",
+          "status",
           "model_versions"
         ],
         "title": "ModelStatusData",
@@ -779,6 +865,157 @@
           "created_at"
         ],
         "title": "ModelVersionData",
+        "type": "object"
+      },
+      "ModelVersions": {
+        "properties": {
+          "dt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dt"
+          },
+          "knn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knn"
+          }
+        },
+        "required": [
+          "dt",
+          "knn"
+        ],
+        "title": "ModelVersions",
+        "type": "object"
+      },
+      "PredictionData": {
+        "properties": {
+          "data_cutoff": {
+            "format": "date",
+            "title": "Data Cutoff",
+            "type": "string"
+          },
+          "decision_tree": {
+            "$ref": "#/components/schemas/DecisionTreeData"
+          },
+          "forecast_month": {
+            "title": "Forecast Month",
+            "type": "string"
+          },
+          "is_synthetic": {
+            "title": "Is Synthetic",
+            "type": "boolean"
+          },
+          "issued_at": {
+            "format": "date-time",
+            "title": "Issued At",
+            "type": "string"
+          },
+          "knn": {
+            "$ref": "#/components/schemas/KnnData"
+          },
+          "model_versions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelVersions"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "models_agree": {
+            "title": "Models Agree",
+            "type": "boolean"
+          },
+          "provider": {
+            "enum": [
+              "mock",
+              "sklearn"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "province": {
+            "title": "Province",
+            "type": "string"
+          }
+        },
+        "required": [
+          "province",
+          "forecast_month",
+          "issued_at",
+          "data_cutoff",
+          "decision_tree",
+          "knn",
+          "models_agree",
+          "provider",
+          "model_versions",
+          "is_synthetic"
+        ],
+        "title": "PredictionData",
+        "type": "object"
+      },
+      "PredictionMeta": {
+        "properties": {
+          "data_sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Data Sources",
+            "type": "array"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "is_synthetic": {
+            "title": "Is Synthetic",
+            "type": "boolean"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "is_synthetic",
+          "data_sources",
+          "total"
+        ],
+        "title": "PredictionMeta",
+        "type": "object"
+      },
+      "PredictionPage": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PredictionData"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PredictionMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "PredictionPage",
         "type": "object"
       },
       "ProvinceData": {
@@ -1032,6 +1269,22 @@
         "title": "SuccessResponse[ModelStatusData]",
         "type": "object"
       },
+      "SuccessResponse_PredictionData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PredictionData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "SuccessResponse[PredictionData]",
+        "type": "object"
+      },
       "SuccessResponse_ValidationResult_": {
         "properties": {
           "data": {
@@ -1106,6 +1359,26 @@
           "meta"
         ],
         "title": "SuccessResponse[list[EnsoData]]",
+        "type": "object"
+      },
+      "SuccessResponse_list_PredictionData__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PredictionData"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "SuccessResponse[list[PredictionData]]",
         "type": "object"
       },
       "SuccessResponse_list_ProvinceData__": {
@@ -1461,6 +1734,183 @@
           }
         ],
         "summary": "Ping",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/predictions": {
+      "get": {
+        "operationId": "list_predictions_api_v1_admin_predictions_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "List Predictions",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/predictions/generate": {
+      "post": {
+        "operationId": "generate_prediction_api_v1_admin_predictions_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeneratePredictionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse_PredictionData_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Generate Prediction",
         "tags": [
           "admin"
         ]
@@ -1935,6 +2385,207 @@
           }
         },
         "summary": "Model Status",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/v1/predictions/history": {
+      "get": {
+        "operationId": "prediction_history_api_v1_predictions_history_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "province",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Province"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "pattern": "^([1-9][0-9]{3}|0[1-9][0-9]{2}|00[1-9][0-9]|000[1-9])-(0[1-9]|1[0-2])$",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "pattern": "^([1-9][0-9]{3}|0[1-9][0-9]{2}|00[1-9][0-9]|000[1-9])-(0[1-9]|1[0-2])$",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Prediction History",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/v1/predictions/latest": {
+      "get": {
+        "operationId": "latest_predictions_api_v1_predictions_latest_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "province",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Province"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse_list_PredictionData__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Latest Predictions",
         "tags": [
           "public"
         ]

@@ -6,11 +6,22 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import Connection, func, select
+from sqlalchemy.dialects.postgresql import distinct_on
+from sqlalchemy.orm import Session
 from tigaman_climate import class_label
 
 from app.core.errors import APIError
 from app.core.responses import ResponseMeta, SuccessResponse
-from app.db.models import ClimateRecord, EnsoRecord, ModelVersion, Province
+from app.db.models import ClimateRecord, EnsoRecord, ModelVersion, Prediction, Province
+from app.predictions import ProviderStatus, next_month, select_provider
+from app.predictions.records import (
+    PredictionData,
+    PredictionPage,
+    newest_first,
+    prediction_data,
+    prediction_page,
+    prediction_rows,
+)
 
 MONTH_PATTERN = (
     r"^([1-9][0-9]{3}|0[1-9][0-9]{2}|00[1-9][0-9]|000[1-9])-(0[1-9]|1[0-2])$"
@@ -95,7 +106,7 @@ class DashboardData(BaseModel):
     climate: list[ClimateData]
     enso: EnsoData | None
     regional_summary: CategoryCounts
-    prediction: None
+    prediction: PredictionData | None
 
 
 class ModelVersionData(BaseModel):
@@ -108,8 +119,7 @@ class ModelVersionData(BaseModel):
     created_at: datetime
 
 
-class ModelStatusData(BaseModel):
-    provider: Literal["mock", "sklearn"]
+class ModelStatusData(ProviderStatus):
     model_versions: list[ModelVersionData]
 
 
@@ -142,7 +152,7 @@ def month_bounds(
 MonthBounds = Annotated[tuple[date, date], Depends(month_bounds)]
 
 
-def find_province(connection: Connection, code: str | None) -> int | None:
+def find_province(connection: Connection | Session, code: str | None) -> int | None:
     if code is None:
         return None
     province_id = connection.scalar(select(Province.id).where(Province.code == code))
@@ -151,7 +161,7 @@ def find_province(connection: Connection, code: str | None) -> int | None:
     return province_id
 
 
-def provenance(rows: Sequence[ObservationData] = ()) -> dict:
+def provenance(rows: Sequence[ObservationData | PredictionData] = ()) -> dict:
     return {
         "is_synthetic": any(row.is_synthetic for row in rows),
         "data_sources": sorted({row.data_source for row in rows}),
@@ -260,7 +270,7 @@ def dashboard(
     province: str | None = None,
     month: Annotated[str | None, Query(pattern=MONTH_PATTERN)] = None,
 ) -> SuccessResponse[DashboardData]:
-    find_province(connection, province)
+    province_id = find_province(connection, province)
     available_months = [
         format_month(value)
         for value in connection.scalars(
@@ -273,6 +283,7 @@ def dashboard(
     selected_month = month or latest
     regional_records = []
     enso_record = None
+    prediction = None
     if selected_month is not None:
         month_start = date.fromisoformat(f"{selected_month}-01")
         # Real rows sort first. Keep one row per province for regional counts.
@@ -297,6 +308,18 @@ def dashboard(
         if row is not None:
             enso_record = enso_data(row)
 
+        if province_id is not None and month_start != date(9999, 12, 1):
+            row = connection.execute(
+                prediction_rows.where(
+                    Prediction.province_id == province_id,
+                    Prediction.forecast_month == next_month(month_start),
+                )
+                .order_by(*newest_first)
+                .limit(1)
+            ).first()
+            if row is not None:
+                prediction = prediction_data(row)
+
     counts = Counter(record.drought_class for record in regional_records)
     province_count = connection.scalar(select(func.count()).select_from(Province))
     counts[None] += province_count - len(regional_records)
@@ -308,6 +331,8 @@ def dashboard(
     contributing_rows = [*regional_records]
     if enso_record is not None:
         contributing_rows.append(enso_record)
+    if prediction is not None:
+        contributing_rows.append(prediction)
     return SuccessResponse(
         data=DashboardData(
             month=selected_month,
@@ -320,7 +345,7 @@ def dashboard(
             ],
             enso=enso_record,
             regional_summary=summary,
-            prediction=None,
+            prediction=prediction,
         ),
         meta=ResponseMeta(**provenance(contributing_rows)),
     )
@@ -334,9 +359,10 @@ def model_status(
     rows = connection.execute(
         select(table).order_by(ModelVersion.model_name, ModelVersion.version)
     ).mappings()
+    provider = select_provider(request.app.state.settings, lambda *_: None)
     return SuccessResponse(
         data=ModelStatusData(
-            provider=request.app.state.settings.prediction_provider,
+            **provider.status().model_dump(),
             model_versions=[ModelVersionData.model_validate(row) for row in rows],
         ),
         meta=ResponseMeta(**provenance()),
@@ -349,3 +375,32 @@ def model_evaluation() -> SuccessResponse[EvaluationData]:
         data=EvaluationData(status="unavailable", decision_tree=None, knn=None),
         meta=ResponseMeta(**provenance()),
     )
+
+
+@router.get("/predictions/latest", responses=filter_errors)
+def latest_predictions(
+    connection: Database, province: str | None = None
+) -> SuccessResponse[list[PredictionData]]:
+    province_id = find_province(connection, province)
+    query = prediction_rows.ext(distinct_on(Province.code)).order_by(
+        Province.code, Prediction.forecast_month.desc(), *newest_first
+    )
+    if province_id is not None:
+        query = query.where(Prediction.province_id == province_id)
+    records = [prediction_data(row) for row in connection.execute(query)]
+    return SuccessResponse(data=records, meta=ResponseMeta(**provenance(records)))
+
+
+@router.get("/predictions/history", responses=filter_errors)
+def prediction_history(
+    bounds: MonthBounds,
+    connection: Database,
+    province: str | None = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=500)] = 50,
+) -> PredictionPage:
+    province_id = find_province(connection, province)
+    query = prediction_rows.where(Prediction.forecast_month.between(*bounds))
+    if province_id is not None:
+        query = query.where(Prediction.province_id == province_id)
+    return prediction_page(connection, query, page, page_size)
