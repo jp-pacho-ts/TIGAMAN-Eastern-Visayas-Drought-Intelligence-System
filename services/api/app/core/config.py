@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     prediction_provider: Literal["mock", "sklearn"] = "mock"
     model_artifact_dir: Path = Path("./models")
     api_base_url: str = "http://localhost:8000"
+    libpq_dir: Path | None = Path("C:/Program Files/PostgreSQL/18/bin")
 
     @field_validator("cors_origins", mode="before")
     @classmethod

@@ -1,3 +1,5 @@
+import os
+from pathlib import Path
 from typing import Literal
 
 from sqlalchemy import create_engine, text
@@ -7,9 +9,18 @@ from sqlalchemy.exc import SQLAlchemyError
 DatabaseStatus = Literal["ok", "unavailable"]
 
 
-def build_engine(database_url: str | None) -> Engine | None:
+def use_system_libpq(libpq_dir: Path | None) -> None:
+    # Windows Application Control blocks the unsigned psycopg_binary DLL, so use
+    # pure-Python psycopg with the signed libpq shipped by PostgreSQL itself.
+    os.environ.setdefault("PSYCOPG_IMPL", "python")
+    if libpq_dir and libpq_dir.is_dir() and str(libpq_dir) not in os.environ["PATH"]:
+        os.environ["PATH"] = f"{libpq_dir}{os.pathsep}{os.environ['PATH']}"
+
+
+def build_engine(database_url: str | None, libpq_dir: Path | None = None) -> Engine | None:
     if not database_url:
         return None
+    use_system_libpq(libpq_dir)
     return create_engine(database_url, connect_args={"connect_timeout": 3})
 
 

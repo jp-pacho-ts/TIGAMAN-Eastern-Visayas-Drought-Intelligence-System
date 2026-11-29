@@ -12,7 +12,7 @@ from app.db.connection import build_engine
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings if settings is not None else Settings()
     app = FastAPI(title="TIGAMAN API", version="0.1.0")
-    app.state.engine = build_engine(settings.database_url)
+    app.state.engine = build_engine(settings.database_url, settings.libpq_dir)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
