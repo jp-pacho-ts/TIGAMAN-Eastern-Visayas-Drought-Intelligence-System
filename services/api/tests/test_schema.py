@@ -147,6 +147,14 @@ def rows(db):
             {"email": "other@example.invalid", "role": "unknown"},
         ),
         ("ingestion_runs", "ck_ingestion_status", {"status": "unknown"}),
+        ("climate_records", "ck_climate_spi3_class_match", {"spi3": -1.6}),
+        (
+            "predictions",
+            "ck_predictions_spi3_class_match",
+            {"knn_spi3": 0, "decision_tree_class": 0, "models_agree": False},
+        ),
+        ("enso_records", "ck_enso_phase_matches_oni", {"oni": 0.5}),
+        ("ingestion_runs", "ck_ingestion_counts", {"rejected": 1}),
     ],
     ids=[
         "climate-month",
@@ -162,6 +170,10 @@ def rows(db):
         "agreement-true",
         "user-role",
         "ingestion-status",
+        "class-mismatch",
+        "knn-class-mismatch",
+        "enso-phase-mismatch",
+        "ingestion-counts",
     ],
 )
 def test_check_constraint(db, rows, table, constraint, invalid):
