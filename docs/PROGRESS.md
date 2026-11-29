@@ -85,3 +85,9 @@ Each handover entry gives the task, date, agent, branch, files changed, tests ru
 - Updated the root `README.md` setup section and added `infra/db/README.md`. Verified the existing bootstrap script via native PostgreSQL 18 `psql.exe` on a temporary loopback instance. Verified `cp .env.example .env`, `uv sync`, both Alembic launch forms, `uv run python -m app.seed` (216 climate and 36 ENSO rows), and Uvicorn startup with reload on port 8000 (health reported database `ok`). Wrote test data only to the temporary instance's `tigaman_test`.
 - Verified `uv run python -m app.create_admin --help`. The interactive admin prompt and web commands were excluded from verification. The documented Alembic invocation uses `python -m` for Windows Application Control compatibility.
 - Used Superpowers writing-plans and verification-before-completion. This documentation-only task did not introduce code requiring TDD.
+
+## BE-12 — Trained model integration handover
+
+- Added `docs/ML_INTEGRATION.md` covering the local artifact bundle, SHA-256 validation, proposed feature schema, training–serving consistency, inference fixtures, provider selection and model version registration. The artifact-backed provider and the proposed evaluation response are TODOs. The model filenames and provisional feature schema need confirmation against the research brief and training handoff because plan §9 does not enumerate them.
+- Final verification ran `uv run python -m pytest -q -ra` against local `tigaman_test`. All 79 tests passed, including 65 database tests, with no skips and one existing Starlette warning. Ruff lint and the formatter check on changed Python files passed. Repeated OpenAPI regeneration was byte-identical.
+- Used Superpowers writing-plans and verification-before-completion. This documentation-only task did not introduce code requiring TDD. Orchestrator review is pending.
