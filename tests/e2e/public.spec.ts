@@ -27,31 +27,30 @@ test("public navigation reaches every public page", async ({ page, isMobile }) =
   }
 });
 
-test("dashboard: province and month change update every panel", async ({ page }) => {
+test("dashboard: province and month change update map, bulletin and outlook", async ({ page }) => {
   await page.goto("/dashboard?month=2025-11");
-  // All provinces: regional outlook is counts plus disagreements, not "pick a province".
-  const outlook = page.locator("section[aria-labelledby=outlook-title]");
-  await expect(outlook.getByRole("heading", { name: "Experimental outlook for December 2025" })).toBeVisible();
-  await expect(outlook.getByRole("list", { name: "Provinces by expected drought level next month" })).toBeVisible();
-  await expect(outlook).toContainText(/Models disagree in \d of 6 provinces/);
+  // All provinces: regional outlook is counts plus disagreements, never an average.
+  const bulletin = page.locator("section[aria-labelledby=bulletin-title]");
+  await expect(bulletin).toContainText("November 2025");
+  await expect(bulletin.getByRole("heading", { name: "Next month across the region" })).toBeVisible();
+  await expect(bulletin.getByRole("list", { name: "Provinces by expected drought level next month" })).toBeVisible();
+  await expect(bulletin).toContainText(/Models disagree in \d of 6 provinces/);
+  await expect(bulletin.getByRole("list", { name: "Other provinces" }).getByRole("article")).toHaveCount(6);
 
   await pick(page, "Province", "Leyte");
   await expect(page).toHaveURL(/province=PH-LEY/);
-  await expect(page.getByRole("heading", { name: "Observed in November 2025" })).toBeVisible();
-  await expect(page.getByText(/^Leyte: .*November 2025\./)).toBeVisible();
-  await expect(outlook).toContainText("Decision Tree class");
-  await expect(page.getByRole("row", { name: /Leyte/ }).first()).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#top-story")).toContainText("Leyte");
+  await expect(page.getByRole("button", { name: /^Leyte: / })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("Leyte monthly rainfall, last 12 months").first()).toBeAttached();
 
   await pick(page, "Month", "Oct 2025");
   await expect(page).toHaveURL(/month=2025-10/);
-  await expect(page.getByRole("heading", { name: "Observed in October 2025" })).toBeVisible();
-  await expect(page.getByText(/^Leyte: .*October 2025\./)).toBeVisible();
-  await expect(outlook.getByRole("heading", { name: "Experimental outlook for November 2025" })).toBeVisible();
+  await expect(bulletin).toContainText("October 2025");
+  await expect(bulletin).toContainText(/next month, November 2025/);
   await expect(page.getByText("Oct 2025", { exact: true }).first()).toBeVisible();
 });
 
-test("map click selects the matching table row", async ({ page }) => {
+test("map click puts that province at the top of the bulletin", async ({ page }) => {
   await page.goto("/dashboard?month=2025-11");
   const samar = page.getByRole("button", { name: /^Samar: / });
   await expect(samar).toBeAttached();
@@ -59,7 +58,16 @@ test("map click selects the matching table row", async ({ page }) => {
   await samar.dispatchEvent("click");
   await expect(page).toHaveURL(/province=PH-WSA/);
   await expect(samar).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("row", { name: /^Samar\b/ }).first()).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#top-story")).toContainText("Samar");
+  await expect(page.locator("#top-story")).not.toContainText("Northern");
+});
+
+test("map layer switch and month timeline", async ({ page }) => {
+  await page.goto("/dashboard?month=2025-11");
+  await page.getByRole("radio", { name: "Next month" }).click();
+  await expect(page.getByText(/^Experimental outlook, December 2025/)).toBeVisible();
+  await page.getByRole("button", { name: "Previous month" }).click();
+  await expect(page).toHaveURL(/month=2025-10/);
 });
 
 test("analytics: date filter narrows the records and CSV export downloads", async ({ page }) => {
