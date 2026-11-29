@@ -25,11 +25,16 @@ The full plan is in `docs/IMPLEMENTATION_PLAN.md`; read it first. Task state is 
 
 Do not edit another owner's paths. If you need a change there, write it in your handover.
 
+## Branches
+
+- `main` is the **live** branch. It only receives tested merges from `dev`, and only with owner approval. Never commit to it directly.
+- `dev` is the integration branch. All task branches start from it and merge back into it.
+
 ## Per-task workflow
 
 1. Read this file and your task in `docs/TASKS.md`.
 2. Load the skills listed for the task (plan §20).
-3. Work in your own worktree and branch: `fe/<task-id>`, `be/<task-id>` or `or/<task-id>`.
+3. Work in your own worktree and branch: `fe/<task-id>`, `be/<task-id>` or `or/<task-id>`, branched from `dev`. Merge back into `dev` only after review.
 4. Write tests first (TDD). Run the relevant suite.
 5. Do not mark a task VERIFIED without the command output to back it.
 6. Make focused commits that start with the task ID: `BE-02: add initial migration`.
