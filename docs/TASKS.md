@@ -13,7 +13,7 @@ The full definition of each task (dependencies, owned paths, acceptance criteria
 | BE-04 | Deterministic seed | Codex | READY | BE-02, BE-03 |
 | BE-05 | Public endpoints | Codex | BACKLOG | BE-04, OR-02 |
 | BE-06 | Prediction providers + endpoints | Codex | READY | BE-03 |
-| BE-07 | Local auth | Codex | READY | BE-02 |
+| BE-07 | Local auth | Codex | REVIEW | BE-02 |
 | BE-08 | CSV validate/import | Codex | BACKLOG | BE-07 |
 | BE-09 | Report CSV export | Codex | BACKLOG | BE-05 |
 | BE-10 | Native Postgres setup doc + DB script | Codex | BACKLOG | – |
