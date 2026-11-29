@@ -11,3 +11,11 @@ Each handover entry gives the task, date, agent, branch, files changed, tests ru
 ## DB setup — 2026-11-29 — Orca
 - Ran `infra/db/create_database.sql` as postgres on the local PG18. Created role `tigaman` and the permanent DBs `tigaman` and `tigaman_test`, with `pgcrypto` and `citext` enabled and `public` owned by `tigaman`.
 - Verified that a login as `tigaman` works on both DBs. `.env` was written locally (gitignored) with the DB URLs and a generated `JWT_SECRET`.
+
+## BE-01 — 2026-11-29 — Codex — `be/BE-01`
+
+- Added the Python 3.12 pin, `pyproject.toml`, and `uv.lock` under `services/api`. Added the FastAPI entry point, versioned health route, settings, response models, exception handlers, SQLAlchemy connection probe, and API tests.
+- Settings read the worktree-root `.env` when present. `CORS_ORIGINS` accepts comma-separated origins. The health payload uses `data.version` and `data.database`, and missing database configuration reports `unavailable` with HTTP 200. OR-02 can use this payload when drafting the shared contract.
+- From `services/api`, `uv run pytest` reported 9 passed, `uv run ruff check` reported all checks passed, and `uv lock --check` exited 0. Database tests used a mock engine and a missing URL.
+- Skills used include Superpowers writing-plans, executing-plans, test-driven-development, systematic-debugging, and verification-before-completion. The approved implementation plan supplied the design, and T3 had already provisioned the isolated worktree. Consulted official FastAPI and Pydantic Settings documentation.
+- Blockers. None for BE-01. The live database was outside this worktree's verification. Run the scaffold with `uv run uvicorn app.main:app --reload` from `services/api`.
