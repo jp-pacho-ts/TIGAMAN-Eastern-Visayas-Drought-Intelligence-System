@@ -14,7 +14,7 @@ The full definition of each task (dependencies, owned paths, acceptance criteria
 | BE-05 | Public endpoints | Codex | DONE | Cross-agent OpenAPI review |
 | BE-06 | Prediction providers + endpoints | Codex | READY | BE-03 |
 | BE-07 | Local auth | Codex | DONE | BE-02 |
-| BE-08 | CSV validate/import | Codex | READY | BE-07 |
+| BE-08 | CSV validate/import | Codex | DONE | BE-07 |
 | BE-09 | Report CSV export | Codex | BACKLOG | BE-05 |
 | BE-10 | Native Postgres setup doc + DB script | Codex | BACKLOG | – |
 | BE-12 | ML_INTEGRATION.md | Codex | BACKLOG | BE-06 |

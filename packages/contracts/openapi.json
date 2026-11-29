@@ -122,6 +122,94 @@
         "title": "ClimateData",
         "type": "object"
       },
+      "ClimateEntry": {
+        "properties": {
+          "available_at": {
+            "format": "date-time",
+            "title": "Available At",
+            "type": "string"
+          },
+          "data_source": {
+            "title": "Data Source",
+            "type": "string"
+          },
+          "drought_class": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drought Class"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "ingestion_run_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ingestion Run Id"
+          },
+          "is_synthetic": {
+            "const": false,
+            "default": false,
+            "title": "Is Synthetic",
+            "type": "boolean"
+          },
+          "observation_month": {
+            "title": "Observation Month",
+            "type": "string"
+          },
+          "province_code": {
+            "title": "Province Code",
+            "type": "string"
+          },
+          "rainfall_mm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rainfall Mm"
+          },
+          "spi3": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spi3"
+          }
+        },
+        "required": [
+          "province_code",
+          "observation_month",
+          "rainfall_mm",
+          "spi3",
+          "data_source",
+          "drought_class",
+          "id",
+          "available_at",
+          "ingestion_run_id"
+        ],
+        "title": "ClimateEntry",
+        "type": "object"
+      },
       "ClimateMeta": {
         "properties": {
           "data_sources": {
@@ -266,6 +354,65 @@
           "prediction"
         ],
         "title": "DashboardData",
+        "type": "object"
+      },
+      "DatasetRow": {
+        "properties": {
+          "data_source": {
+            "title": "Data Source",
+            "type": "string"
+          },
+          "drought_class": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drought Class"
+          },
+          "observation_month": {
+            "title": "Observation Month",
+            "type": "string"
+          },
+          "province_code": {
+            "title": "Province Code",
+            "type": "string"
+          },
+          "rainfall_mm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rainfall Mm"
+          },
+          "spi3": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spi3"
+          }
+        },
+        "required": [
+          "province_code",
+          "observation_month",
+          "rainfall_mm",
+          "spi3",
+          "data_source",
+          "drought_class"
+        ],
+        "title": "DatasetRow",
         "type": "object"
       },
       "EnsoData": {
@@ -443,6 +590,121 @@
         "title": "HealthData",
         "type": "object"
       },
+      "ImportRequest": {
+        "properties": {
+          "allow_partial": {
+            "default": false,
+            "title": "Allow Partial",
+            "type": "boolean"
+          },
+          "ingestion_run_id": {
+            "exclusiveMinimum": 0.0,
+            "maximum": 9.223372036854776e+18,
+            "title": "Ingestion Run Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ingestion_run_id"
+        ],
+        "title": "ImportRequest",
+        "type": "object"
+      },
+      "ImportResult": {
+        "properties": {
+          "imported": {
+            "title": "Imported",
+            "type": "integer"
+          },
+          "ingestion_run_id": {
+            "title": "Ingestion Run Id",
+            "type": "integer"
+          },
+          "status": {
+            "const": "imported",
+            "default": "imported",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ingestion_run_id",
+          "imported"
+        ],
+        "title": "ImportResult",
+        "type": "object"
+      },
+      "ListMeta": {
+        "properties": {
+          "data_sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Data Sources",
+            "type": "array"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "is_synthetic": {
+            "title": "Is Synthetic",
+            "type": "boolean"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "is_synthetic",
+          "data_sources",
+          "total"
+        ],
+        "title": "ListMeta",
+        "type": "object"
+      },
+      "ListResponse_ClimateEntry_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ClimateEntry"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[ClimateEntry]",
+        "type": "object"
+      },
+      "ListResponse_RunEntry_": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RunEntry"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ListMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ListResponse[RunEntry]",
+        "type": "object"
+      },
       "ModelStatusData": {
         "properties": {
           "model_versions": {
@@ -596,6 +858,84 @@
         "title": "ResponseMeta",
         "type": "object"
       },
+      "RowError": {
+        "properties": {
+          "column": {
+            "title": "Column",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "row": {
+            "title": "Row",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "row",
+          "column",
+          "message"
+        ],
+        "title": "RowError",
+        "type": "object"
+      },
+      "RunEntry": {
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "format": "uuid",
+            "title": "Created By",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "rejected": {
+            "title": "Rejected",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "validated",
+              "imported",
+              "failed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "filename",
+          "status",
+          "total",
+          "accepted",
+          "rejected",
+          "created_by",
+          "created_at"
+        ],
+        "title": "RunEntry",
+        "type": "object"
+      },
       "SuccessResponse_AuthData_": {
         "properties": {
           "data": {
@@ -660,6 +1000,22 @@
         "title": "SuccessResponse[HealthData]",
         "type": "object"
       },
+      "SuccessResponse_ImportResult_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ImportResult"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "SuccessResponse[ImportResult]",
+        "type": "object"
+      },
       "SuccessResponse_ModelStatusData_": {
         "properties": {
           "data": {
@@ -674,6 +1030,22 @@
           "meta"
         ],
         "title": "SuccessResponse[ModelStatusData]",
+        "type": "object"
+      },
+      "SuccessResponse_ValidationResult_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ValidationResult"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "SuccessResponse[ValidationResult]",
         "type": "object"
       },
       "SuccessResponse_dict_str__bool__": {
@@ -795,6 +1167,50 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "ValidationResult": {
+        "properties": {
+          "accepted": {
+            "title": "Accepted",
+            "type": "integer"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/RowError"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "ingestion_run_id": {
+            "title": "Ingestion Run Id",
+            "type": "integer"
+          },
+          "preview": {
+            "items": {
+              "$ref": "#/components/schemas/DatasetRow"
+            },
+            "title": "Preview",
+            "type": "array"
+          },
+          "rejected": {
+            "title": "Rejected",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ingestion_run_id",
+          "total",
+          "accepted",
+          "rejected",
+          "errors",
+          "preview"
+        ],
+        "title": "ValidationResult",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -811,6 +1227,219 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/datasets": {
+      "get": {
+        "operationId": "list_datasets_api_v1_admin_datasets_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_ClimateEntry_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "List Datasets",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/datasets/import": {
+      "post": {
+        "operationId": "import_dataset_api_v1_admin_datasets_import_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse_ImportResult_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Import Dataset",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/datasets/validate": {
+      "post": {
+        "operationId": "validate_dataset_api_v1_admin_datasets_validate_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse_ValidationResult_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Validate Dataset",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/ingestion-runs": {
+      "get": {
+        "operationId": "list_ingestion_runs_api_v1_admin_ingestion_runs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_RunEntry_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "List Ingestion Runs",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/ping": {
       "get": {
         "operationId": "ping_api_v1_admin_ping_get",
