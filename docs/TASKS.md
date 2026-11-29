@@ -22,8 +22,8 @@ The full definition of each task (dependencies, owned paths, acceptance criteria
 | FE-02 | Next.js shell, nav, API client | Claude | DONE | FE-01, OR-02 |
 | FE-03 | Public pages | Claude | DONE | FE-02, BE-05 |
 | FE-04 | Choropleth map | Claude | DONE | FE-02, OR-03 |
-| FE-05 | Login + admin routing | Claude | BACKLOG | FE-02, BE-07 |
-| FE-06 | Admin pages | Claude | BACKLOG | FE-05, BE-08 |
+| FE-05 | Login + admin routing | Claude | REVIEW | FE-02, BE-07 |
+| FE-06 | Admin pages | Claude | REVIEW | FE-05, BE-08 |
 | FE-07 | PWA | Claude | BACKLOG | FE-03 |
 | INT-01 | Integration | Both | BACKLOG | FE-03, BE-05, BE-06 |
 | QA-01 | E2E, a11y, review, completion report | Orca | BACKLOG | all |
