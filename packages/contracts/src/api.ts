@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/admin/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Activity */
+        get: operations["list_activity_api_v1_admin_activity_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/datasets": {
         parameters: {
             query?: never;
@@ -348,6 +365,24 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ActivityEntry */
+        ActivityEntry: {
+            /** Action */
+            action: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Metadata */
+            metadata: {
+                [key: string]: unknown;
+            };
+            /** User Email */
+            user_email: string | null;
+        };
         /** AuthData */
         AuthData: {
             user: components["schemas"]["PublicUser"];
@@ -461,6 +496,11 @@ export interface components {
             /** Month */
             month: string | null;
             prediction: components["schemas"]["PredictionData"] | null;
+            /**
+             * Predictions
+             * @description Newest prediction per province for the month after the selected observation month.
+             */
+            predictions: components["schemas"]["PredictionData"][];
             regional_summary: components["schemas"]["CategoryCounts"];
         };
         /** DatasetRow */
@@ -603,6 +643,12 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** ListResponse[ActivityEntry] */
+        ListResponse_ActivityEntry_: {
+            /** Data */
+            data: components["schemas"]["ActivityEntry"][];
+            meta: components["schemas"]["ListMeta"];
+        };
         /** ListResponse[ClimateEntry] */
         ListResponse_ClimateEntry_: {
             /** Data */
@@ -624,6 +670,8 @@ export interface components {
              * @enum {string}
              */
             provider: "mock" | "sklearn";
+            /** Provider Is Synthetic */
+            provider_is_synthetic: boolean;
             /** Reason */
             reason?: string | null;
             /**
@@ -897,6 +945,40 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_activity_api_v1_admin_activity_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                /** @description Exact activity action */
+                action?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_ActivityEntry_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_datasets_api_v1_admin_datasets_get: {
         parameters: {
             query?: {
@@ -1247,6 +1329,7 @@ export interface operations {
             query: {
                 province?: string | null;
                 page?: number;
+                /** @description Climate records per page, up to 1000. */
                 page_size?: number;
                 from: string;
                 to: string;
