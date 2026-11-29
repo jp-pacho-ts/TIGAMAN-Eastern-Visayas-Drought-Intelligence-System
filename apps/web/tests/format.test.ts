@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { agreementText, dataFreshness, monthLabel, regionalCountsText, statusSentence } from "@/lib/format";
+import { agreementText, dataFreshness, monthLabel, regionalCountsText, shiftMonth, statusSentence } from "@/lib/format";
 
 const row = (over: Partial<Parameters<typeof statusSentence>[1] & object> = {}) => ({
   province: "PH-LEY",
@@ -66,4 +66,11 @@ describe("agreementText", () => {
     expect(t).toMatch(/not a measure of confidence/);
   });
   it("states disagreement", () => expect(agreementText(false)).toMatch(/give different drought classes/));
+});
+
+describe("shiftMonth", () => {
+  it("crosses year boundaries", () => {
+    expect(shiftMonth("2025-02", -3)).toBe("2024-11");
+    expect(shiftMonth("2025-12", 1)).toBe("2026-01");
+  });
 });

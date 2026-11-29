@@ -58,3 +58,10 @@ export function agreementText(agree: boolean): string {
 
 export const ENSO_LABEL: Record<string, string> = { el_nino: "El Niño", la_nina: "La Niña", neutral: "ENSO-neutral" };
 export const ensoLabel = (phase: string) => ENSO_LABEL[phase] ?? phase;
+
+/** "2025-02" shifted by n months -> "YYYY-MM". */
+export function shiftMonth(ym: string, n: number): string {
+  const d = utc(ym);
+  d.setUTCMonth(d.getUTCMonth() + n);
+  return d.toISOString().slice(0, 7);
+}

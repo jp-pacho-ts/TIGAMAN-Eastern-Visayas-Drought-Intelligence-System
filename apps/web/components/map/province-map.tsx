@@ -2,7 +2,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import type { Feature, FeatureCollection } from "geojson";
 import { useEffect, useMemo, useRef } from "react";
-import { GeoJSON, MapContainer } from "react-leaflet";
+import { AttributionControl, GeoJSON, MapContainer } from "react-leaflet";
 import { severityFor } from "@/lib/severity";
 
 import { BOUNDARY_CREDIT } from "./credit";
@@ -70,9 +70,10 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       boundsOptions={{ padding: [12, 12] }}
       className="tig-map size-full"
       scrollWheelZoom={false}
-      attributionControl
+      attributionControl={false}
       zoomSnap={0.25}
     >
+      <AttributionControl prefix='<a href="https://leafletjs.com">Leaflet</a>' />
       <GeoJSON
         ref={layerRef}
         data={boundaries}

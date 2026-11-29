@@ -1,14 +1,12 @@
-/** Freshness slot: when the shown data was generated. Pages pass their own response meta. */
-export function DataFreshness({ generatedAt }: { generatedAt?: string | null }) {
-  if (!generatedAt) return null;
-  const d = new Date(generatedAt);
-  if (Number.isNaN(d.getTime())) return null;
+import { dataFreshness, type ClimateRow } from "@/lib/format";
+
+/** Freshness slot: the newest month the data covers and when it was released. Never the current clock. */
+export function DataFreshness({ rows }: { rows: Pick<ClimateRow, "observation_month" | "available_at">[] }) {
+  const f = dataFreshness(rows);
+  if (!f) return null;
   return (
     <p className="hidden text-xs text-ink-muted md:block">
-      Updated{" "}
-      <time dateTime={generatedAt} className="num text-ink">
-        {d.toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" })}
-      </time>
+      <time dateTime={f.availableAt}>{f.text}</time>
     </p>
   );
 }

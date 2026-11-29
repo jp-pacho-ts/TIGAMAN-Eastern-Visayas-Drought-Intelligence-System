@@ -7,20 +7,14 @@ import { LogoMark } from "@/components/brand/logo";
 import { DemoBadge } from "@/components/demo-badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useUrlState } from "@/hooks/use-url-state";
+import { useDashboard } from "@/hooks/use-dashboard";
 import { apiGet } from "@/lib/api";
+import { monthLabel } from "@/lib/format";
 import { DataFreshness } from "./data-freshness";
 
-const MONTHS_BACK = 60;
-
-/** Newest first, ending at the current month. null means "latest available". */
-export function monthOptions(now = new Date()): { value: string | null; label: string }[] {
-  const out: { value: string | null; label: string }[] = [{ value: null, label: "Latest month" }];
-  for (let i = 0; i < MONTHS_BACK; i++) {
-    const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
-    const value = d.toISOString().slice(0, 7);
-    out.push({ value, label: d.toLocaleDateString("en-PH", { month: "short", year: "numeric", timeZone: "UTC" }) });
-  }
-  return out;
+/** Newest first, from the months the API actually has. null means "latest available". */
+export function monthOptions(available: string[]): { value: string | null; label: string }[] {
+  return [{ value: null, label: "Latest month" }, ...available.map((v) => ({ value: v as string | null, label: monthLabel(v, "short") }))];
 }
 
 const trigger = "h-9 min-w-0 rounded-md border-line bg-surface px-3 text-sm text-ink shadow-none hover:border-line-strong/60";
@@ -34,7 +28,8 @@ export function TopBar() {
     { value: null as string | null, label: "All provinces" },
     ...(provinces.data?.data ?? []).map((p) => ({ value: p.code as string | null, label: p.name })),
   ];
-  const months = monthOptions();
+  const latest = useDashboard(null, null);
+  const months = monthOptions(latest.data?.data.available_months ?? []);
 
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-[2px]">
@@ -91,8 +86,8 @@ export function TopBar() {
         </div>
 
         <div className="ml-auto flex items-center gap-3">
-          <DataFreshness generatedAt={provinces.data?.meta.generated_at} />
-          <DemoBadge meta={provinces.data?.meta} />
+          <DataFreshness rows={latest.data?.data.climate ?? []} />
+          <DemoBadge meta={latest.data?.meta} />
         </div>
       </div>
     </header>
