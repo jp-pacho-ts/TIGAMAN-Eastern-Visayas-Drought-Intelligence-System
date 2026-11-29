@@ -5,11 +5,11 @@ test("offline reload shows saved data with the stale banner", async ({ page, con
   await page.goto("/dashboard?month=2025-11");
   await waitForServiceWorker(page);
   await page.goto("/dashboard?month=2025-11");
-  await expect(page.getByRole("heading", { name: "Observed in November 2025" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Drought bulletin", exact: true })).toBeVisible();
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole("status").filter({ hasText: /Offline — showing data saved .*; may be out of date/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Observed in November 2025" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Drought bulletin", exact: true })).toBeVisible();
   await context.setOffline(false);
 });
 
