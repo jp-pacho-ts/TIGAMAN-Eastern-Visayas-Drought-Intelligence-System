@@ -5,6 +5,11 @@
   "scripts": {
     "dev:web": "pnpm --filter web dev",
     "test:web": "pnpm --filter web test",
-    "gen:types": "pnpm --filter @tigaman/contracts gen"
+    "gen:types": "pnpm --filter @tigaman/contracts gen",
+    "test:e2e": "playwright test -c tests/e2e"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1"
   }
 }

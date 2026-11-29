@@ -31,7 +31,7 @@ function apiMessage(e: unknown) {
 
 function RowsTable({ data, caption }: { data: DatasetRow[]; caption: string }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-forest-2" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens">
       <table className="w-full min-w-[640px] text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -75,7 +75,7 @@ function Preview({ v }: { v: Validation }) {
           <p className="mb-2 text-sm text-ink-muted">
             {v.rejected > v.errors.length ? `Showing the first ${v.errors.length} problems. ` : ""}Row numbers count the header as row 1.
           </p>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-forest-2" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens">
             <table className="w-full text-sm">
               <caption className="sr-only">Rows the API rejected and why</caption>
               <thead>
@@ -302,7 +302,7 @@ function Runs() {
         <EmptyState title="No runs yet">Each checked CSV creates a run.</EmptyState>
       ) : (
         <>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-forest-2" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens">
             <table className="w-full min-w-[600px] text-sm">
               <caption className="sr-only">Ingestion runs, newest first</caption>
               <thead>

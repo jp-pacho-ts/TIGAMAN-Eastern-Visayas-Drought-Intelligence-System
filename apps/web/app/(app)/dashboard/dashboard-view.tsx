@@ -65,7 +65,7 @@ export function DashboardView() {
             <>
               <p className="mt-2 text-3xl font-semibold tracking-[-0.01em] text-ink lg:text-4xl">Eastern Visayas</p>
               <p className="mt-2 text-[15px] text-ink">{regionalCountsText(d.regional_summary)}.</p>
-              <p className="mt-1 text-sm text-ink-muted">Pick a province on the map or in the table for its status and outlook.</p>
+              <p className="mt-1 text-sm text-ink-muted">Pick a province on the map or in the table for its own status and outlook.</p>
             </>
           )}
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-3 text-xs text-ink-muted">
@@ -83,7 +83,7 @@ export function DashboardView() {
         {one.isError && province ? (
           <ErrorState error={one.error} onRetry={() => one.refetch()} />
         ) : (
-          <OutlookPanel prediction={province ? one.data?.data.prediction : null}>
+          <OutlookPanel prediction={province ? one.data?.data.prediction : null} regional={province ? undefined : d.predictions}>
             {province && !one.isPending && !one.data?.data.prediction && (
               <p className="mt-4 text-sm text-ink-muted">No outlook has been issued from {monthLabel(shownMonth)} data.</p>
             )}

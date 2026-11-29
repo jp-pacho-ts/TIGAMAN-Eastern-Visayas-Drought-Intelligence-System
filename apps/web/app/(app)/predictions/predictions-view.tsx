@@ -116,7 +116,7 @@ export function PredictionsView() {
           ) : history.data.data.length === 0 ? (
             <EmptyState title="No earlier outlooks">None have been issued for this province in the last year.</EmptyState>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-forest-2" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens">
               <table className="w-full min-w-[560px] text-sm">
                 <caption className="sr-only">Recent experimental outlooks for {name}</caption>
                 <thead>

@@ -32,7 +32,7 @@ export function ActivityView() {
         <EmptyState title="No activity yet">Sign-ins, imports and prediction runs appear here.</EmptyState>
       ) : (
         <>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-forest-2" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens">
             <table className="w-full min-w-[600px] text-sm">
               <caption className="sr-only">Administrative activity, newest first</caption>
               <thead>

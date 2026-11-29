@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { agreementText, dataFreshness, monthLabel, regionalCountsText, shiftMonth, statusSentence } from "@/lib/format";
+import { agreementText, dataFreshness, monthLabel, regionalCountsText, regionalOutlook, shiftMonth, statusSentence } from "@/lib/format";
 
 const row = (over: Partial<Parameters<typeof statusSentence>[1] & object> = {}) => ({
   province: "PH-LEY",
@@ -77,4 +77,24 @@ describe("shiftMonth", () => {
     expect(shiftMonth("2025-02", -3)).toBe("2024-11");
     expect(shiftMonth("2025-12", 1)).toBe("2026-01");
   });
+});
+
+describe("regionalOutlook", () => {
+  const p = (cls: number | null, agree: boolean, month = "2025-12") => ({
+    province: "PH-LEY",
+    forecast_month: month,
+    issued_at: "2025-12-10T08:00:00+08:00",
+    data_cutoff: "2025-12-10",
+    decision_tree: { class: 0, label: "No drought" },
+    knn: { spi3: 0, derived_class: cls, label: "x" },
+    models_agree: agree,
+    provider: "mock" as const,
+    model_versions: null,
+    is_synthetic: true,
+  });
+  it("counts KNN-derived classes and disagreements, never averages", () => {
+    const r = regionalOutlook([p(0, true), p(0, false), p(2, false), p(null, true)] as never);
+    expect(r).toEqual({ forecastMonth: "2025-12", counts: { 0: 2, 1: 0, 2: 1, 3: 0, missing: 1 }, disagree: 2, total: 4 });
+  });
+  it("returns null for no predictions", () => expect(regionalOutlook([])).toBeNull());
 });

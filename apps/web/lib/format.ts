@@ -78,3 +78,22 @@ export function shiftMonth(ym: string, n: number): string {
   d.setUTCMonth(d.getUTCMonth() + n);
   return d.toISOString().slice(0, 7);
 }
+
+type Prediction = components["schemas"]["PredictionData"];
+
+/** Regional outlook: counts of each KNN-derived class plus how many provinces' models disagree. Never an average. */
+export function regionalOutlook(predictions: Prediction[]) {
+  if (!predictions.length) return null;
+  const counts: CategoryCounts = { 0: 0, 1: 0, 2: 0, 3: 0, missing: 0 };
+  for (const p of predictions) {
+    const c = p.knn.derived_class;
+    if (c === 0 || c === 1 || c === 2 || c === 3) counts[c] += 1;
+    else counts.missing += 1;
+  }
+  return {
+    forecastMonth: predictions[0].forecast_month,
+    counts,
+    disagree: predictions.filter((p) => !p.models_agree).length,
+    total: predictions.length,
+  };
+}

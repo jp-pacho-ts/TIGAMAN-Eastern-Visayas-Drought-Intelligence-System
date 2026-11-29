@@ -64,7 +64,7 @@ function Distribution({ rows, names }: { rows: ClimateRow[]; names: Record<strin
           ))}
         </ul>
       </figure>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-forest-2" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens">
         <table className="w-full min-w-[420px] text-sm">
           <caption className="mb-3 text-left text-xs text-ink-muted">How often each province was in moderate drought or worse</caption>
           <thead>
@@ -227,7 +227,7 @@ export function AnalyticsView() {
               <EmptyState title="No records in this range">Widen the date range.</EmptyState>
             ) : (
               <>
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-forest-2" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens">
                   <table className="w-full min-w-[520px] text-sm">
                     <caption className="sr-only">Climate records</caption>
                     <thead>

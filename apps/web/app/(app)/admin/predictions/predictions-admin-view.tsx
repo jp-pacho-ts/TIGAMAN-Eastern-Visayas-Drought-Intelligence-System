@@ -123,7 +123,7 @@ function History() {
         <EmptyState title="No predictions stored yet">Generate one above.</EmptyState>
       ) : (
         <>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-forest-2" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens">
             <table className="w-full min-w-[720px] text-sm">
               <caption className="sr-only">Stored predictions, newest first</caption>
               <thead>

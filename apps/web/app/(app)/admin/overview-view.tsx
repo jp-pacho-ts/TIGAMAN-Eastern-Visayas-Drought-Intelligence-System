@@ -103,7 +103,7 @@ function RecentRuns() {
       ) : runs.data.data.length === 0 ? (
         <EmptyState title="No dataset runs yet">Validate a CSV on Datasets to start one.</EmptyState>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-forest-2" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens">
           <table className="w-full min-w-[520px] text-sm">
             <caption className="sr-only">Latest dataset runs</caption>
             <thead>
