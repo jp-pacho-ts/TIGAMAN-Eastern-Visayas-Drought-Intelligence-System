@@ -20,6 +20,8 @@ the API working directory does not change the resolved location.
 | `model_metadata.json` | Model identifiers and versions, scikit-learn version, ordered input schema, preprocessing and training provenance, and a SHA-256 digest for each bundle file other than the manifest itself. |
 | `inference_sample.json` | Fixed input examples with province, observation month, cutoff, and feature values. |
 | `inference_expected.json` | Expected classifier classes and regressor SPI-3 values produced by those exact fitted artifacts for the input examples. |
+| `spi3_parameters.json` | Per-province SPI-3 calibration parameters (fitted distribution and reference period) used to compute SPI-3 features at serving time exactly as in training. |
+| `requirements-ml.txt` | Pinned training environment (scikit-learn, pandas, NumPy, joblib versions). The API refuses to load artifacts whose scikit-learn version differs from the installed one. |
 | `model_evaluation.json` | Optional measured results from held-out data and their evaluation provenance. |
 
 The two joblib filenames are proposed. Plan §9 specifies the metadata and
