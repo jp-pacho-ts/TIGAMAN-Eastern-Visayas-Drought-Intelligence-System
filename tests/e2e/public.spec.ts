@@ -19,6 +19,9 @@ test("public navigation reaches every public page", async ({ page, isMobile }) =
     if (isMobile && ["Evaluation", "Methodology"].includes(label)) {
       await nav.getByRole("button", { name: "More" }).click();
       await page.getByRole("dialog").getByRole("link", { name: label }).click();
+    } else if (["Evaluation", "Methodology"].includes(label)) {
+      await nav.getByRole("button", { name: "About" }).click();
+      await page.getByRole("dialog", { name: "About the system" }).getByRole("link", { name: label }).click();
     } else {
       await nav.getByRole("link", { name: label, exact: true }).click();
     }

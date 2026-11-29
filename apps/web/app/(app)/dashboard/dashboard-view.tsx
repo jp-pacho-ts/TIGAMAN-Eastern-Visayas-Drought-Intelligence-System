@@ -61,7 +61,7 @@ export function DashboardView() {
       <h1 className="sr-only">Dashboard: drought bulletin for Eastern Visayas</h1>
 
       {/* Map stage: full-bleed, controls float over it. */}
-      <section aria-label="Drought map" className="tig-stage relative -mx-4 -mt-6 h-[68dvh] min-h-[420px] lg:-mx-6 lg:h-[calc(100dvh-3.5rem)]">
+      <section aria-label="Drought map" className="tig-stage isolate relative -mx-4 -mt-6 h-[68dvh] min-h-[420px] lg:-mx-6 lg:h-[calc(100dvh-6.5rem)]">
         <Choropleth
           bare
           rows={d.climate}

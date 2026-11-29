@@ -62,7 +62,7 @@ export function Choropleth({
   const b = useBoundaries();
   const classes = classOverride ?? Object.fromEntries(rows.map((r) => [r.province, r.drought_class]));
   return (
-    <figure className={cn("flex flex-col overflow-hidden bg-surface", !bare && "rounded-md border border-line", className)}>
+    <figure className={cn("isolate flex flex-col overflow-hidden bg-surface", !bare && "rounded-md border border-line", className)}>
       <div className="relative min-h-0 flex-1">
         {b.isError ? (
           <MapPlaceholder text="The map could not load. The table lists every province." />
