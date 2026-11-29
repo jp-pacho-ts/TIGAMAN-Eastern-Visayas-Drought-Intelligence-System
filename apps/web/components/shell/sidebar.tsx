@@ -6,7 +6,7 @@ import { LogOut } from "lucide-react";
 import { LogoMark } from "@/components/brand/logo";
 import { useLogout, useSession } from "@/hooks/use-session";
 import { cn } from "@/lib/utils";
-import { ADMIN_LINKS, ADMIN_NAV, PUBLIC_NAV, isActive, isAdminActive, type NavItem } from "./nav";
+import { ABOUT_FROM, ADMIN_LINKS, ADMIN_NAV, PUBLIC_NAV, isActive, isAdminActive, type NavItem } from "./nav";
 
 /** Keep province/month when moving between public pages. */
 export function useNavHref() {
@@ -52,7 +52,11 @@ export function Sidebar() {
         </span>
       </Link>
       <nav aria-label="Main" className="flex flex-1 flex-col gap-0.5 px-3 pt-2">
-        {PUBLIC_NAV.map((item) => (
+        {PUBLIC_NAV.slice(0, ABOUT_FROM).map((item) => (
+          <SideLink key={item.href} item={item} href={hrefFor(item.href)} active={isActive(pathname, item.href)} />
+        ))}
+        <p className="mt-6 mb-1 px-3 text-[11px] font-medium tracking-[0.08em] text-forest-ink uppercase">About the system</p>
+        {PUBLIC_NAV.slice(ABOUT_FROM).map((item) => (
           <SideLink key={item.href} item={item} href={hrefFor(item.href)} active={isActive(pathname, item.href)} />
         ))}
         <p className="mt-6 mb-1 px-3 text-[11px] font-medium tracking-[0.08em] text-forest-ink uppercase">Administration</p>
