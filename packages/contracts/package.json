@@ -1,0 +1,6 @@
+{
+  "name": "@tigaman/contracts",
+  "private": true,
+  "version": "0.1.0",
+  "exports": { "./drought-classes.json": "./drought-classes.json" }
+}
