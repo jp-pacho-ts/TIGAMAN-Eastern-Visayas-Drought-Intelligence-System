@@ -1,0 +1,25 @@
+# env / secrets
+.env
+.env.*
+!.env.example
+# node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+# test output
+playwright-report/
+test-results/
+coverage/
+# model artifacts stay server-side, never committed
+models/
+*.joblib
+# os
+.DS_Store
+Thumbs.db
