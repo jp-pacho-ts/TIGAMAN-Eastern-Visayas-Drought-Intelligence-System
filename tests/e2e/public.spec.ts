@@ -16,7 +16,7 @@ test("public navigation reaches every public page", async ({ page, isMobile }) =
   await expect(page).toHaveURL(/\/dashboard/);
   const nav = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
   for (const [label, path] of PAGES) {
-    if (isMobile && ["Methodology", "Reports"].includes(label)) {
+    if (isMobile && ["Evaluation", "Methodology"].includes(label)) {
       await nav.getByRole("button", { name: "More" }).click();
       await page.getByRole("dialog").getByRole("link", { name: label }).click();
     } else {
@@ -112,10 +112,10 @@ test("mobile bottom nav and More sheet", async ({ page, isMobile }) => {
   await nav.getByRole("button", { name: "More" }).click();
   const sheet = page.getByRole("dialog", { name: "More" });
   await expect(sheet.getByRole("link", { name: "Methodology" })).toBeVisible();
-  await expect(sheet.getByRole("link", { name: "Reports" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Evaluation" })).toBeVisible();
   await expect(sheet.getByRole("link", { name: "Sign in" })).toBeVisible();
-  await sheet.getByRole("link", { name: "Reports" }).click();
-  await expect(page).toHaveURL(/\/reports/);
+  await sheet.getByRole("link", { name: "Evaluation" }).click();
+  await expect(page).toHaveURL(/\/evaluation/);
   await expect(sheet).toBeHidden();
   const width = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(width).toBeLessThanOrEqual(0);
