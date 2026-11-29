@@ -66,7 +66,7 @@ test("admin generates and stores a demonstration prediction", async ({ page, req
   expect(hist.data.length).toBeGreaterThanOrEqual(1);
   const p = hist.data[0];
   expect(p.models_agree).toBe(p.decision_tree.class === p.knn.derived_class);
-  await expect(page.getByRole("table").last()).toContainText("PH-LEY");
+  await expect(page.getByRole("table").last()).toContainText("Leyte");
 });
 
 test("logout ends the admin session", async ({ page }) => {

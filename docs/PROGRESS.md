@@ -182,7 +182,7 @@ Commands and results:
 | 4 | All six provinces selectable | PASS | `public.spec.ts` › all six provinces can be selected |
 | 5 | Real boundaries displayed | PASS | `public.spec.ts` › map click selects the matching table row (clicks the geoBoundaries path for Samar) |
 | 6 | Dashboard filters work | PASS | `public.spec.ts` › dashboard: province and month change update every panel |
-| 7 | Historical charts use consistent DB records | UNVERIFIED | The tables and the export are checked against `/climate` (`consistency.spec.ts`). The charts use the same query, but no test checks the plotted values. |
+| 7 | Historical charts use consistent DB records | PASS | Tables and export checked against `/climate` (`consistency.spec.ts`). The SPI-3 chart's plotted values are read back through the hover tooltip and match `/climate` for all 11 months (`chart-pwa.spec.ts`, 2026-11-29). |
 | 8 | Predictions show both model outputs | PASS | `public.spec.ts` › predictions page shows both model outputs |
 | 9 | Classification thresholds correct | PASS | `packages/climate` pytest: 31 passed. `admin.spec.ts`: an imported SPI-3 of −1.20 is stored as class 1, and an empty value as class null. |
 | 10 | Model agreement correct | PASS | `admin.spec.ts` › admin generates and stores, which asserts `models_agree == (dt.class == knn.derived_class)`. The API pytest suite also passes. |
@@ -193,7 +193,7 @@ Commands and results:
 | 15 | Predictions generated and stored | PASS | `admin.spec.ts` › admin generates and stores (verified through `/predictions/history`) |
 | 16 | Reports exportable | PASS | `public.spec.ts` › analytics CSV export downloads, and the export row check in `consistency.spec.ts` |
 | 17 | Desktop and mobile layouts functional | PASS | Desktop and Pixel 7 projects, plus `public.spec.ts` › mobile bottom nav and More sheet (no horizontal overflow) |
-| 18 | PWA installation works | UNVERIFIED | The manifest and service worker work (offline specs). Lighthouse installability and a real install prompt were not tested. |
+| 18 | PWA installation works | UNVERIFIED | Install prerequisites pass (`chart-pwa.spec.ts`, 2026-11-29): the manifest has name, start_url and standalone display, the 192 and 512 icons load, and the service worker is active. A real install prompt on a device still needs a manual check. |
 | 19 | Offline information labelled | PASS | `offline.spec.ts` › stale banner on offline reload, and › `/admin` not served offline and never cached |
 | 20 | Synthetic data identified | PASS | `consistency.spec.ts` (print view text "Demonstration data…") and the CSV line `# synthetic: true` in `public.spec.ts` |
 | 21 | Trained-model integration documented | PASS | `docs/ML_INTEGRATION.md` (BE-12) |
