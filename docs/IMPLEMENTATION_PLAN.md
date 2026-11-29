@@ -78,7 +78,7 @@ Navigation: a left sidebar on desktop (≥1024px) and a bottom tab bar on mobile
 
 Changes against the brief §15 are in **bold**.
 
-- `provinces(id smallserial pk, name text unique, code text unique` **(PSGC code)**`, created_at)`
+- `provinces(id smallserial pk, name text unique, code text unique` **(ISO 3166-2:PH, e.g. `PH-LEY`; matches `data/boundaries`)**`, created_at)`
 - `climate_records(id bigserial pk, province_id fk, observation_month date` **(first of month, CHECK day=1)**`, rainfall_mm numeric(7,2) CHECK ≥0 null, spi3 numeric(5,3) CHECK between -5 and 5 null, drought_class smallint CHECK 0..3 null, data_source text, is_synthetic bool, available_at timestamptz, created_at,` **ingestion_run_id fk null**`)`
   - UNIQUE `(province_id, observation_month, is_synthetic)`. This keeps demo data and future real data apart.
   - CHECK: `drought_class` is null exactly when `spi3` is null. A missing value is never class 0.
@@ -204,7 +204,7 @@ As in the brief §22, with one change: `database/` holds only `seeds/`. Migratio
 
 - **B1 — RESOLVED.** Fully local: auth lives in FastAPI and the local Postgres. No Supabase. Admin accounts are created with `uv run tigaman-create-admin`; `JWT_SECRET` comes from `.env`.
 - **B2 — RESOLVED.** Native PostgreSQL 18 runs locally (Windows service `postgresql-x64-18`). Use it for dev and test DBs. Docker Compose is dropped. BE-10 becomes a native setup doc only.
-- **B3 — Boundaries source.** Proposed: geoBoundaries PHL ADM2 (CC BY 4.0), filtered to the 6 provinces and simplified. PSGC codes to verify: Biliran 0807800000, Eastern Samar 0802600000, Leyte 0803700000, Northern Samar 0804800000, Samar 0806000000, Southern Leyte 0806400000. Tacloban City (HUC) is separate in PSGC. Decide whether to merge it into Leyte for the map, as the brief assumes 6 polygons.
+- **B3 — RESOLVED.** geoBoundaries PHL ADM2 (CC BY 3.0 IGO, NAMRIA/PSA/OCHA). The 6 provinces are already single units, with Tacloban and Ormoc inside Leyte. Province ids use ISO 3166-2:PH codes. See `data/boundaries/README.md`.
 - **B4 — RESOLVED.** Codex provider is available through the orchestrator (`gpt-6.2-sol`), and the Orca CLI is installed.
 - Assumptions: no public deployment; Python 3.12 for the API; demo window 2023-01 to 2025-12.
 
