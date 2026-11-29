@@ -6,6 +6,12 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 
+class APIError(HTTPException):
+    def __init__(self, status_code: int, code: str, message: str) -> None:
+        super().__init__(status_code, detail=message)
+        self.code = code
+
+
 async def validation_error(_request: Request, exc: RequestValidationError) -> JSONResponse:
     details = [
         {"loc": error["loc"], "msg": error["msg"], "type": error["type"]}
@@ -28,6 +34,8 @@ async def http_error(_request: Request, exc: HTTPException) -> JSONResponse:
         code = HTTPStatus(exc.status_code).name
     except ValueError:
         code = "HTTP_ERROR"
+    if isinstance(exc, APIError):
+        code = exc.code
     message = exc.detail if isinstance(exc.detail, str) else "Request failed"
     return JSONResponse(
         status_code=exc.status_code,

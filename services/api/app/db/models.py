@@ -189,7 +189,7 @@ class ActivityLog(CreatedAt, Base):
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
-    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
+    user_id: Mapped[UUID | None] = mapped_column(ForeignKey("users.id"))
     action: Mapped[str] = mapped_column(Text)
     metadata_json: Mapped[dict[str, object]] = mapped_column(
         "metadata", JSONB, server_default=text("'{}'::jsonb")

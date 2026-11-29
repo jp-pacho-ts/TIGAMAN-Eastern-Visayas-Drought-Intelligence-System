@@ -4,9 +4,11 @@ version = "0.1.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic",
+    "argon2-cffi",
     "fastapi",
     "psycopg>=3",
     "pydantic-settings",
+    "PyJWT",
     "sqlalchemy>=2",
     "tigaman-climate",
     "uvicorn",
@@ -14,6 +16,7 @@ dependencies = [
 
 [project.scripts]
 tigaman-seed = "app.seed:main"
+tigaman-create-admin = "app.create_admin:main"
 
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14"]
