@@ -8,12 +8,12 @@ The full definition of each task (dependencies, owned paths, acceptance criteria
 | OR-02 | Drought classes JSON + OpenAPI draft + type gen | Orca | IN_PROGRESS | – |
 | OR-03 | Province GeoJSON (geoBoundaries ADM2, ISO 3166-2 ids) | Orca | VERIFIED | – |
 | BE-01 | FastAPI skeleton, settings, error envelope, /health | Codex | VERIFIED | – |
-| BE-02 | Models + Alembic initial migration | Codex | IN_PROGRESS | BE-01 |
+| BE-02 | Models + Alembic initial migration | Codex | DONE | BE-01 |
 | BE-03 | packages/climate classify + agreement | Codex | DONE | OR-02 |
-| BE-04 | Deterministic seed | Codex | BACKLOG | BE-02, BE-03 |
+| BE-04 | Deterministic seed | Codex | READY | BE-02, BE-03 |
 | BE-05 | Public endpoints | Codex | BACKLOG | BE-04, OR-02 |
-| BE-06 | Prediction providers + endpoints | Codex | BACKLOG | BE-03 |
-| BE-07 | Local auth | Codex | BACKLOG | BE-02 |
+| BE-06 | Prediction providers + endpoints | Codex | READY | BE-03 |
+| BE-07 | Local auth | Codex | READY | BE-02 |
 | BE-08 | CSV validate/import | Codex | BACKLOG | BE-07 |
 | BE-09 | Report CSV export | Codex | BACKLOG | BE-05 |
 | BE-10 | Native Postgres setup doc + DB script | Codex | BACKLOG | – |
