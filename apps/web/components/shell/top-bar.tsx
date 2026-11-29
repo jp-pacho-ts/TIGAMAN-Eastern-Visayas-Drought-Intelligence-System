@@ -10,6 +10,7 @@ import { useUrlState } from "@/hooks/use-url-state";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { apiGet } from "@/lib/api";
 import { monthLabel } from "@/lib/format";
+import { ConnectionStatus } from "./connection-status";
 import { DataFreshness } from "./data-freshness";
 
 /** Newest first, from the months the API actually has. null means "latest available". */
@@ -86,6 +87,7 @@ export function TopBar() {
         </div>
 
         <div className="ml-auto flex items-center gap-3">
+          <ConnectionStatus />
           <DataFreshness rows={latest.data?.data.climate ?? []} />
           <DemoBadge meta={latest.data?.meta} />
         </div>

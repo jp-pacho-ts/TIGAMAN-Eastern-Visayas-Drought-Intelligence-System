@@ -1,4 +1,5 @@
 import type { components, paths } from "@tigaman/contracts/api";
+import { SAVED_AT_HEADER, noteCacheHit, recordSynced } from "@/lib/pwa/sync";
 
 type GetPath = { [P in keyof paths]: paths[P] extends { get: object } ? P : never }[keyof paths];
 type Ok<P extends GetPath> = paths[P] extends {
@@ -48,8 +49,17 @@ async function request(url: string, init: RequestInit): Promise<unknown> {
     throw new ApiError(0, "NETWORK", "The TIGAMAN API could not be reached.");
   }
   const body = await res.json().catch(() => null);
+  if (res.ok && (init.method ?? "GET") === "GET") trackFreshness(url, res.headers.get(SAVED_AT_HEADER));
   if (!res.ok) {
     throw new ApiError(res.status, body?.error?.code ?? "HTTP_" + res.status, body?.error?.message ?? `Request failed (${res.status}).`);
   }
   return body;
+}
+
+/** A stamped response came from the service worker cache; an unstamped one came from the network. */
+function trackFreshness(url: string, savedAt: string | null) {
+  if (typeof window === "undefined" || !/^\/api\/v1\/(provinces|climate|enso|dashboard|models|reports|predictions)(\/|\?|$)/.test(url)) return;
+  if (savedAt) return noteCacheHit(savedAt);
+  recordSynced();
+  noteCacheHit(null);
 }
