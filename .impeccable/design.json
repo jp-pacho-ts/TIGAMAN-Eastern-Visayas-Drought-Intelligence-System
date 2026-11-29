@@ -1,0 +1,582 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-29T08:59:21+00:00",
+  "title": "Design System: TIGAMAN",
+  "extensions": {
+    "colorMeta": {
+      "forest": {
+        "role": "primary",
+        "displayName": "Survey Forest",
+        "canonical": "oklch(31.2% 0.043 171)",
+        "tonalRamp": [
+          "#000f0a",
+          "#0a2c22",
+          "#294a3f",
+          "#48695e",
+          "#688b7f",
+          "#8aaea1",
+          "#b6d0c6",
+          "#e8f1ed"
+        ]
+      },
+      "forest-2": {
+        "role": "primary",
+        "displayName": "Canopy Green",
+        "canonical": "oklch(49.1% 0.057 162)",
+        "tonalRamp": [
+          "#001006",
+          "#012d1c",
+          "#234b39",
+          "#426b57",
+          "#638d78",
+          "#85b19a",
+          "#b2d2c1",
+          "#e6f2eb"
+        ]
+      },
+      "forest-ink": {
+        "role": "secondary",
+        "displayName": "Lichen",
+        "canonical": "oklch(86.4% 0.018 159)",
+        "tonalRamp": [
+          "#070d09",
+          "#1e2822",
+          "#3a453f",
+          "#59645e",
+          "#7a867e",
+          "#9ca9a1",
+          "#c2ccc6",
+          "#ecefed"
+        ]
+      },
+      "sidebar-accent": {
+        "role": "secondary",
+        "displayName": "Understorey",
+        "canonical": "oklch(37.6% 0.050 170)",
+        "tonalRamp": [
+          "#001009",
+          "#032d21",
+          "#244b3e",
+          "#436b5d",
+          "#648c7d",
+          "#86b0a0",
+          "#b3d1c5",
+          "#e7f1ed"
+        ]
+      },
+      "sidebar-border": {
+        "role": "secondary",
+        "displayName": "Bark Seam",
+        "canonical": "oklch(40.6% 0.050 168)",
+        "tonalRamp": [
+          "#001008",
+          "#042d20",
+          "#254b3d",
+          "#446b5c",
+          "#658c7d",
+          "#87b09f",
+          "#b3d1c5",
+          "#e7f1ed"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Field Paper",
+        "canonical": "oklch(97.1% 0.005 118)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252522",
+          "#42423f",
+          "#61625e",
+          "#82837f",
+          "#a4a5a2",
+          "#c9c9c7",
+          "#eeeeed"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Sheet White",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Field Ink",
+        "canonical": "oklch(27.0% 0.017 156)",
+        "tonalRamp": [
+          "#070d09",
+          "#1f2822",
+          "#3b453e",
+          "#5a645d",
+          "#7b857e",
+          "#9da8a1",
+          "#c3ccc6",
+          "#ecefed"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Pencil Grey",
+        "canonical": "oklch(54.2% 0.020 159)",
+        "tonalRamp": [
+          "#070d09",
+          "#1d2821",
+          "#39453e",
+          "#58655d",
+          "#79867e",
+          "#9ba9a0",
+          "#c2ccc6",
+          "#ecefed"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Ruled Line",
+        "canonical": "oklch(91.0% 0.010 145)",
+        "tonalRamp": [
+          "#090c09",
+          "#222622",
+          "#3f433f",
+          "#5e635e",
+          "#7f847f",
+          "#a1a7a1",
+          "#c6cac6",
+          "#edefed"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Ruled Line, Strong",
+        "canonical": "oklch(54.2% 0.020 159)",
+        "tonalRamp": [
+          "#070d09",
+          "#1d2821",
+          "#39453e",
+          "#58655d",
+          "#79867e",
+          "#9ba9a0",
+          "#c2ccc6",
+          "#ecefed"
+        ]
+      },
+      "secondary-tint": {
+        "role": "neutral",
+        "displayName": "Wash",
+        "canonical": "oklch(94.2% 0.008 139)",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#232622",
+          "#40433f",
+          "#5f625e",
+          "#80837f",
+          "#a2a6a2",
+          "#c7cac6",
+          "#eeefed"
+        ]
+      },
+      "muted-tint": {
+        "role": "neutral",
+        "displayName": "Hover Wash",
+        "canonical": "oklch(95.5% 0.006 138)",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#242623",
+          "#404340",
+          "#5f625f",
+          "#808380",
+          "#a3a6a2",
+          "#c8cac7",
+          "#eeefee"
+        ]
+      },
+      "outlook-ground": {
+        "role": "neutral",
+        "displayName": "Outlook Wash",
+        "canonical": "oklch(96.9% 0.007 132)",
+        "tonalRamp": [
+          "#0a0c09",
+          "#242622",
+          "#40433f",
+          "#60625e",
+          "#81837f",
+          "#a3a6a1",
+          "#c8cac6",
+          "#eeefed"
+        ]
+      },
+      "map-sea": {
+        "role": "neutral",
+        "displayName": "Sea",
+        "canonical": "oklch(94.6% 0.006 223)",
+        "tonalRamp": [
+          "#090c0c",
+          "#222627",
+          "#3f4344",
+          "#5e6264",
+          "#7f8385",
+          "#a1a6a8",
+          "#c6cacb",
+          "#edefef"
+        ]
+      },
+      "destructive": {
+        "role": "neutral",
+        "displayName": "Alert Red",
+        "canonical": "oklch(42.6% 0.147 26)",
+        "tonalRamp": [
+          "#290000",
+          "#590000",
+          "#7e0a11",
+          "#a43632",
+          "#cb5952",
+          "#f37d73",
+          "#ffaea4",
+          "#ffe6e2"
+        ]
+      },
+      "severity-none": {
+        "role": "data",
+        "displayName": "No drought",
+        "canonical": "oklch(61.2% 0.080 136)",
+        "tonalRamp": [
+          "#021000",
+          "#112d00",
+          "#2e4b1d",
+          "#4c6c3c",
+          "#6d8e5d",
+          "#8fb17e",
+          "#b8d2ac",
+          "#e9f2e4"
+        ]
+      },
+      "severity-moderate": {
+        "role": "data",
+        "displayName": "Moderate drought",
+        "canonical": "oklch(74.7% 0.142 82)",
+        "tonalRamp": [
+          "#1d0200",
+          "#451500",
+          "#663500",
+          "#885600",
+          "#ac7800",
+          "#d19b1e",
+          "#ebc378",
+          "#fbedd4"
+        ]
+      },
+      "severity-severe": {
+        "role": "data",
+        "displayName": "Severe drought",
+        "canonical": "oklch(59.9% 0.145 50)",
+        "tonalRamp": [
+          "#260000",
+          "#550000",
+          "#791c00",
+          "#9f4100",
+          "#c56422",
+          "#ec874a",
+          "#ffb58a",
+          "#ffe8d9"
+        ]
+      },
+      "severity-extreme": {
+        "role": "data",
+        "displayName": "Extreme drought",
+        "canonical": "oklch(42.6% 0.147 26)",
+        "tonalRamp": [
+          "#290000",
+          "#590000",
+          "#7e0a11",
+          "#a43632",
+          "#cb5952",
+          "#f37d73",
+          "#ffaea4",
+          "#ffe6e2"
+        ]
+      },
+      "severity-missing": {
+        "role": "data",
+        "displayName": "No data",
+        "canonical": "oklch(72.6% 0.008 152)",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#222623",
+          "#3f4340",
+          "#5e635f",
+          "#7f8480",
+          "#a1a6a2",
+          "#c6cac7",
+          "#edefee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The observed status line in the status band; 30px below 1024px, 36px at 1024px and up. One per page."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Page titles via the page header."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel and section titles."
+      },
+      "body-lead": {
+        "displayName": "Body lead",
+        "purpose": "Page purpose line and the plain-language status sentence; 60 to 65ch."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "UI default: tables, nav, controls."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Meta and source lines, table headers, dt labels, the demo badge."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Bottom tab labels, sidebar subtitle and disclaimer, attribution."
+      },
+      "numeric": {
+        "displayName": "Numeric",
+        "purpose": "Every measurement (mm, SPI-3, ONI, counts, months) via the num utility, at the size of its context."
+      }
+    },
+    "shadows": [
+      {
+        "name": "map-tooltip",
+        "value": "0 2px 8px rgb(32 41 35 / 0.12)",
+        "purpose": "Province hover tooltips on the map."
+      },
+      {
+        "name": "floating-notice",
+        "value": "0 4px 16px rgb(23 56 46 / 0.14)",
+        "purpose": "Service-worker update prompt."
+      },
+      {
+        "name": "popover",
+        "value": "0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1), 0 0 0 1px rgb(32 41 35 / 0.1)",
+        "purpose": "Select menus (shadcn shadow-md plus 1px ink ring at 10%)."
+      },
+      {
+        "name": "sheet",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Mobile More bottom sheet (shadcn shadow-lg)."
+      }
+    ],
+    "focus": {
+      "value": "outline: 2px solid #426b57; outline-offset: 2px",
+      "onForest": "outline-color: #ffffff"
+    },
+    "patterns": [
+      {
+        "name": "hatch-missing",
+        "value": "background-color: var(--severity-missing); background-image: repeating-linear-gradient(45deg, transparent 0 3px, rgb(255 255 255 / 0.7) 3px 4.5px)",
+        "purpose": "Missing data; never colour alone."
+      },
+      {
+        "name": "selected-row",
+        "value": "background: rgb(23 56 46 / 0.07)",
+        "purpose": "Selected province row in tables."
+      },
+      {
+        "name": "map-selected-outline",
+        "value": "stroke #17382e 3px; other provinces #ffffff 1px",
+        "purpose": "Selected province on the choropleth."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-transition",
+        "value": "150ms cubic-bezier(0.4, 0, 0.2, 1)",
+        "purpose": "Tailwind default for hover colour changes on links and buttons."
+      },
+      {
+        "name": "popover-in",
+        "value": "100ms fade + zoom-in-95",
+        "purpose": "Select menu open and close."
+      },
+      {
+        "name": "sheet-slide",
+        "value": "200ms ease-in-out, 2.5rem translate",
+        "purpose": "Bottom sheet enter and exit."
+      },
+      {
+        "name": "loading-pulse",
+        "value": "animate-pulse on the fill only; none under prefers-reduced-motion",
+        "purpose": "Loading blocks keep the label at full contrast."
+      },
+      {
+        "name": "charts",
+        "value": "none (isAnimationActive=false)",
+        "purpose": "Charts render without animation."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px",
+        "purpose": "Top-bar selects leave their own row."
+      },
+      {
+        "name": "lg",
+        "value": "1024px",
+        "purpose": "Sidebar replaces bottom tabs; dashboard switches to 3fr / 2fr."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action on a surface: forest fill, white text, 6px corners.",
+      "html": "<button class=\"ds-btn-primary\">Import dataset</button>",
+      "css": ".ds-btn-primary{font-family:Geist,ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;height:32px;padding:0 10px;border:1px solid transparent;border-radius:6px;background:#17382e;color:#fff;font-size:14px;font-weight:500;cursor:pointer;transition:background-color .15s,transform .15s;} .ds-btn-primary:hover{background:rgb(23 56 46 / 0.8);} .ds-btn-primary:focus-visible{outline:2px solid #426b57;outline-offset:2px;} .ds-btn-primary:active{transform:translateY(1px);}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary actions and Retry: Field Paper fill, ruled border.",
+      "html": "<button class=\"ds-btn-outline\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/></svg>Retry</button>",
+      "css": ".ds-btn-outline{font-family:Geist,ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid #dde3dd;border-radius:6px;background:#f5f6f2;color:#202923;font-size:14px;font-weight:500;cursor:pointer;transition:background-color .15s;} .ds-btn-outline:hover{background:#eef1ed;} .ds-btn-outline:focus-visible{outline:2px solid #426b57;outline-offset:2px;}"
+    },
+    {
+      "name": "Select Trigger",
+      "kind": "input",
+      "refersTo": "select-trigger",
+      "description": "Top-bar province and month selects; the month value is set in Geist Mono.",
+      "html": "<div style=\"display:flex;gap:8px\"><button class=\"ds-select\" aria-label=\"Province\"><span>Leyte</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#66736b\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></button><button class=\"ds-select ds-num\" aria-label=\"Month\"><span>Nov 2025</span><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#66736b\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg></button></div>",
+      "css": ".ds-select{font-family:Geist,ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:space-between;gap:8px;height:36px;min-width:144px;padding:0 12px;border:1px solid #dde3dd;border-radius:6px;background:#fff;color:#202923;font-size:14px;cursor:pointer;transition:border-color .15s;} .ds-select:hover{border-color:rgb(102 115 107 / 0.6);} .ds-select:focus-visible{outline:2px solid #426b57;outline-offset:2px;} .ds-num span{font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;}"
+    },
+    {
+      "name": "Demo-data Badge",
+      "kind": "chip",
+      "refersTo": "demo-badge",
+      "description": "Shown whenever an API response has meta.is_synthetic.",
+      "html": "<span class=\"ds-demo\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2\"/><path d=\"M8.5 2h7\"/><path d=\"M7 16h10\"/></svg>Demonstration data</span>",
+      "css": ".ds-demo{font-family:Geist,ui-sans-serif,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px dashed #426b57;border-radius:6px;background:#fff;color:#17382e;font-size:12px;font-weight:500;white-space:nowrap;}"
+    },
+    {
+      "name": "Severity Label",
+      "kind": "custom",
+      "refersTo": "severity-swatch",
+      "description": "Severity always as an outlined swatch plus its text label; missing is grey plus hatch.",
+      "html": "<div style=\"display:flex;flex-wrap:wrap;gap:8px 16px\"><span class=\"ds-sev\"><span class=\"ds-sev-sw\" style=\"background-color:#6e8f5e\"></span>No drought</span><span class=\"ds-sev\"><span class=\"ds-sev-sw\" style=\"background-color:#d9a32b\"></span>Moderate drought</span><span class=\"ds-sev\"><span class=\"ds-sev-sw\" style=\"background-color:#c2611f\"></span>Severe drought</span><span class=\"ds-sev\"><span class=\"ds-sev-sw\" style=\"background-color:#8e1f1f\"></span>Extreme drought</span><span class=\"ds-sev\"><span class=\"ds-sev-sw ds-missing\" style=\"background-color:#a3a8a4\"></span>No data</span></div>",
+      "css": ".ds-sev{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#202923;font-family:Geist,ui-sans-serif,system-ui,sans-serif;} .ds-sev-sw{width:12px;height:12px;flex-shrink:0;border-radius:2px;border:1px solid #66736b;} .ds-sev-sw.ds-missing{background-image:repeating-linear-gradient(45deg,transparent 0 3px,rgb(255 255 255 / 0.7) 3px 4.5px);}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "The universal container: white, 1px ruled border, 6px corners, no shadow, optional ruled header.",
+      "html": "<section class=\"ds-panel\"><header class=\"ds-panel-h\"><h2>Provinces</h2><span>Nov 2025</span></header><div class=\"ds-panel-b\"><table class=\"ds-tbl\"><thead><tr><th>Province</th><th class=\"r\">SPI-3</th><th class=\"r\">Rain (mm)</th></tr></thead><tbody><tr class=\"sel\"><th>Leyte</th><td class=\"r\">-1.24</td><td class=\"r\">142</td></tr><tr><th>Samar</th><td class=\"r\">-0.41</td><td class=\"r\">231</td></tr><tr><th>Biliran</th><td class=\"r\">–</td><td class=\"r\">–</td></tr></tbody></table></div></section>",
+      "css": ".ds-panel{font-family:Geist,ui-sans-serif,system-ui,sans-serif;max-width:360px;border:1px solid #dde3dd;border-radius:6px;background:#fff;color:#202923;} .ds-panel-h{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #dde3dd;} .ds-panel-h h2{margin:0;font-size:14px;font-weight:600;} .ds-panel-h span{font-size:12px;color:#66736b;} .ds-panel-b{padding:16px;} .ds-tbl{width:100%;border-collapse:collapse;font-size:14px;} .ds-tbl thead th{font-size:12px;font-weight:500;color:#66736b;text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid #dde3dd;} .ds-tbl tbody th{font-weight:400;text-align:left;padding:8px 8px 8px 0;} .ds-tbl td{padding:8px 0;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;} .ds-tbl tbody tr{border-bottom:1px solid #dde3dd;} .ds-tbl tbody tr:last-child{border-bottom:0;} .ds-tbl tr.sel{background:rgb(23 56 46 / 0.07);} .ds-tbl tr.sel th{font-weight:600;color:#17382e;} .ds-tbl .r{text-align:right;}"
+    },
+    {
+      "name": "Status Band",
+      "kind": "custom",
+      "refersTo": "status-band-observed",
+      "description": "Observed status (solid, large) beside the experimental outlook (tinted, dashed). Sample values are illustrative.",
+      "html": "<div class=\"ds-band\"><section class=\"ds-obs\"><h2>Observed in November 2025</h2><p class=\"ds-big\"><span class=\"ds-bigsw\"></span>Moderate drought</p><p class=\"ds-sent\">Leyte had moderate drought in November 2025.</p><div class=\"ds-src\">Source: demonstration <span>ENSO: La Niña, ONI <b>-0.82</b></span></div></section><section class=\"ds-out\"><h2><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 2v7.527a2 2 0 0 1-.211.896L4.72 20.55a1 1 0 0 0 .9 1.45h12.76a1 1 0 0 0 .9-1.45l-5.069-10.127A2 2 0 0 1 14 9.527V2\"/><path d=\"M8.5 2h7\"/><path d=\"M7 16h10\"/></svg>Experimental outlook for December 2025</h2><p class=\"ds-note\">Research prototype. Not an official forecast; for advisories follow PAGASA.</p><span class=\"ds-sev\"><span class=\"ds-sev-sw\" style=\"background-color:#c2611f\"></span>Severe drought</span></section></div>",
+      "css": ".ds-sev{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#202923;font-family:Geist,ui-sans-serif,system-ui,sans-serif;} .ds-sev-sw{width:12px;height:12px;flex-shrink:0;border-radius:2px;border:1px solid #66736b;} .ds-sev-sw.ds-missing{background-image:repeating-linear-gradient(45deg,transparent 0 3px,rgb(255 255 255 / 0.7) 3px 4.5px);} .ds-band{font-family:Geist,ui-sans-serif,system-ui,sans-serif;display:grid;grid-template-columns:3fr 2fr;gap:16px;color:#202923;} .ds-obs,.ds-out{border-radius:6px;padding:20px;} .ds-obs{background:#fff;border:1px solid #dde3dd;} .ds-out{background:#f3f6f1;border:1px dashed rgb(66 107 87 / 0.6);} .ds-band h2{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;font-weight:600;} .ds-out h2 svg{color:#426b57;} .ds-big{display:flex;align-items:center;gap:12px;margin:8px 0 0;font-size:36px;line-height:40px;font-weight:600;letter-spacing:-0.01em;} .ds-bigsw{width:28px;height:28px;border-radius:3px;border:1px solid #66736b;background:#d9a32b;} .ds-sent{margin:8px 0 0;font-size:15px;max-width:60ch;} .ds-src{display:flex;gap:16px;margin-top:16px;padding-top:12px;border-top:1px solid #dde3dd;font-size:12px;color:#66736b;} .ds-src b{font-weight:400;color:#202923;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;} .ds-note{margin:2px 0 16px;font-size:12px;color:#66736b;}"
+    },
+    {
+      "name": "Sidebar Navigation",
+      "kind": "nav",
+      "refersTo": "sidebar",
+      "description": "Fixed 240px forest sidebar at 1024px and up; Understorey fill marks hover and the current page.",
+      "html": "<nav class=\"ds-side\"><div class=\"ds-brand\"><b>TIGAMAN</b><small>Eastern Visayas drought</small></div><a href=\"#\" class=\"ds-link\" aria-current=\"page\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/></svg>Dashboard</a><a href=\"#\" class=\"ds-link\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/></svg>Monitoring</a><p class=\"ds-grp\">Administration</p><a href=\"#\" class=\"ds-link\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/></svg>Sign in</a></nav>",
+      "css": ".ds-side{font-family:Geist,ui-sans-serif,system-ui,sans-serif;display:flex;flex-direction:column;gap:2px;width:240px;padding:8px 12px 16px;background:#17382e;color:#fff;} .ds-brand{display:flex;flex-direction:column;padding:12px 8px 16px;line-height:1.25;} .ds-brand b{font-size:15px;font-weight:600;letter-spacing:0.06em;} .ds-brand small{font-size:11px;color:#c9d6ce;} .ds-link{display:flex;align-items:center;gap:12px;height:36px;padding:0 12px;border-radius:6px;color:#c9d6ce;font-size:14px;font-weight:500;text-decoration:none;transition:background-color .15s,color .15s;} .ds-link:hover,.ds-link[aria-current=page]{background:#234a3d;color:#fff;} .ds-link:focus-visible{outline:2px solid #fff;outline-offset:2px;} .ds-grp{margin:24px 0 4px;padding:0 12px;font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:#c9d6ce;}"
+    },
+    {
+      "name": "Bottom Tab Bar",
+      "kind": "nav",
+      "refersTo": "bottom-tab",
+      "description": "Below 1024px: white bar, 56px tabs, active tab turns forest with a heavier icon stroke.",
+      "html": "<nav class=\"ds-tabs\"><a href=\"#\" class=\"ds-tab on\" aria-current=\"page\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\"/><rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/></svg>Dashboard</a><a href=\"#\" class=\"ds-tab\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z\"/><path d=\"M15 5.764v15\"/><path d=\"M9 3.236v15\"/></svg>Monitoring</a></nav>",
+      "css": ".ds-tabs{font-family:Geist,ui-sans-serif,system-ui,sans-serif;display:flex;max-width:360px;border-top:1px solid #dde3dd;background:#fff;} .ds-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:56px;font-size:11px;font-weight:500;line-height:1;color:#66736b;text-decoration:none;} .ds-tab.on{color:#17382e;} .ds-tab:focus-visible{outline:2px solid #426b57;outline-offset:2px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Provincial Field Sheet",
+    "overview": "TIGAMAN reads like a well-kept government field sheet pinned to a forest-green board: a straight environmental GIS dashboard with nothing performed. A fixed forest sidebar frames a pale, slightly green ground; every piece of content sits on a white panel with a single 1px border and a 6px corner. The page answers first (\"Leyte: Moderate drought, Nov 2025\") in a large semibold line, then hands the region to the map and the province table. There are no KPI tiles, no hero, no gradients, glass or glow; the app opens straight into the dashboard.\n\nColour is rationed. The forest family is the frame and the action colour; everything else is ink on white. The four-step SPI-3 severity ramp plus a hatched grey for missing data is the only colour that means data, and it never appears without its text label. Numbers that are measurements are set in Geist Mono with tabular figures so columns align and read as instrument readings.\n\nDensity is moderate and calm: 14px UI text, 16px panel padding, 16px between panels and 24px between groups. Observed and predicted values are kept visually apart: observed sits on a solid white panel, the experimental outlook on a faintly tinted panel with a dashed forest border and a flask icon.",
+    "keyCharacteristics": [
+      "Forest sidebar, pale green-grey ground, white bordered panels; flat at rest.",
+      "6px maximum corner radius everywhere; 2px on swatches.",
+      "Geist for words, Geist Mono tabular numerals for measurements.",
+      "Severity is colour plus label, always; missing data is grey plus a 45° hatch.",
+      "Observed is solid; experimental is dashed and tinted.",
+      "Every figure carries its source, and synthetic data carries the \"Demonstration data\" badge."
+    ],
+    "rules": [
+      {
+        "name": "The Data Colour Rule",
+        "body": "The severity ramp and the missing hatch are the only colours that mean data. Brand greens frame and act; they never encode a value.",
+        "section": "colors"
+      },
+      {
+        "name": "The Label Always Rule",
+        "body": "No swatch, map fill or chip appears on colour alone. Severity is the swatch plus its text label in Field Ink, beside the fill, never on top of it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Outlined Swatch Rule",
+        "body": "Every severity swatch carries a 1px Ruled Line, Strong outline, because Moderate (2.28:1) and No data (2.42:1) fall below 3:1 on white. The contract colours are not adjusted to compensate.",
+        "section": "colors"
+      },
+      {
+        "name": "The Measured Number Rule",
+        "body": "A number that is a measurement is set in Geist Mono with tabular figures. Prose numbers and page titles stay in Geist.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Big Line Rule",
+        "body": "Display size is reserved for the observed status. Nothing else on a page competes with it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Panel Rule",
+        "body": "Panels, the status band, the map frame and the top bar carry no shadow. Elevation belongs to popovers, tooltips, sheets and the update prompt only.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Dashed Means Not-Observed Rule",
+        "body": "A dashed border marks something that is not a measured observation: an experimental prediction, synthetic data or an empty slot. Observed data always sits inside a solid border.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do pair every severity colour with its text label, and outline every swatch with the strong line.",
+      "Do show missing data as grey plus the 45° hatch and the words \"No data\", never as 0 or No drought.",
+      "Do set measurements in Geist Mono tabular numerals with the `num` utility.",
+      "Do put content on white panels with a 1px Ruled Line border and at most a 6px radius.",
+      "Do keep the experimental outlook visually apart from observed values: tinted ground, dashed border, flask icon, the word \"Experimental\".",
+      "Do name the source under every observed figure and show the \"Demonstration data\" badge whenever `meta.is_synthetic` is true.",
+      "Do use the Tailwind token names (`bg-forest`, `text-ink-muted`, `border-line`) rather than raw hex."
+    ],
+    "donts": [
+      "Don't use gradients, glass, glow or hero sections; the app opens straight into the dashboard.",
+      "Don't build rows of KPI tiles; the selected province's plain-language status leads.",
+      "Don't use brand greens, or any colour outside the severity ramp, to encode a data value.",
+      "Don't put a shadow on a panel; shadows are for floating layers only.",
+      "Don't exceed a 6px corner radius or use pill shapes for containers, buttons or badges.",
+      "Don't rely on the 1px Ruled Line alone to carry meaning; it is 1.30:1.",
+      "Don't present model agreement as a confidence score.",
+      "Don't recolour the logo with severity colours, add effects to it, or use the old \"Amihan\" name."
+    ]
+  }
+}

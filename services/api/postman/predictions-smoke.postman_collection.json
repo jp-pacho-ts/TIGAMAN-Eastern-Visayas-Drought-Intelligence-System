@@ -1,0 +1,111 @@
+{
+  "info": {
+    "name": "TIGAMAN prediction smoke (local demo seed)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8186"
+    }
+  ],
+  "item": [
+    {
+      "name": "Latest prediction for each province",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/predictions/latest"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Prediction contract\", () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(new Set(body.data.map(row => row.province)).size).to.eql(6);",
+              "    pm.expect(body.data).to.have.lengthOf(6);",
+              "    pm.expect(body.meta.is_synthetic).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filtered forecast history",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/predictions/history?province=PH-BIL&from=2023-02&to=2023-05&page=2&page_size=1"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Prediction contract\", () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.meta.total).to.eql(3);",
+              "    pm.expect(body.data).to.have.lengthOf(1);",
+              "    const row = body.data[0];",
+              "    pm.expect(row.province).to.eql(\"PH-BIL\");",
+              "    pm.expect(row.forecast_month).to.eql(\"2023-04\");",
+              "    pm.expect(row.models_agree).to.eql(row.decision_tree.class === row.knn.derived_class);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard observation month",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/dashboard?province=PH-BIL&month=2023-01"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Prediction contract\", () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.data.prediction.forecast_month).to.eql(\"2023-02\");",
+              "    pm.expect(body.data.prediction.data_cutoff).to.eql(\"2023-02-10\");",
+              "    pm.expect(body.data.prediction.provider).to.eql(\"mock\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin list requires login",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/admin/predictions"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP status\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Prediction contract\", () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.error.code).to.eql(\"UNAUTHORIZED\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

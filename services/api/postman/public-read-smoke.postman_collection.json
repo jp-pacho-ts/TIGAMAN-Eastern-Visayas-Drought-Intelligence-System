@@ -1,0 +1,200 @@
+{
+  "info": {
+    "name": "TIGAMAN public read smoke (local BE-04 seed)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8185"
+    }
+  ],
+  "item": [
+    {
+      "name": "Provinces",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/provinces"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Expected response\", () => {",
+              "    const body = pm.response.json();",
+              "    const data = body.data;",
+              "    pm.expect(data.map(row => row.code)).to.include(\"PH-LEY\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filtered climate page",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/climate?province=PH-LEY&from=2025-01&to=2025-12&page=2&page_size=5"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Expected response\", () => {",
+              "    const body = pm.response.json();",
+              "    const data = body.data;",
+              "    pm.expect(data.map(row => row.observation_month)).to.eql([\"2025-06\", \"2025-07\", \"2025-08\", \"2025-09\", \"2025-10\"]);",
+              "    pm.expect(body.meta.total).to.eql(12);",
+              "    pm.expect(body.meta.is_synthetic).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ENSO range",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/enso?from=2025-11&to=2025-12"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Expected response\", () => {",
+              "    const body = pm.response.json();",
+              "    const data = body.data;",
+              "    pm.expect(data.map(row => row.month)).to.eql([\"2025-11\", \"2025-12\"]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard default month",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/dashboard"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Expected response\", () => {",
+              "    const body = pm.response.json();",
+              "    const data = body.data;",
+              "    pm.expect(data.month).to.eql(\"2025-12\");",
+              "    pm.expect(data.prediction).to.eql(null);",
+              "    pm.expect(Object.values(data.regional_summary).reduce((total, count) => total + count, 0)).to.eql(6);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Model status",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/models/status"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Expected response\", () => {",
+              "    const body = pm.response.json();",
+              "    const data = body.data;",
+              "    pm.expect(data.model_versions.map(row => row.status)).to.eql([\"unavailable\", \"unavailable\"]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unavailable evaluation",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/models/evaluation"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Expected response\", () => {",
+              "    const body = pm.response.json();",
+              "    const data = body.data;",
+              "    pm.expect(data).to.eql({status: \"unavailable\", decision_tree: null, knn: null});",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid month",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/climate?from=2025-13&to=2025-12"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(422));",
+              "pm.test(\"Expected response\", () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.error.code).to.eql(\"VALIDATION_ERROR\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Unknown province",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/dashboard?province=unknown"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Expected response\", () => {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.error.code).to.eql(\"NOT_FOUND\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

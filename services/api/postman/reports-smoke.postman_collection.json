@@ -1,0 +1,59 @@
+{
+  "info": {
+    "name": "TIGAMAN report export smoke (local demo seed)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Climate CSV",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/reports/export?type=climate&province=PH-LEY&from=2025-01&to=2025-03&format=csv"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Expected response\", () => {",
+              "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.equal(\"text/csv; charset=utf-8\");",
+              "    pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.equal('attachment; filename=\"tigaman-climate-2025-01-2025-03.csv\"');",
+              "    pm.expect(pm.response.text()).to.include(\"# synthetic: true\");",
+              "    pm.expect(pm.response.text()).to.include(\"PH-LEY,2025-01\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Invalid report type",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/reports/export?type=invalid&province=PH-LEY&from=2025-01&to=2025-03&format=csv"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected HTTP status\", () => pm.response.to.have.status(422));",
+              "pm.test(\"Expected response\", () => {",
+              "    pm.expect(pm.response.json().error.code).to.equal(\"VALIDATION_ERROR\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

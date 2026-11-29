@@ -18,8 +18,10 @@ playwright-report/
 test-results/
 coverage/
 # model artifacts stay server-side, never committed
-models/
+/models/
+services/api/models/
 *.joblib
 # os
 .DS_Store
 Thumbs.db
+.playwright-mcp/

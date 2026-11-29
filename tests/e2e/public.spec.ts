@@ -1,0 +1,122 @@
+import { expect, test } from "@playwright/test";
+import { pick } from "./support/helpers";
+
+const PAGES = [
+  ["Dashboard", "/dashboard"],
+  ["Monitoring", "/monitoring"],
+  ["Predictions", "/predictions"],
+  ["Analytics", "/analytics"],
+  ["Evaluation", "/evaluation"],
+  ["Methodology", "/methodology"],
+  ["Reports", "/reports"],
+] as const;
+
+test("public navigation reaches every public page", async ({ page, isMobile }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/dashboard/);
+  const nav = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
+  for (const [label, path] of PAGES) {
+    if (isMobile && ["Methodology", "Reports"].includes(label)) {
+      await nav.getByRole("button", { name: "More" }).click();
+      await page.getByRole("dialog").getByRole("link", { name: label }).click();
+    } else {
+      await nav.getByRole("link", { name: label, exact: true }).click();
+    }
+    await expect(page).toHaveURL(new RegExp(path));
+    await expect(page.getByRole("heading", { level: 1, name: label })).toBeAttached();
+  }
+});
+
+test("dashboard: province and month change update every panel", async ({ page }) => {
+  await page.goto("/dashboard?month=2025-11");
+  // All provinces: regional outlook is counts plus disagreements, not "pick a province".
+  const outlook = page.locator("section[aria-labelledby=outlook-title]");
+  await expect(outlook.getByRole("heading", { name: "Experimental outlook for December 2025" })).toBeVisible();
+  await expect(outlook.getByRole("list", { name: "Provinces by KNN-derived outlook class" })).toBeVisible();
+  await expect(outlook).toContainText(/Models disagree in \d of 6 provinces/);
+
+  await pick(page, "Province", "Leyte");
+  await expect(page).toHaveURL(/province=PH-LEY/);
+  await expect(page.getByRole("heading", { name: "Observed in November 2025" })).toBeVisible();
+  await expect(page.getByText(/^Leyte: .*November 2025\./)).toBeVisible();
+  await expect(outlook).toContainText("Decision Tree class");
+  await expect(page.getByRole("row", { name: /Leyte/ }).first()).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByText("Leyte monthly rainfall, last 12 months").first()).toBeAttached();
+
+  await pick(page, "Month", "Oct 2025");
+  await expect(page).toHaveURL(/month=2025-10/);
+  await expect(page.getByRole("heading", { name: "Observed in October 2025" })).toBeVisible();
+  await expect(page.getByText(/^Leyte: .*October 2025\./)).toBeVisible();
+  await expect(outlook.getByRole("heading", { name: "Experimental outlook for November 2025" })).toBeVisible();
+  await expect(page.getByText("Oct 2025", { exact: true }).first()).toBeVisible();
+});
+
+test("map click selects the matching table row", async ({ page }) => {
+  await page.goto("/dashboard?month=2025-11");
+  const samar = page.getByRole("button", { name: /^Samar: / });
+  await expect(samar).toBeAttached();
+  // Leaflet handles DOM click on the path; dispatch avoids the mobile bottom bar overlapping the map.
+  await samar.dispatchEvent("click");
+  await expect(page).toHaveURL(/province=PH-WSA/);
+  await expect(samar).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("row", { name: /^Samar\b/ }).first()).toHaveAttribute("aria-selected", "true");
+});
+
+test("analytics: date filter narrows the records and CSV export downloads", async ({ page }) => {
+  await page.goto("/analytics?province=PH-LEY");
+  await page.getByLabel("From").selectOption("2025-06");
+  await expect(page).toHaveURL(/from=2025-06/);
+  await page.getByLabel("To").selectOption("2025-08");
+  await expect(page).toHaveURL(/to=2025-08/);
+  const table = page.getByRole("table", { name: /Climate records/ });
+  await expect(table.getByRole("row")).toHaveCount(4); // header + 3 months
+  await expect(table).toContainText("Jun 2025");
+  await expect(table).not.toContainText("May 2025");
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Export climate CSV" }).click();
+  const file = await download;
+  const body = await (await file.createReadStream()).toArray();
+  const csv = Buffer.concat(body).toString("utf8");
+  expect(csv).toContain("# synthetic: true");
+  expect(csv.trim().split("\n").filter((l) => l.startsWith("true,")).length).toBe(3);
+});
+
+test("predictions page shows both model outputs", async ({ page }) => {
+  await page.goto("/predictions?province=PH-LEY&month=2025-11");
+  await expect(page.getByRole("heading", { level: 1, name: "Predictions" })).toBeVisible();
+  await expect(page.getByText("Decision Tree class").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText("KNN regression").filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByText(/Not an official forecast/).filter({ visible: true }).first()).toBeVisible();
+});
+
+test("evaluation shows the awaiting state and no metrics", async ({ page }) => {
+  await page.goto("/evaluation");
+  await expect(page.getByText("Awaiting evaluation")).toHaveCount(2);
+  await expect(page.getByText(/\b0\.\d{2,}\b/)).toHaveCount(0);
+});
+
+test("all six provinces can be selected", async ({ page }) => {
+  await page.goto("/dashboard?month=2025-11");
+  await page.getByRole("combobox", { name: "Province" }).click();
+  for (const name of ["Biliran", "Eastern Samar", "Leyte", "Northern Samar", "Samar", "Southern Leyte"]) {
+    await expect(page.getByRole("option", { name, exact: true })).toBeVisible();
+  }
+});
+
+test("mobile bottom nav and More sheet", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "mobile layout only");
+  await page.goto("/dashboard");
+  const nav = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
+  await expect(nav.getByRole("link")).toHaveCount(5);
+  await nav.getByRole("button", { name: "More" }).click();
+  const sheet = page.getByRole("dialog", { name: "More" });
+  await expect(sheet.getByRole("link", { name: "Methodology" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Reports" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await sheet.getByRole("link", { name: "Reports" }).click();
+  await expect(page).toHaveURL(/\/reports/);
+  await expect(sheet).toBeHidden();
+  const width = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(width).toBeLessThanOrEqual(0);
+});
