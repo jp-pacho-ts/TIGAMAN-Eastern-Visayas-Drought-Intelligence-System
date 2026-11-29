@@ -19,7 +19,7 @@ The full definition of each task (dependencies, owned paths, acceptance criteria
 | BE-10 | Native Postgres setup doc + DB script | Codex | REVIEW | Web and interactive admin startup unverified |
 | BE-12 | ML_INTEGRATION.md | Codex | REVIEW | Orchestrator review |
 | FE-01 | Design tokens, logo, DESIGN_SYSTEM.md | Claude | REVIEW | – |
-| FE-02 | Next.js shell, nav, API client | Claude | BACKLOG | FE-01, OR-02 |
+| FE-02 | Next.js shell, nav, API client | Claude | REVIEW | FE-01, OR-02 |
 | FE-03 | Public pages | Claude | BACKLOG | FE-02, BE-05 |
 | FE-04 | Choropleth map | Claude | BACKLOG | FE-02, OR-03 |
 | FE-05 | Login + admin routing | Claude | BACKLOG | FE-02, BE-07 |
