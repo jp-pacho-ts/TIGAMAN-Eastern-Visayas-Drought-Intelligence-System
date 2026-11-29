@@ -200,7 +200,7 @@ Commands and results:
 | 22 | Automated tests executed | PASS | The command results above |
 | 23 | No unresolved critical security/integration defects | PASS | `security-review` run by the orchestrator on `dev` (0eaddcd), 2026-11-29: no high-confidence vulnerabilities. Verified: HS256 JWT with required exp and no fallback secret; admin role read from the DB; ORM-only queries; no pickle/joblib/subprocess; password fields redacted from activity; CORS allowlist; `safeNext` same-site; admin and auth are network-only in the service worker; no dangerouslySetInnerHTML. |
 
-Totals: 20 PASS, 0 FAIL, 3 UNVERIFIED.
+Totals: 22 PASS, 0 FAIL, 1 UNVERIFIED (#18, manual install prompt).
 
 - **Axe** (`a11y.spec.ts`, WCAG 2.2 AA tags, 8 public pages and 5 admin pages, at both viewports). The first run found serious issues:
   - color-contrast on the dashboard and admin predictions;
@@ -217,4 +217,4 @@ Totals: 20 PASS, 0 FAIL, 3 UNVERIFIED.
   1. The API pytest suite and the e2e suite share `tigaman_test`. The e2e teardown downgrades it back to empty, so never run the two at the same time.
   2. Application Control blocked `_multiprocessing` once when uvicorn started. A rerun passed.
   3. The admin prediction history shows province codes, not names.
-  4. The three UNVERIFIED criteria above.
+  4. The UNVERIFIED criterion above (#18).
