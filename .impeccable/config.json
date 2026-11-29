@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-11-29T06:48:30.293Z",
+        "reason": "user confirmed: owner picked the brief's canon direction (Geist type) on the decision page, 2026-11-29; recorded in PRODUCT.md Brand Commitments"
+      }
+    ]
+  }
+}
