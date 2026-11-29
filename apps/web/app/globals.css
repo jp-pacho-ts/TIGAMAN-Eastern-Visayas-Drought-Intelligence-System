@@ -34,7 +34,7 @@
   --muted-foreground: var(--ink-muted);
   --accent: #e9ede8;
   --accent-foreground: var(--ink);
-  --destructive: #8e1f1f;
+  --destructive: #b42318; /* distinct from extreme-drought #8E1F1F */
   --border: var(--line);
   --input: var(--line);
   --ring: var(--forest-2);

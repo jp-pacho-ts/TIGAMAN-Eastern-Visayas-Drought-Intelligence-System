@@ -40,7 +40,7 @@ The SPI-3 drought classes and their colours come only from `packages/contracts/d
 | id | Key | Label | Colour | Swatch on white | Label text (#202923 on white) |
 |---|---|---|---|---|---|
 | 0 | none | No drought | #6E8F5E | 3.65:1 | 14.97:1 |
-| 1 | moderate | Moderate drought | #D9A32B | 2.28:1 (outlined) | 14.97:1 |
+| 1 | moderate | Moderate drought | #B07D12 | 3.63:1 | 14.97:1 |
 | 2 | severe | Severe drought | #C2611F | 4.18:1 | 14.97:1 |
 | 3 | extreme | Extreme drought | #8E1F1F | 8.88:1 | 14.97:1 |
 | null | missing | No data | #A3A8A4 + hatch | 2.42:1 (outlined) | 14.97:1 |
@@ -48,8 +48,8 @@ The SPI-3 drought classes and their colours come only from `packages/contracts/d
 How the scale stays accessible:
 
 - **Severity always pairs colour with its text label.** Never show a swatch, map fill or chip on colour alone. `SeverityLabel` (`components/severity-swatch.tsx`) renders both.
-- Labels sit beside the swatch in ink (#202923), never on top of the fill. If text must sit on a fill, it has to pass 4.5:1 for that fill: ink passes on moderate (6.58:1) and missing (6.20:1), white passes on severe (4.18:1 is large-text only) and extreme (8.88:1). Check before you use it.
-- Moderate and missing fall below 3:1 against white. The contract colours were not changed. Every swatch instead carries a 1px `--line-strong` outline (4.97:1), which gives the shape a boundary that passes the non-text contrast check, and the text label carries the meaning.
+- Labels sit beside the swatch in ink (#202923), never on top of the fill. If text must sit on a fill, it has to pass 4.5:1 for that fill: ink passes on missing (6.20:1) but not moderate (4.13:1), white passes on severe (4.18:1 is large-text only) and extreme (8.88:1). Check before you use it.
+- Missing falls below 3:1 against white (moderate was darkened to #B07D12, 3.63:1, on 2026-11-29). Every swatch instead carries a 1px `--line-strong` outline (4.97:1), which gives the shape a boundary that passes the non-text contrast check, and the text label carries the meaning.
 - Missing data is grey plus a 45° hatch (`hatch-missing` utility), so it reads as "no data" in greyscale and to colour-blind viewers, not as a fifth severity.
 
 ## Data state vocabulary
