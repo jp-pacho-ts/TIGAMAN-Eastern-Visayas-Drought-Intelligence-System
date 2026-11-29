@@ -75,7 +75,7 @@ export function Sidebar() {
           </button>
         )}
       </nav>
-      <p className="border-t border-sidebar-border px-5 py-4 text-[11px] leading-relaxed text-pretty text-forest-ink">
+      <p className="border-t border-sidebar-border px-5 py-4 text-xs leading-relaxed text-pretty text-forest-ink">
         Academic research prototype. Not an official forecast; follow PAGASA advisories.
       </p>
     </aside>
