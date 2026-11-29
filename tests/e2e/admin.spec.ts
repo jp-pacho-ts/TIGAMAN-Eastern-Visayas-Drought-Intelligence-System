@@ -83,3 +83,11 @@ test("non-admin sees the 403 state and the API refuses", async ({ page }) => {
   await expect(page.getByText("You are signed in, but not as an administrator")).toBeVisible();
   expect((await page.request.get("/api/v1/admin/datasets")).status()).toBe(403);
 });
+
+test("admin console has its own shell, not the public navigation", async ({ page }) => {
+  await signIn(page, undefined, "/admin");
+  await expect(page.getByRole("navigation", { name: "Admin" }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Back to public site" }).filter({ visible: true }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Notifications/ })).toBeVisible();
+});
