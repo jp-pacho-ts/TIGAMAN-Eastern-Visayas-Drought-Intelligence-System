@@ -8,8 +8,23 @@ dependencies = [
     "psycopg>=3",
     "pydantic-settings",
     "sqlalchemy>=2",
+    "tigaman-climate",
     "uvicorn",
 ]
+
+[project.scripts]
+tigaman-seed = "app.seed:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "app"
+module-root = ""
+
+[tool.uv.sources]
+tigaman-climate = { path = "../../packages/climate", editable = true }
 
 [dependency-groups]
 dev = ["httpx", "pytest", "ruff"]

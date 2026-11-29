@@ -382,13 +382,14 @@ wheels = [
 [[package]]
 name = "tigaman-api"
 version = "0.1.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "alembic" },
     { name = "fastapi" },
     { name = "psycopg" },
     { name = "pydantic-settings" },
     { name = "sqlalchemy" },
+    { name = "tigaman-climate" },
     { name = "uvicorn" },
 ]
 
@@ -406,12 +407,26 @@ requires-dist = [
     { name = "psycopg", specifier = ">=3" },
     { name = "pydantic-settings" },
     { name = "sqlalchemy", specifier = ">=2" },
+    { name = "tigaman-climate", editable = "../../packages/climate" },
     { name = "uvicorn" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "httpx" },
+    { name = "pytest" },
+    { name = "ruff" },
+]
+
+[[package]]
+name = "tigaman-climate"
+version = "0.1.0"
+source = { editable = "../../packages/climate" }
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
     { name = "pytest" },
     { name = "ruff" },
 ]
