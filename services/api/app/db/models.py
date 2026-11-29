@@ -211,6 +211,7 @@ class IngestionRun(CreatedAt, Base):
     accepted: Mapped[int]
     rejected: Mapped[int]
     created_by: Mapped[UUID] = mapped_column(ForeignKey("users.id"))
-    errors: Mapped[list[dict[str, object]]] = mapped_column(
-        JSONB, server_default=text("'[]'::jsonb")
+    # BE-08 stores row errors and staged rows under "rows" and "accepted".
+    errors: Mapped[dict[str, list[dict[str, object]]] | list[dict[str, object]]] = (
+        mapped_column(JSONB, server_default=text("'[]'::jsonb"))
     )

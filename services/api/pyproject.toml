@@ -9,6 +9,7 @@ dependencies = [
     "psycopg>=3",
     "pydantic-settings",
     "PyJWT",
+    "python-multipart>=0.0.34",
     "sqlalchemy>=2",
     "tigaman-climate",
     "uvicorn",
