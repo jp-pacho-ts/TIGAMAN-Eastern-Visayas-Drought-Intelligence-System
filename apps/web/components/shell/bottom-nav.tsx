@@ -2,12 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, MoreHorizontal } from "lucide-react";
-import { useLogout, useSession } from "@/hooks/use-session";
+import { MoreHorizontal } from "lucide-react";
 import { useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { ADMIN_LINKS, ADMIN_NAV, PUBLIC_NAV, TAB_COUNT, isActive, isAdminActive } from "./nav";
+import { PUBLIC_NAV, TAB_COUNT, isActive } from "./nav";
 import { useNavHref } from "./sidebar";
 
 const tab =
@@ -18,10 +17,7 @@ export function BottomNav() {
   const hrefFor = useNavHref();
   const [open, setOpen] = useState(false);
   const tabs = PUBLIC_NAV.slice(0, TAB_COUNT);
-  const { isAdmin } = useSession();
-  const logout = useLogout();
-  const admin = isAdmin ? ADMIN_LINKS : ADMIN_NAV;
-  const more = [...PUBLIC_NAV.slice(TAB_COUNT), ...admin];
+  const more = PUBLIC_NAV.slice(TAB_COUNT);
   const moreActive = more.some((i) => isActive(pathname, i.href));
 
   return (
@@ -49,11 +45,11 @@ export function BottomNav() {
           </SheetHeader>
           <ul className="flex flex-col px-2">
             {more.map(({ href, label, icon: Icon }) => {
-              const active = isAdminActive(pathname, href);
+              const active = isActive(pathname, href);
               return (
                 <li key={href}>
                   <Link
-                    href={admin.some((a) => a.href === href) ? href : hrefFor(href)}
+                    href={hrefFor(href)}
                     onClick={() => setOpen(false)}
                     aria-current={active ? "page" : undefined}
                     className={cn("flex h-12 items-center gap-3 rounded-md px-3 text-[15px] text-ink hover:bg-muted", active && "font-semibold text-forest")}
@@ -64,21 +60,6 @@ export function BottomNav() {
                 </li>
               );
             })}
-            {isAdmin && (
-              <li>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    logout.mutate();
-                  }}
-                  className="flex h-12 w-full items-center gap-3 rounded-md px-3 text-left text-[15px] text-ink hover:bg-muted"
-                >
-                  <LogOut aria-hidden className="size-5 text-ink-muted" strokeWidth={1.75} />
-                  Log out
-                </button>
-              </li>
-            )}
           </ul>
         </SheetContent>
       </Sheet>

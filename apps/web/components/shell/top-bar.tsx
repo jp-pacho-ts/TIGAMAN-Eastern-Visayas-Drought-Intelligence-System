@@ -1,17 +1,19 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, RotateCw } from "lucide-react";
+import { AlertTriangle, LayoutGrid, LogIn, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { LogoMark } from "@/components/brand/logo";
 import { DemoBadge } from "@/components/demo-badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useUrlState } from "@/hooks/use-url-state";
 import { useDashboard } from "@/hooks/use-dashboard";
+import { useSession } from "@/hooks/use-session";
 import { apiGet } from "@/lib/api";
 import { monthLabel } from "@/lib/format";
 import { ConnectionStatus } from "./connection-status";
 import { DataFreshness } from "./data-freshness";
+import { NotificationBell } from "./notification-bell";
 
 /** Newest first, from the months the API actually has. null means "latest available". */
 export function monthOptions(available: string[]): { value: string | null; label: string }[] {
@@ -90,8 +92,27 @@ export function TopBar() {
           <ConnectionStatus />
           <DataFreshness rows={latest.data?.data.climate ?? []} />
           <DemoBadge meta={latest.data?.meta} />
+          <NotificationBell />
+          <AccountButton />
         </div>
       </div>
     </header>
+  );
+}
+
+/** Sign in for visitors; admins get a link to the separate admin console instead. */
+function AccountButton() {
+  const { isAdmin, isLoading } = useSession();
+  if (isLoading) return <span aria-hidden className="h-9 w-20" />;
+  const [href, label, Icon] = isAdmin ? ["/admin", "Admin console", LayoutGrid] as const : ["/login", "Sign in", LogIn] as const;
+  return (
+    <Link
+      href={href}
+      className="inline-flex h-9 items-center gap-2 rounded-md bg-forest px-3 text-sm font-medium text-white hover:bg-forest/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-2"
+    >
+      <Icon aria-hidden className="size-4" strokeWidth={1.75} />
+      <span className="hidden sm:inline">{label}</span>
+      <span className="sr-only sm:hidden">{label}</span>
+    </Link>
   );
 }

@@ -113,10 +113,21 @@ test("mobile bottom nav and More sheet", async ({ page, isMobile }) => {
   const sheet = page.getByRole("dialog", { name: "More" });
   await expect(sheet.getByRole("link", { name: "Methodology" })).toBeVisible();
   await expect(sheet.getByRole("link", { name: "Evaluation" })).toBeVisible();
-  await expect(sheet.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Sign in" })).toHaveCount(0);
   await sheet.getByRole("link", { name: "Evaluation" }).click();
   await expect(page).toHaveURL(/\/evaluation/);
   await expect(sheet).toBeHidden();
   const width = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(width).toBeLessThanOrEqual(0);
+});
+
+test("header has notifications and Sign in; public nav has no admin links", async ({ page }) => {
+  await page.goto("/dashboard?month=2025-11");
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Datasets" })).toHaveCount(0);
+  await header.getByRole("button", { name: /^Notifications/ }).click();
+  const popup = page.getByRole("dialog", { name: "Notifications" });
+  await expect(popup).toBeVisible();
+  await expect(popup.getByText(/New data available|Nothing new/).first()).toBeVisible();
 });

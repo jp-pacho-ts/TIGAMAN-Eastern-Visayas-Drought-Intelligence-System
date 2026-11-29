@@ -8,7 +8,6 @@ import {
   FileText,
   Gauge,
   LayoutDashboard,
-  LogIn,
   Sparkles,
   SquareStack,
   TrendingUp,
@@ -29,8 +28,6 @@ export const PUBLIC_NAV: NavItem[] = [
 
 /** PUBLIC_NAV items from this index sit under "About the system" in the sidebar. */
 export const ABOUT_FROM = 5;
-
-export const ADMIN_NAV: NavItem[] = [{ href: "/login", label: "Sign in", icon: LogIn }];
 
 /** Shown instead of "Sign in" once /auth/me says the user is an admin. */
 export const ADMIN_LINKS: NavItem[] = [

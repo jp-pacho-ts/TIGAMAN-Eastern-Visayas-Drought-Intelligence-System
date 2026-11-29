@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeMetadata } from "@/app/(app)/admin/activity/activity-view";
+import { describeMetadata } from "@/app/(admin)/admin/activity/activity-view";
 
 describe("activity", () => {
   it("formats metadata as key: value pairs", () => {
