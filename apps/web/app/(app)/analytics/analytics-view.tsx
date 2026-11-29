@@ -174,7 +174,7 @@ export function AnalyticsView() {
             </div>
           ) : (
             <Panel title="SPI-3 by province">
-              <p className="mb-3 text-sm text-ink-muted">Same scale in every panel. Lines below −1.0 are moderate drought or worse. Pick a province in the top bar for its rainfall.</p>
+              <p className="mb-3 text-sm text-ink-muted">Same scale in every panel. The grey line marks −1.0: below it is moderate drought or worse. Choose a province for its rainfall.</p>
               <div className="grid gap-x-6 gap-y-4 sm:grid-cols-2 xl:grid-cols-3">
                 {Object.entries(Object.groupBy(all, (r) => r.province))
                   .sort(([a], [b]) => (names[a] ?? a).localeCompare(names[b] ?? b))

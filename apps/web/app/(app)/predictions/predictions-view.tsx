@@ -46,7 +46,7 @@ function ProviderStatus() {
 }
 
 export function PredictionsView() {
-  const [province] = useUrlState("province");
+  const [province, setProvince] = useUrlState("province");
   const [month] = useUrlState("month");
   const names = useProvinceNames();
   const dash = useDashboard(province, month);
@@ -60,14 +60,25 @@ export function PredictionsView() {
   const header = (
     <PageHeader
       title="Predictions"
-      purpose="Experimental one-month-ahead drought outlook from two models. Pick a province and the month the outlook is issued from in the bar above."
+      purpose="Experimental one-month-ahead drought outlook from two models. The month in the top bar is the month the outlook is issued from."
     />
   );
   if (!province) {
     return (
       <>
         {header}
-        <EmptyState title="Pick a province">Use the province select in the top bar. Each outlook is for one province.</EmptyState>
+        <EmptyState title="Which province?">
+          Each outlook is for one province.
+          <span className="mt-3 flex flex-wrap justify-center gap-2">
+            {Object.entries(names)
+              .sort(([, a], [, b]) => a.localeCompare(b))
+              .map(([code, n]) => (
+                <button key={code} type="button" onClick={() => setProvince(code)} className="h-9 rounded-md border border-line-strong bg-surface px-3 text-sm font-medium text-ink hover:bg-ground focus-visible:outline-2 focus-visible:outline-forest-2">
+                  {n}
+                </button>
+              ))}
+          </span>
+        </EmptyState>
       </>
     );
   }

@@ -32,7 +32,7 @@ test("dashboard: province and month change update every panel", async ({ page })
   // All provinces: regional outlook is counts plus disagreements, not "pick a province".
   const outlook = page.locator("section[aria-labelledby=outlook-title]");
   await expect(outlook.getByRole("heading", { name: "Experimental outlook for December 2025" })).toBeVisible();
-  await expect(outlook.getByRole("list", { name: "Provinces by KNN-derived outlook class" })).toBeVisible();
+  await expect(outlook.getByRole("list", { name: "Provinces by expected drought level next month" })).toBeVisible();
   await expect(outlook).toContainText(/Models disagree in \d of 6 provinces/);
 
   await pick(page, "Province", "Leyte");

@@ -65,7 +65,7 @@ export function DashboardView() {
             <>
               <p className="mt-2 text-3xl font-semibold tracking-[-0.01em] text-ink lg:text-4xl">Eastern Visayas</p>
               <p className="mt-2 text-[15px] text-ink">{regionalCountsText(d.regional_summary)}.</p>
-              <p className="mt-1 text-sm text-ink-muted">Pick a province on the map or in the table for its own status and outlook.</p>
+              <p className="mt-1 text-sm text-ink-muted">Select a province on the map or in the table for its own status and outlook.</p>
             </>
           )}
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-3 text-xs text-ink-muted">
@@ -100,7 +100,6 @@ export function DashboardView() {
           className="h-[360px] lg:h-auto lg:min-h-[480px]"
         />
         <Panel title="Provinces" action={<span className="text-xs text-ink-muted">{monthLabel(shownMonth, "short")}</span>}>
-          <p className="mb-3 text-sm text-ink">{regionalCountsText(d.regional_summary)}</p>
           <ProvinceTable
             rows={d.climate}
             names={names}
@@ -110,7 +109,7 @@ export function DashboardView() {
           />
           <div className="mt-5 border-t border-line pt-4">
             {!province ? (
-              <p className="text-sm text-ink-muted">Pick a province to see its 12-month rainfall trend.</p>
+              <p className="text-sm text-ink-muted">The 12-month rainfall trend appears once a province is selected.</p>
             ) : trend.isError ? (
               <ErrorState error={trend.error} onRetry={() => trend.refetch()} />
             ) : trend.data ? (
