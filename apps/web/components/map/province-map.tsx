@@ -15,6 +15,8 @@ export type MapProps = {
   selected: string | null;
   onSelect: (code: string) => void;
   monthText: string;
+  /** provinces drawn faded because a filter excludes them */
+  dimmed?: string[];
 };
 
 const code = (f?: Feature) => String(f?.properties?.code ?? "");
@@ -32,10 +34,10 @@ function ensureHatch(svg: SVGSVGElement | null | undefined) {
   svg.prepend(defs);
 }
 
-export default function ProvinceMap({ boundaries, classes, selected, onSelect, monthText }: MapProps) {
+export default function ProvinceMap({ boundaries, classes, selected, onSelect, monthText, dimmed = [] }: MapProps) {
   const layerRef = useRef<L.GeoJSON>(null);
-  const latest = useRef({ classes, selected, onSelect, monthText });
-  latest.current = { classes, selected, onSelect, monthText };
+  const latest = useRef({ classes, selected, onSelect, monthText, dimmed });
+  latest.current = { classes, selected, onSelect, monthText, dimmed };
   const bounds = useMemo(() => L.geoJSON(boundaries).getBounds(), [boundaries]);
 
   const styleFor = (f?: Feature): L.PathOptions => {
@@ -43,7 +45,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
     const isSel = code(f) === latest.current.selected;
     return {
       fillColor: s.key === "missing" ? `url(#${HATCH_ID})` : s.color,
-      fillOpacity: 1,
+      fillOpacity: latest.current.dimmed.includes(code(f)) ? 0.2 : 1,
       color: isSel ? "#17382E" : "#FFFFFF",
       weight: isSel ? 3 : 1,
     };
@@ -62,7 +64,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       if (code(layer.feature) === selected) layer.bringToFront();
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [classes, selected, monthText]);
+  }, [classes, selected, monthText, dimmed.join()]);
 
   return (
     <MapContainer

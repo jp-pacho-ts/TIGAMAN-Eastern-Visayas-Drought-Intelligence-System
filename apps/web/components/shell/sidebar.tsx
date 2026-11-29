@@ -39,7 +39,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const hrefFor = useNavHref();
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-sidebar text-sidebar-foreground lg:flex">
+    <aside className="print:hidden fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-sidebar text-sidebar-foreground lg:flex">
       <Link href={hrefFor("/dashboard")} className="flex h-16 items-center gap-2.5 px-5 focus-visible:outline-white">
         <LogoMark className="size-6 text-white" />
         <span className="flex flex-col leading-tight">

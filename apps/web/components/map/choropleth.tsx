@@ -42,7 +42,9 @@ export function Choropleth({
   onSelect,
   monthText,
   className,
+  dimmed,
 }: {
+  dimmed?: string[];
   rows: ClimateRow[];
   selected: string | null;
   onSelect: (code: string) => void;
@@ -57,7 +59,7 @@ export function Choropleth({
         {b.isError ? (
           <MapPlaceholder text="The map could not load. The table lists every province." />
         ) : b.data ? (
-          <ProvinceMap boundaries={b.data} classes={classes} selected={selected} onSelect={onSelect} monthText={monthText} />
+          <ProvinceMap boundaries={b.data} classes={classes} selected={selected} onSelect={onSelect} monthText={monthText} dimmed={dimmed} />
         ) : (
           <MapPlaceholder text="Loading map…" />
         )}
@@ -93,7 +95,7 @@ export function ProvinceTable({
   rows: ClimateRow[];
   names: Record<string, string>;
   selected: string | null;
-  onSelect: (code: string) => void;
+  onSelect?: (code: string) => void;
   caption: string;
 }) {
   const sorted = [...rows].sort((a, b) => (names[a.province] ?? a.province).localeCompare(names[b.province] ?? b.province));
@@ -118,14 +120,14 @@ export function ProvinceTable({
               className={cn("border-b border-line last:border-0", isSel && "bg-forest/[0.07]")}
             >
               <th scope="row" className="py-2 pr-2 text-left font-normal">
-                <button
+                {onSelect ? <button
                   type="button"
                   onClick={() => onSelect(r.province)}
                   aria-pressed={isSel}
                   className={cn("text-left hover:underline", isSel ? "font-semibold text-forest" : "text-ink")}
                 >
                   {names[r.province] ?? r.province}
-                </button>
+                </button> : names[r.province] ?? r.province}
               </th>
               <td className="py-2 pr-2">
                 <SeverityLabel classId={r.drought_class} />

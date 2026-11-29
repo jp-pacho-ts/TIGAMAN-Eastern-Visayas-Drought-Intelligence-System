@@ -144,6 +144,8 @@
 
 /* Map: plain sea fill, no tiles (offline-friendly). */
 .tig-map.leaflet-container {
+  isolation: isolate;
+  z-index: 0;
   background: #e9eef0;
   font-family: var(--font-sans);
 }
@@ -167,4 +169,23 @@
 }
 .tig-map .leaflet-bar a {
   color: var(--ink);
+}
+
+/* Print: reports print as plain pages with provenance; app chrome is hidden via print:hidden. */
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  body {
+    background: #fff;
+  }
+  main {
+    padding: 0 !important;
+  }
+  .tig-print-only {
+    display: block !important;
+  }
+}
+.tig-print-only {
+  display: none;
 }

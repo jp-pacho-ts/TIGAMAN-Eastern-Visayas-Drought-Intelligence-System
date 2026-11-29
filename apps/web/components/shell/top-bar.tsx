@@ -32,7 +32,7 @@ export function TopBar() {
   const months = monthOptions(latest.data?.data.available_months ?? []);
 
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-[2px]">
+    <header className="print:hidden sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-[2px]">
       <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 lg:px-6">
         <Link href="/dashboard" className="mr-1 flex items-center gap-2 lg:hidden" aria-label="TIGAMAN home">
           <LogoMark className="size-5 text-forest" />
