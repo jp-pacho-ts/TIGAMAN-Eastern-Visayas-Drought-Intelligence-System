@@ -44,7 +44,13 @@ export function Choropleth({
   className,
   dimmed,
   legend = true,
+  classOverride,
+  bare,
 }: {
+  /** province code -> class, used instead of the rows' observed class (e.g. the outlook layer) */
+  classOverride?: Record<string, number | null>;
+  /** full-bleed: no frame, no caption legend (the page draws its own) */
+  bare?: boolean;
   dimmed?: string[];
   legend?: boolean;
   rows: ClimateRow[];
@@ -54,9 +60,9 @@ export function Choropleth({
   className?: string;
 }) {
   const b = useBoundaries();
-  const classes = Object.fromEntries(rows.map((r) => [r.province, r.drought_class]));
+  const classes = classOverride ?? Object.fromEntries(rows.map((r) => [r.province, r.drought_class]));
   return (
-    <figure className={cn("flex flex-col overflow-hidden rounded-md border border-line bg-surface", className)}>
+    <figure className={cn("isolate flex flex-col overflow-hidden bg-surface", !bare && "rounded-md border border-line", className)}>
       <div className="relative min-h-0 flex-1">
         {b.isError ? (
           <MapPlaceholder text="The map could not load. The table lists every province." />
@@ -66,8 +72,8 @@ export function Choropleth({
           <MapPlaceholder text="Loading map…" />
         )}
       </div>
-      <figcaption className={legend ? "border-t border-line px-3 py-2.5" : "sr-only"}>
-        {legend && <MapLegend />}
+      <figcaption className={legend && !bare ? "border-t border-line px-3 py-2.5" : "sr-only"}>
+        {legend && !bare && <MapLegend />}
         <p className="sr-only">{BOUNDARY_CREDIT}</p>
       </figcaption>
     </figure>

@@ -15,7 +15,8 @@ test("Leyte, November 2025 agrees on every page and in the export", async ({ pag
   const label = r.drought_label as string;
 
   await page.goto(`/dashboard?province=${P}&month=${M}`);
-  const dashRow = page.getByRole("row", { name: /Leyte/ }).first();
+  const dashRow = page.getByRole("article").filter({ has: page.locator("#top-story") });
+  await expect(dashRow).toContainText("Leyte");
   await expect(dashRow).toContainText(spi);
   await expect(dashRow).toContainText(String(Math.round(r.rainfall_mm)));
   await expect(dashRow).toContainText(label);

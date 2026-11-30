@@ -197,3 +197,20 @@
 .tig-map .leaflet-bar a:hover {
   background: var(--ground);
 }
+
+/* Dashboard month timeline. */
+.tig-timeline {
+  accent-color: var(--forest);
+  height: 2rem;
+  cursor: pointer;
+}
+
+/* Dashboard map stage: zoom buttons sit under the layer switch, clear of the headline panel. */
+.tig-stage .leaflet-top.leaflet-left {
+  top: 4.25rem;
+  left: auto;
+  right: 0.75rem;
+}
+.tig-stage .leaflet-top.leaflet-left .leaflet-control {
+  margin: 0;
+}

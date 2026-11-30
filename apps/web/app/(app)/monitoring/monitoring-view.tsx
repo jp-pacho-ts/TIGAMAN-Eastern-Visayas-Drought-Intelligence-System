@@ -22,7 +22,7 @@ export function MonitoringView() {
   const names = useProvinceNames();
   const q = useDashboard(null, month);
 
-  const header = <PageHeader title="Monitoring" purpose="Drought class for every province in a month, from SPI-3. Pick a province for its detail." />;
+  const header = <PageHeader title="Monitoring" purpose="Drought class for every province in a month, from SPI-3." />;
   if (q.isPending) return <>{header}<LoadingBlock label="Loading the map data…" className="h-96" /></>;
   if (q.isError) return <>{header}<ErrorState error={q.error} onRetry={() => q.refetch()} /></>;
   const d = q.data.data;

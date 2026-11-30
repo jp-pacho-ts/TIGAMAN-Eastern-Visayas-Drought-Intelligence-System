@@ -16,9 +16,12 @@ test("public navigation reaches every public page", async ({ page, isMobile }) =
   await expect(page).toHaveURL(/\/dashboard/);
   const nav = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
   for (const [label, path] of PAGES) {
-    if (isMobile && ["Methodology", "Reports"].includes(label)) {
+    if (isMobile && ["Evaluation", "Methodology"].includes(label)) {
       await nav.getByRole("button", { name: "More" }).click();
       await page.getByRole("dialog").getByRole("link", { name: label }).click();
+    } else if (["Evaluation", "Methodology"].includes(label)) {
+      await nav.getByRole("button", { name: "About" }).click();
+      await page.getByRole("dialog", { name: "About the system" }).getByRole("link", { name: label }).click();
     } else {
       await nav.getByRole("link", { name: label, exact: true }).click();
     }
@@ -27,31 +30,30 @@ test("public navigation reaches every public page", async ({ page, isMobile }) =
   }
 });
 
-test("dashboard: province and month change update every panel", async ({ page }) => {
+test("dashboard: province and month change update map, bulletin and outlook", async ({ page }) => {
   await page.goto("/dashboard?month=2025-11");
-  // All provinces: regional outlook is counts plus disagreements, not "pick a province".
-  const outlook = page.locator("section[aria-labelledby=outlook-title]");
-  await expect(outlook.getByRole("heading", { name: "Experimental outlook for December 2025" })).toBeVisible();
-  await expect(outlook.getByRole("list", { name: "Provinces by KNN-derived outlook class" })).toBeVisible();
-  await expect(outlook).toContainText(/Models disagree in \d of 6 provinces/);
+  // All provinces: regional outlook is counts plus disagreements, never an average.
+  const bulletin = page.locator("section[aria-labelledby=bulletin-title]");
+  await expect(bulletin).toContainText("November 2025");
+  await expect(bulletin.getByRole("heading", { name: "Next month across the region" })).toBeVisible();
+  await expect(bulletin.getByRole("list", { name: "Provinces by expected drought level next month" })).toBeVisible();
+  await expect(bulletin).toContainText(/Models disagree in \d of 6 provinces/);
+  await expect(bulletin.getByRole("list", { name: "Other provinces" }).getByRole("article")).toHaveCount(6);
 
   await pick(page, "Province", "Leyte");
   await expect(page).toHaveURL(/province=PH-LEY/);
-  await expect(page.getByRole("heading", { name: "Observed in November 2025" })).toBeVisible();
-  await expect(page.getByText(/^Leyte: .*November 2025\./)).toBeVisible();
-  await expect(outlook).toContainText("Decision Tree class");
-  await expect(page.getByRole("row", { name: /Leyte/ }).first()).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#top-story")).toContainText("Leyte");
+  await expect(page.getByRole("button", { name: /^Leyte: / })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("Leyte monthly rainfall, last 12 months").first()).toBeAttached();
 
   await pick(page, "Month", "Oct 2025");
   await expect(page).toHaveURL(/month=2025-10/);
-  await expect(page.getByRole("heading", { name: "Observed in October 2025" })).toBeVisible();
-  await expect(page.getByText(/^Leyte: .*October 2025\./)).toBeVisible();
-  await expect(outlook.getByRole("heading", { name: "Experimental outlook for November 2025" })).toBeVisible();
+  await expect(bulletin).toContainText("October 2025");
+  await expect(bulletin).toContainText(/next month, November 2025/);
   await expect(page.getByText("Oct 2025", { exact: true }).first()).toBeVisible();
 });
 
-test("map click selects the matching table row", async ({ page }) => {
+test("map click puts that province at the top of the bulletin", async ({ page }) => {
   await page.goto("/dashboard?month=2025-11");
   const samar = page.getByRole("button", { name: /^Samar: / });
   await expect(samar).toBeAttached();
@@ -59,7 +61,16 @@ test("map click selects the matching table row", async ({ page }) => {
   await samar.dispatchEvent("click");
   await expect(page).toHaveURL(/province=PH-WSA/);
   await expect(samar).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("row", { name: /^Samar\b/ }).first()).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#top-story")).toContainText("Samar");
+  await expect(page.locator("#top-story")).not.toContainText("Northern");
+});
+
+test("map layer switch and month timeline", async ({ page }) => {
+  await page.goto("/dashboard?month=2025-11");
+  await page.getByRole("radio", { name: "Next month" }).click();
+  await expect(page.getByText(/^Experimental outlook, December 2025/)).toBeVisible();
+  await page.getByRole("button", { name: "Previous month" }).click();
+  await expect(page).toHaveURL(/month=2025-10/);
 });
 
 test("analytics: date filter narrows the records and CSV export downloads", async ({ page }) => {
@@ -112,11 +123,22 @@ test("mobile bottom nav and More sheet", async ({ page, isMobile }) => {
   await nav.getByRole("button", { name: "More" }).click();
   const sheet = page.getByRole("dialog", { name: "More" });
   await expect(sheet.getByRole("link", { name: "Methodology" })).toBeVisible();
-  await expect(sheet.getByRole("link", { name: "Reports" })).toBeVisible();
-  await expect(sheet.getByRole("link", { name: "Sign in" })).toBeVisible();
-  await sheet.getByRole("link", { name: "Reports" }).click();
-  await expect(page).toHaveURL(/\/reports/);
+  await expect(sheet.getByRole("link", { name: "Evaluation" })).toBeVisible();
+  await expect(sheet.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+  await sheet.getByRole("link", { name: "Evaluation" }).click();
+  await expect(page).toHaveURL(/\/evaluation/);
   await expect(sheet).toBeHidden();
   const width = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(width).toBeLessThanOrEqual(0);
+});
+
+test("header has notifications and Sign in; public nav has no admin links", async ({ page }) => {
+  await page.goto("/dashboard?month=2025-11");
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Datasets" })).toHaveCount(0);
+  await header.getByRole("button", { name: /^Notifications/ }).click();
+  const popup = page.getByRole("dialog", { name: "Notifications" });
+  await expect(popup).toBeVisible();
+  await expect(popup.getByText(/New data available|Nothing new/).first()).toBeVisible();
 });

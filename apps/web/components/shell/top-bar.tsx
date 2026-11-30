@@ -1,17 +1,25 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, RotateCw } from "lucide-react";
+import { AlertTriangle, LayoutGrid, LogIn, RotateCw } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ChevronDown } from "lucide-react";
+import { Popover } from "@base-ui/react/popover";
 import { LogoMark } from "@/components/brand/logo";
 import { DemoBadge } from "@/components/demo-badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useUrlState } from "@/hooks/use-url-state";
 import { useDashboard } from "@/hooks/use-dashboard";
+import { useSession } from "@/hooks/use-session";
 import { apiGet } from "@/lib/api";
 import { monthLabel } from "@/lib/format";
 import { ConnectionStatus } from "./connection-status";
 import { DataFreshness } from "./data-freshness";
+import { NotificationBell } from "./notification-bell";
+import { ABOUT_FROM, PUBLIC_NAV, isActive } from "./nav";
+import { useNavHref } from "./sidebar";
+import { cn } from "@/lib/utils";
 
 /** Newest first, from the months the API actually has. null means "latest available". */
 export function monthOptions(available: string[]): { value: string | null; label: string }[] {
@@ -21,6 +29,8 @@ export function monthOptions(available: string[]): { value: string | null; label
 const trigger = "h-9 min-w-0 rounded-md border-line bg-surface px-3 text-sm text-ink shadow-none hover:border-line-strong/60";
 
 export function TopBar() {
+  const pathname = usePathname();
+  const hrefFor = useNavHref();
   const [province, setProvince] = useUrlState("province");
   const [month, setMonth] = useUrlState("month");
   const provinces = useQuery({ queryKey: ["provinces"], queryFn: () => apiGet("/api/v1/provinces") });
@@ -33,14 +43,35 @@ export function TopBar() {
   const months = monthOptions(latest.data?.data.available_months ?? []);
 
   return (
-    <header className="print:hidden sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur-[2px]">
-      <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 lg:px-6">
-        <Link href="/dashboard" className="mr-1 flex items-center gap-2 lg:hidden" aria-label="TIGAMAN home">
-          <LogoMark className="size-5 text-forest" />
-          <span className="text-sm font-semibold tracking-[0.06em] text-forest">TIGAMAN</span>
-        </Link>
-
-        <div className="order-last flex w-full gap-2 sm:order-none sm:w-auto">
+    <header className="print:hidden sticky top-0 z-30">
+      {/* Masthead: brand and site menu, like a news or weather service. */}
+      <div className="bg-forest text-white">
+        <div className="flex h-14 items-center gap-6 px-4 lg:px-6">
+          <Link href={hrefFor("/dashboard")} className="flex shrink-0 items-center gap-2.5 focus-visible:outline-white">
+            <LogoMark className="size-6 text-white" />
+            <span className="flex flex-col leading-tight">
+              <span className="text-[15px] font-semibold tracking-[0.06em]">TIGAMAN</span>
+              <span className="hidden text-xs text-forest-ink sm:block">Eastern Visayas drought</span>
+            </span>
+          </Link>
+          <nav aria-label="Main" className="hidden h-full items-stretch gap-1 lg:flex">
+            {PUBLIC_NAV.slice(0, ABOUT_FROM).map((item) => (
+              <TopLink key={item.href} href={hrefFor(item.href)} active={isActive(pathname, item.href)}>
+                {item.label}
+              </TopLink>
+            ))}
+            <AboutMenu hrefFor={hrefFor} pathname={pathname} />
+          </nav>
+          <div className="ml-auto flex items-center gap-2">
+            <NotificationBell />
+            <AccountButton />
+          </div>
+        </div>
+      </div>
+      {/* Toolbar: what the page shows (province, month) and how fresh it is. */}
+      <div className="border-b border-line bg-surface">
+        <div className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 lg:px-6">
+        <div className="flex w-full gap-2 sm:w-auto">
           {provinces.isError ? (
             <button
               type="button"
@@ -86,12 +117,73 @@ export function TopBar() {
           </Select>
         </div>
 
-        <div className="ml-auto flex items-center gap-3">
-          <ConnectionStatus />
-          <DataFreshness rows={latest.data?.data.climate ?? []} />
-          <DemoBadge meta={latest.data?.meta} />
+          <div className="ml-auto flex items-center gap-3">
+            <ConnectionStatus />
+            <DataFreshness rows={latest.data?.data.climate ?? []} />
+            <DemoBadge meta={latest.data?.meta} />
+          </div>
         </div>
       </div>
     </header>
+  );
+}
+
+/** Sign in for visitors; admins get a link to the separate admin console instead. */
+function AccountButton() {
+  const { isAdmin, isLoading } = useSession();
+  if (isLoading) return <span aria-hidden className="h-9 w-20" />;
+  const [href, label, Icon] = isAdmin ? ["/admin", "Admin console", LayoutGrid] as const : ["/login", "Sign in", LogIn] as const;
+  return (
+    <Link
+      href={href}
+      className="inline-flex h-9 items-center gap-2 rounded-md bg-white px-3 text-sm font-medium text-forest hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+    >
+      <Icon aria-hidden className="size-4" strokeWidth={1.75} />
+      <span className="hidden sm:inline">{label}</span>
+      <span className="sr-only sm:hidden">{label}</span>
+    </Link>
+  );
+}
+
+const topLink =
+  "relative inline-flex items-center px-3 text-sm font-medium text-forest-ink transition-colors hover:text-white focus-visible:outline-white";
+
+function TopLink({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
+  return (
+    <Link href={href} aria-current={active ? "page" : undefined} className={cn(topLink, active && "text-white")}>
+      {children}
+      {active && <span aria-hidden className="absolute inset-x-3 bottom-0 h-[3px] rounded-t-sm bg-white" />}
+    </Link>
+  );
+}
+
+/** Evaluation and Methodology sit under About, like a news site's "About" menu. */
+function AboutMenu({ hrefFor, pathname }: { hrefFor: (h: string) => string; pathname: string }) {
+  const items = PUBLIC_NAV.slice(ABOUT_FROM);
+  const active = items.some((i) => isActive(pathname, i.href));
+  return (
+    <Popover.Root>
+      <Popover.Trigger className={cn(topLink, "gap-1", active && "text-white")}>
+        About
+        <ChevronDown aria-hidden className="size-3.5" />
+        {active && <span aria-hidden className="absolute inset-x-3 bottom-0 h-[3px] rounded-t-sm bg-white" />}
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Positioner sideOffset={4} align="start" className="z-50">
+          <Popover.Popup aria-label="About the system" className="min-w-52 rounded-md border border-line bg-surface p-1 shadow-md outline-none">
+            {items.map((i) => (
+              <Popover.Close
+                key={i.href}
+                render={<Link href={hrefFor(i.href)} aria-current={isActive(pathname, i.href) ? "page" : undefined} />}
+                className="flex h-9 items-center gap-2.5 rounded-[4px] px-3 text-sm text-ink hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
+              >
+                <i.icon aria-hidden className="size-4 text-ink-muted" strokeWidth={1.75} />
+                {i.label}
+              </Popover.Close>
+            ))}
+          </Popover.Popup>
+        </Popover.Positioner>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }

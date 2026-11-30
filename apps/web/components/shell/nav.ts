@@ -8,7 +8,6 @@ import {
   FileText,
   Gauge,
   LayoutDashboard,
-  LogIn,
   Sparkles,
   SquareStack,
   TrendingUp,
@@ -22,12 +21,13 @@ export const PUBLIC_NAV: NavItem[] = [
   { href: "/monitoring", label: "Monitoring", icon: CloudRain },
   { href: "/predictions", label: "Predictions", icon: TrendingUp },
   { href: "/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/reports", label: "Reports", icon: FileText },
   { href: "/evaluation", label: "Evaluation", icon: Gauge },
   { href: "/methodology", label: "Methodology", icon: BookOpen },
-  { href: "/reports", label: "Reports", icon: FileText },
 ];
 
-export const ADMIN_NAV: NavItem[] = [{ href: "/login", label: "Sign in", icon: LogIn }];
+/** PUBLIC_NAV items from this index sit under "About the system" in the sidebar. */
+export const ABOUT_FROM = 5;
 
 /** Shown instead of "Sign in" once /auth/me says the user is an admin. */
 export const ADMIN_LINKS: NavItem[] = [

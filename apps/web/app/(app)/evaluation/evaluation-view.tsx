@@ -12,7 +12,7 @@ export function EvaluationView() {
     <>
       <PageHeader
         title="Evaluation"
-        purpose="How well each model predicts held-out months. Results appear here once the models are trained and tested on real data."
+        purpose="How well each model predicts held-out months. No scores yet: the models have not been trained and tested on real data. Below are the metrics the evaluation will report."
       />
       {q.isPending ? (
         <LoadingBlock label="Loading evaluation status…" className="h-48" />
@@ -20,11 +20,6 @@ export function EvaluationView() {
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
       ) : (
         <>
-          {q.data.data.status === "unavailable" && (
-            <p className="mb-4 max-w-[70ch] text-sm text-ink">
-              The models have not been evaluated yet, so no scores are shown. The metrics below are the ones the evaluation will report.
-            </p>
-          )}
           <EvaluationSections evaluation={q.data.data} />
         </>
       )}

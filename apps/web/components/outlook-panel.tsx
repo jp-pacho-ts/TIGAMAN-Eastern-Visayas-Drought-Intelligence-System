@@ -57,8 +57,8 @@ export function OutlookPanel({
         </>
       ) : region ? (
         <>
-          <p className="mt-4 text-xs text-ink-muted">Provinces by KNN-derived class</p>
-          <ul aria-label="Provinces by KNN-derived outlook class" className="mt-2 grid gap-1.5 sm:grid-cols-2">
+          <p className="mt-4 text-xs text-ink-muted">Provinces by expected drought level next month</p>
+          <ul aria-label="Provinces by expected drought level next month" className="mt-2 grid gap-1.5 sm:grid-cols-2">
             {([0, 1, 2, 3] as const).map((c) => (
               <li key={c} className="flex items-center justify-between gap-3 text-sm">
                 <SeverityLabel classId={c} />
@@ -77,11 +77,11 @@ export function OutlookPanel({
               Models disagree in <span className="num">{region.disagree}</span> of <span className="num">{region.total}</span>{" "}
               {region.total === 1 ? "province" : "provinces"}.
             </span>{" "}
-            <span className="text-ink-muted">Agreement is not a measure of confidence. Pick a province for both model outputs.</span>
+            <span className="text-ink-muted">Agreement is not a measure of confidence. Choose a province to compare both models.</span>
           </p>
         </>
       ) : (
-        children ?? <p className="mt-4 text-sm text-ink-muted">Pick a province to see its experimental outlook.</p>
+        children ?? <p className="mt-4 text-sm text-ink-muted">Choose a province on the map or in the top bar to see its outlook.</p>
       )}
     </section>
   );

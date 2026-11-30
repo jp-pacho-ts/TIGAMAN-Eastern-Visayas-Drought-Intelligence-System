@@ -109,7 +109,7 @@ def test_reseed_replaces_demo_and_preserves_real_rows(
         climate_table.update().where(climate_table.c.is_synthetic).values(rainfall_mm=0)
     )
     connection.execute(
-        enso_table.update().where(enso_table.c.is_synthetic).values(oni=0)
+        enso_table.update().where(enso_table.c.is_synthetic).values(oni=0, enso_phase="neutral")
     )
     predictions = Prediction.__table__
     first_prediction = connection.execute(select(predictions)).mappings().first()
