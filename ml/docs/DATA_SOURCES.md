@@ -17,11 +17,24 @@ All three sources are downloaded by `notebooks/01_Data_Acquisition.ipynb`. URL, 
 - geoBoundaries API: boundary `PHL-ADM2-2640588`, canonical type "Provinces", 87 units, year 2020,
   licence CC BY 3.0 IGO.
 
-## Still to confirm from the downloaded files
+## CHIRPS v3.0 file structure (read from `chirps-v3.0.1981.monthly.nc` by notebook 01, 2026-11-30)
 
-The CHIRPS v3.0 variable and coordinate names, units, fill value and licence/citation text are read from the
-file by notebook 01 and saved in `reports/chirps_structure.json`. Copy the licence and the requested citation
-here after the first run. Do not assume they match CHIRPS v2.
+| item | value |
+|---|---|
+| variable | `precip`, units `mm/month` |
+| coordinates | `latitude` (ascending), `longitude`, `time` (first day of each month) |
+| grid | 0.05° × 0.05°, 2400 × 7200, 59.975 °S – 59.975 °N, 180 °W – 180 °E |
+| fill / missing value | −9999.0 (decoded to NaN by xarray) |
+| attributes | title "CHIRPS Version 3.0", version "Version 3.0", created 2025-02-25, Conventions CF-1.6 |
+| institution | Climate Hazards Center, University of California at Santa Barbara |
+
+**Citation named in the file:** Funk, C.C., Peterson, P.J., Landsfeld, M.F., Pedreros, D.H., Verdin, J.P.,
+Rowland, J.D., Romero, B.E., Husak, G.J., Michaelsen, J.C., and Verdin, A.P. (2014). *A quasi-global
+precipitation time series for drought monitoring.* U.S. Geological Survey Data Series 832, 4 p.
+https://doi.org/10.3133/ds832
+
+**Licence:** the file has no licence attribute. Confirm the terms on the CHC CHIRPS page
+(https://www.chc.ucsb.edu/data/chirps3) before publishing derived data.
 
 ## Attribution and references
 

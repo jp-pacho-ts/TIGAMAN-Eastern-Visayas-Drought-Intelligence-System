@@ -93,7 +93,9 @@ print(json.dumps(REF, indent=2, default=str))
 from tqdm.auto import tqdm
 
 years = range(first, CONFIG["years"]["inference_through"] + 1)
-structure = {"reference": REF, "files": {}}
+old = path("reports", "chirps_structure.json")
+# Keep per-file records from earlier runs: finished years are skipped below and would otherwise be lost.
+structure = {"reference": REF, "files": json.loads(old.read_text()).get("files", {}) if old.exists() else {}}
 for y in tqdm(years):
     name = pattern.format(year=y)
     out = path("data", "interim", "chirps_ev", name.replace(".nc", ".ev.nc"))
