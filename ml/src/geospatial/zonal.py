@@ -11,7 +11,11 @@ EQUAL_AREA_CRS = "EPSG:6933"  # WGS 84 / NSIDC EASE-Grid 2.0 Global (equal area)
 
 def load_provinces(geojson, provinces: list[dict]) -> gpd.GeoDataFrame:
     """The six provinces from the full-resolution geoBoundaries ADM2 file, with shared ids."""
-    g = gpd.read_file(geojson)
+    import pyogrio
+
+    # The full-resolution national file has province features above GDAL's default GeoJSON object size limit.
+    pyogrio.set_gdal_config_options({"OGR_GEOJSON_MAX_OBJ_SIZE": 0})
+    g = gpd.read_file(geojson, engine="pyogrio")
     if g.crs is None:
         raise ValueError("boundary file has no CRS")
     g = g.to_crs("EPSG:4326")
