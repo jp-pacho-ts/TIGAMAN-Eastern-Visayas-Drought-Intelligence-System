@@ -8,7 +8,8 @@ from pathlib import Path
 
 import requests
 
-HEADERS = {"User-Agent": "tigaman-research-pipeline"}
+# identity: a gzip-encoded response reports the compressed Content-Length, which breaks the byte check and Range resume.
+HEADERS = {"User-Agent": "tigaman-research-pipeline", "Accept-Encoding": "identity"}
 
 
 def sha256(path: Path, chunk: int = 1 << 20) -> str:
