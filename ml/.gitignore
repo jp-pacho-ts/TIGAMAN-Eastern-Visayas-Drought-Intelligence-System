@@ -1,0 +1,12 @@
+# Data and outputs live on Drive / local disk, never in this public repo.
+data/raw/
+data/interim/
+data/processed/
+models/
+exports/
+evaluation/
+*.nc
+*.nc.part
+*.joblib
+*.zip
+# reports/ is kept: small, reviewable text produced by real runs

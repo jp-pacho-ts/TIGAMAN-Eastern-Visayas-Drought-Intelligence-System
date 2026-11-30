@@ -1,0 +1,29 @@
+{
+  "$comment": "Single configuration for the TIGAMAN ML pipeline. Changing a period here changes the experiment; record why in docs/.",
+  "system": "TIGAMAN",
+  "seed": 42,
+  "sources": {
+    "chirps_base_url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/global/netcdf/by_year/",
+    "chirps_file_pattern": "chirps-v3.0.{year}.monthly.nc",
+    "oni_url": "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt",
+    "boundaries_api": "https://www.geoboundaries.org/api/current/gbOpen/PHL/ADM2/"
+  },
+  "years": {"first": 1981, "last": 2025, "inference_through": 2026},
+  "region_bbox": {"min_lon": 124.0, "max_lon": 126.0, "min_lat": 9.8, "max_lat": 12.8, "margin_deg": 0.1},
+  "min_coverage_fraction": 0.5,
+  "spi": {"scale_months": 3, "calibration_start_year": 1981, "calibration_end_year": 2010, "clip": 3.09},
+  "split_by_target_date": {
+    "train": ["1981-01", "2015-12"],
+    "validation": ["2016-01", "2020-12"],
+    "test": ["2021-01", "2025-12"]
+  },
+  "cv_validation_years": [2016, 2017, 2018, 2019, 2020],
+  "provinces": [
+    {"province_id": "PH-BIL", "province": "Biliran", "source_name": "Biliran"},
+    {"province_id": "PH-EAS", "province": "Eastern Samar", "source_name": "Eastern Samar"},
+    {"province_id": "PH-LEY", "province": "Leyte", "source_name": "Leyte"},
+    {"province_id": "PH-NSA", "province": "Northern Samar", "source_name": "Northern Samar"},
+    {"province_id": "PH-WSA", "province": "Samar", "source_name": "Samar"},
+    {"province_id": "PH-SLE", "province": "Southern Leyte", "source_name": "Southern Leyte"}
+  ]
+}
