@@ -23,6 +23,7 @@ from app.predictions import (
     next_month,
     select_provider,
 )
+from app.predictions.outlook import WARNING_CUTOFF, province_outlooks
 from app.predictions.records import (
     PredictionData,
     PredictionPage,
@@ -504,6 +505,87 @@ def model_evaluation(request: Request) -> SuccessResponse[EvaluationData]:
     return SuccessResponse(
         data=EvaluationData(status="unavailable", decision_tree=None, knn=None),
         meta=ResponseMeta(**provenance()),
+    )
+
+
+class OutlookItem(BaseModel):
+    province: str
+    observation_month: str
+    forecast_month: str
+    drought_probability: float
+    class_probabilities: list[float] = Field(
+        description="Classes 0-3, in contract order"
+    )
+    spi3_p10: float
+    spi3_median: float
+    spi3_p90: float
+    warning: bool = Field(description="drought_probability >= warning_cutoff")
+
+
+class OutlookData(BaseModel):
+    status: Literal["available", "unavailable"]
+    reason: str | None = None
+    warning_cutoff: float
+    method: str
+    items: list[OutlookItem]
+
+
+OUTLOOK_METHOD = (
+    "Probability that next month's SPI-3 falls in each class, given the rainfall already observed "
+    "and the 1981-2010 rainfall climatology of the target month. No rainfall forecast is used."
+)
+
+
+@router.get("/predictions/outlook", responses=filter_errors)
+def drought_outlook(
+    request: Request,
+    connection: Database,
+    province: str | None = None,
+    month: Annotated[str | None, Query(pattern=MONTH_PATTERN)] = None,
+) -> SuccessResponse[OutlookData]:
+    """Drought probability for the month after `month` (default: the latest observed month)."""
+    find_province(connection, province)
+    provider = select_provider(request.app.state.settings, lambda *_: None)
+    status = provider.status()
+    if (
+        not isinstance(provider, SklearnPredictionProvider)
+        or status.status != "available"
+    ):
+        return SuccessResponse(
+            data=OutlookData(
+                status="unavailable",
+                reason=status.reason
+                or "needs real observations and the trained bundle",
+                warning_cutoff=WARNING_CUTOFF,
+                method=OUTLOOK_METHOD,
+                items=[],
+            ),
+            meta=ResponseMeta(**provenance()),
+        )
+    observed = date.fromisoformat(f"{month}-01") if month else None
+    items = [
+        OutlookItem(
+            province=r["province"],
+            observation_month=format_month(r["observation_month"]),
+            forecast_month=format_month(r["forecast_month"]),
+            drought_probability=round(r["outlook"].drought_probability, 4),
+            class_probabilities=[round(p, 4) for p in r["outlook"].class_probabilities],
+            spi3_p10=round(r["outlook"].spi3_quantiles[0], 3),
+            spi3_median=round(r["outlook"].spi3_quantiles[1], 3),
+            spi3_p90=round(r["outlook"].spi3_quantiles[2], 3),
+            warning=r["outlook"].drought_probability >= WARNING_CUTOFF,
+        )
+        for r in province_outlooks(connection, provider.dir, observed)
+        if province is None or r["province"] == province
+    ]
+    return SuccessResponse(
+        data=OutlookData(
+            status="available",
+            warning_cutoff=WARNING_CUTOFF,
+            method=OUTLOOK_METHOD,
+            items=items,
+        ),
+        meta=ResponseMeta(is_synthetic=False, data_sources=["CHIRPS v3.0"]),
     )
 
 
