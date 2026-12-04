@@ -12,7 +12,11 @@ export function EvaluationView() {
     <>
       <PageHeader
         title="Evaluation"
-        purpose="How well each model predicts held-out months. No scores yet: the models have not been trained and tested on real data. Below are the metrics the evaluation will report."
+        purpose={
+          q.data?.data.status === "available"
+            ? "How well each model predicted held-out months it never saw during training."
+            : "How well each model predicts held-out months. No scores yet: the models have not been trained and tested on real data. Below are the metrics the evaluation will report."
+        }
       />
       {q.isPending ? (
         <LoadingBlock label="Loading evaluation status…" className="h-48" />
