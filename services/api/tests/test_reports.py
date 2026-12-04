@@ -11,6 +11,8 @@ from sqlalchemy import update
 
 from alembic import command
 from app.core.config import Settings
+from app.core.report_csv import report_csv
+from app.core.responses import ResponseMeta
 from app.db.models import ClimateRecord
 from app.main import create_app
 from app.seed import generate_observations, seed_database
@@ -119,3 +121,10 @@ def test_report_rejects_unknown_type(seeded_api):
     response = client.get(EXPORT, params=FILTERS | {"type": "other"})
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_real_data_csv_is_not_labelled_demonstration():
+    meta = ResponseMeta(is_synthetic=False, data_sources=["CHIRPS v3.0"])
+    text = "".join(report_csv(meta, {}, ["a"], [[1]]))
+    assert "Demonstration" not in text and "synthetic" not in text
+    assert "# Research prototype output; not an official forecast." in text
