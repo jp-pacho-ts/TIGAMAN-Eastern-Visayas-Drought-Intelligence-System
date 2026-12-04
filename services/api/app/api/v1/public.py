@@ -1,3 +1,5 @@
+import hashlib
+import json
 from collections import Counter
 from collections.abc import Iterator, Sequence
 from datetime import date, datetime
@@ -15,7 +17,12 @@ from app.core.errors import APIError
 from app.core.report_csv import report_csv
 from app.core.responses import ResponseMeta, SuccessResponse
 from app.db.models import ClimateRecord, EnsoRecord, ModelVersion, Prediction, Province
-from app.predictions import ProviderStatus, next_month, select_provider
+from app.predictions import (
+    ProviderStatus,
+    SklearnPredictionProvider,
+    next_month,
+    select_provider,
+)
 from app.predictions.records import (
     PredictionData,
     PredictionPage,
@@ -129,10 +136,101 @@ class ModelStatusData(ProviderStatus):
     model_versions: list[ModelVersionData]
 
 
+class ClassMetric(BaseModel):
+    label: str
+    precision: float
+    recall: float
+    f1: float
+    support: int
+
+
+class ClassificationEvaluation(BaseModel):
+    accuracy: float
+    macro_f1: float
+    weighted_f1: float
+    drought_recall: float | None
+    per_class: list[ClassMetric]
+    confusion_labels: list[str]
+    confusion_matrix: list[list[int]]
+
+
+class RegressionEvaluation(BaseModel):
+    rmse: float
+    mae: float
+    r2: float
+
+
+class KnnEvaluation(BaseModel):
+    regression: RegressionEvaluation
+    derived_class: ClassificationEvaluation
+
+
+class BaselineEvaluation(BaseModel):
+    name: Literal["persistence", "climatology"]
+    macro_f1: float
+    drought_recall: float | None
+    rmse: float
+
+
 class EvaluationData(BaseModel):
-    status: Literal["unavailable"]
-    decision_tree: None
-    knn: None
+    """Test-period results copied from the reviewed bundle's model_evaluation.json; never computed here."""
+
+    status: Literal["unavailable", "available"]
+    decision_tree: ClassificationEvaluation | None
+    knn: KnnEvaluation | None
+    test_period: list[str] | None = None
+    n_test: int | None = None
+    models_agree_rate: float | None = None
+    baselines: list[BaselineEvaluation] = []
+
+
+def classification_evaluation(c: dict) -> ClassificationEvaluation:
+    return ClassificationEvaluation(
+        accuracy=c["accuracy"],
+        macro_f1=c["macro_f1"],
+        weighted_f1=c["weighted_f1"],
+        drought_recall=c["drought_recall"],
+        per_class=[ClassMetric(label=k, **v) for k, v in c["per_class"].items()],
+        confusion_labels=c["confusion_matrix"]["labels"],
+        confusion_matrix=c["confusion_matrix"]["matrix"],
+    )
+
+
+def evaluation_from_bundle(bundle_dir) -> EvaluationData:
+    raw = (bundle_dir / "model_evaluation.json").read_bytes()
+    sums = json.loads(
+        (bundle_dir / "artifact_checksums.json").read_text(encoding="utf-8")
+    )["files"]
+    if hashlib.sha256(raw).hexdigest() != sums.get("model_evaluation.json"):
+        raise APIError(
+            503,
+            "PROVIDER_UNAVAILABLE",
+            "model_evaluation.json does not match its checksum",
+        )
+    ev = json.loads(raw)
+    main = ev["with_enso"]
+    return EvaluationData(
+        status="available",
+        decision_tree=classification_evaluation(main["decision_tree"]),
+        knn=KnnEvaluation(
+            regression=RegressionEvaluation(
+                **{k: main["knn_regression"][k] for k in ("rmse", "mae", "r2")}
+            ),
+            derived_class=classification_evaluation(main["knn_derived_class"]),
+        ),
+        test_period=ev["test_period"],
+        n_test=ev["n_test"],
+        models_agree_rate=main["models_agree_rate"],
+        baselines=[
+            BaselineEvaluation(
+                name=name,
+                macro_f1=b["classification"]["macro_f1"],
+                drought_recall=b["classification"]["drought_recall"],
+                rmse=b["regression"]["rmse"],
+            )
+            for name, b in ev["baselines"].items()
+        ],
+    )
 
 
 def get_connection(request: Request) -> Iterator[Connection]:
@@ -393,7 +491,16 @@ def model_status(
 
 
 @router.get("/models/evaluation")
-def model_evaluation() -> SuccessResponse[EvaluationData]:
+def model_evaluation(request: Request) -> SuccessResponse[EvaluationData]:
+    provider = select_provider(request.app.state.settings, lambda *_: None)
+    if (
+        isinstance(provider, SklearnPredictionProvider)
+        and provider.status().status == "available"
+    ):
+        data = evaluation_from_bundle(provider.dir)
+        return SuccessResponse(
+            data=data, meta=ResponseMeta(is_synthetic=False, data_sources=["sklearn"])
+        )
     return SuccessResponse(
         data=EvaluationData(status="unavailable", decision_tree=None, knn=None),
         meta=ResponseMeta(**provenance()),

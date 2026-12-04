@@ -387,6 +387,20 @@ export interface components {
         AuthData: {
             user: components["schemas"]["PublicUser"];
         };
+        /** BaselineEvaluation */
+        BaselineEvaluation: {
+            /** Drought Recall */
+            drought_recall: number | null;
+            /** Macro F1 */
+            macro_f1: number;
+            /**
+             * Name
+             * @enum {string}
+             */
+            name: "persistence" | "climatology";
+            /** Rmse */
+            rmse: number;
+        };
         /** CategoryCounts */
         CategoryCounts: {
             /** 0 */
@@ -399,6 +413,36 @@ export interface components {
             3: number;
             /** Missing */
             missing: number;
+        };
+        /** ClassMetric */
+        ClassMetric: {
+            /** F1 */
+            f1: number;
+            /** Label */
+            label: string;
+            /** Precision */
+            precision: number;
+            /** Recall */
+            recall: number;
+            /** Support */
+            support: number;
+        };
+        /** ClassificationEvaluation */
+        ClassificationEvaluation: {
+            /** Accuracy */
+            accuracy: number;
+            /** Confusion Labels */
+            confusion_labels: string[];
+            /** Confusion Matrix */
+            confusion_matrix: number[][];
+            /** Drought Recall */
+            drought_recall: number | null;
+            /** Macro F1 */
+            macro_f1: number;
+            /** Per Class */
+            per_class: components["schemas"]["ClassMetric"][];
+            /** Weighted F1 */
+            weighted_f1: number;
         };
         /** ClimateData */
         ClimateData: {
@@ -563,17 +607,29 @@ export interface components {
         ErrorResponse: {
             error: components["schemas"]["ErrorData"];
         };
-        /** EvaluationData */
+        /**
+         * EvaluationData
+         * @description Test-period results copied from the reviewed bundle's model_evaluation.json; never computed here.
+         */
         EvaluationData: {
-            /** Decision Tree */
-            decision_tree: null;
-            /** Knn */
-            knn: null;
+            /**
+             * Baselines
+             * @default []
+             */
+            baselines: components["schemas"]["BaselineEvaluation"][];
+            decision_tree: components["schemas"]["ClassificationEvaluation"] | null;
+            knn: components["schemas"]["KnnEvaluation"] | null;
+            /** Models Agree Rate */
+            models_agree_rate?: number | null;
+            /** N Test */
+            n_test?: number | null;
             /**
              * Status
-             * @constant
+             * @enum {string}
              */
-            status: "unavailable";
+            status: "unavailable" | "available";
+            /** Test Period */
+            test_period?: string[] | null;
         };
         /** GeneratePredictionRequest */
         GeneratePredictionRequest: {
@@ -628,6 +684,11 @@ export interface components {
             label: string;
             /** Spi3 */
             spi3: number;
+        };
+        /** KnnEvaluation */
+        KnnEvaluation: {
+            derived_class: components["schemas"]["ClassificationEvaluation"];
+            regression: components["schemas"]["RegressionEvaluation"];
         };
         /** ListMeta */
         ListMeta: {
@@ -784,6 +845,15 @@ export interface components {
              * @enum {string}
              */
             role: "viewer" | "admin";
+        };
+        /** RegressionEvaluation */
+        RegressionEvaluation: {
+            /** Mae */
+            mae: number;
+            /** R2 */
+            r2: number;
+            /** Rmse */
+            rmse: number;
         };
         /** ResponseMeta */
         ResponseMeta: {

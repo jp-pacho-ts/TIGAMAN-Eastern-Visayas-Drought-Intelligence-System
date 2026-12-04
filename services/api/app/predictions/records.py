@@ -1,6 +1,7 @@
 """Persistence and API representation for stored predictions."""
 
-from datetime import date, datetime
+import math
+from datetime import UTC, date, datetime
 
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
@@ -13,6 +14,7 @@ from app.predictions import (
     PredictionInputs,
     PredictionResult,
     ProviderName,
+    next_month,
 )
 
 
@@ -127,6 +129,87 @@ def prediction_page(db, query, page: int, page_size: int) -> PredictionPage:
             data_sources=sorted({row.data_source for row in records}),
         ),
     )
+
+
+def previous_month(month: date) -> date:
+    return date(month.year - (month.month == 1), (month.month - 2) % 12 + 1, 1)
+
+
+def load_features(db, province_id: int, code: str, month: date) -> dict | None:
+    """Model features for data month `month`, from real (non-synthetic) records only.
+
+    Same rules as ml/src/features/build.py: rainfall of t, t-1, t-2 and their sum; SPI-3 of t and
+    t-1; the latest ONI published by the first day of t+1 and the month before it; sin/cos of the
+    target month. Returns None if any input is missing; nothing is filled in.
+    """
+    m1 = previous_month(month)
+    m2 = previous_month(m1)
+    rows = {
+        r.observation_month: r
+        for r in db.execute(
+            select(
+                ClimateRecord.observation_month,
+                ClimateRecord.rainfall_mm,
+                ClimateRecord.spi3,
+            ).where(
+                ClimateRecord.province_id == province_id,
+                ClimateRecord.observation_month.in_([month, m1, m2]),
+                ClimateRecord.is_synthetic.is_(False),
+            )
+        )
+    }
+    if len(rows) < 3 or any(r.rainfall_mm is None for r in rows.values()):
+        return None
+    if rows[month].spi3 is None or rows[m1].spi3 is None:
+        return None
+    target = next_month(month)
+    issue = datetime(target.year, target.month, 1, tzinfo=UTC)
+    oni = db.execute(
+        select(EnsoRecord.observation_month, EnsoRecord.oni)
+        .where(EnsoRecord.is_synthetic.is_(False), EnsoRecord.available_at <= issue)
+        .order_by(EnsoRecord.observation_month.desc())
+        .limit(2)
+    ).all()
+    if (
+        len(oni) < 2
+        or previous_month(oni[0].observation_month) != oni[1].observation_month
+    ):
+        return None
+    rain = [float(rows[m].rainfall_mm) for m in (month, m1, m2)]
+    return {
+        "province_id": code,
+        "rainfall": rain[0],
+        "rainfall_lag1": rain[1],
+        "rainfall_lag2": rain[2],
+        "rainfall_3month": sum(rain),
+        "oni": float(oni[0].oni),
+        "oni_lag1": float(oni[1].oni),
+        "spi3": float(rows[month].spi3),
+        "spi3_lag1": float(rows[m1].spi3),
+        "month_sin": math.sin(2 * math.pi * target.month / 12),
+        "month_cos": math.cos(2 * math.pi * target.month / 12),
+    }
+
+
+def version_ids(db, result: PredictionResult) -> dict:
+    """Foreign keys to the registered model_versions rows named in the result."""
+    if result.model_versions is None:
+        return {}
+    ids = {}
+    for key, name, version in (
+        (
+            "decision_tree_model_version_id",
+            "decision_tree_classifier",
+            result.model_versions.dt,
+        ),
+        ("knn_model_version_id", "knn_regressor", result.model_versions.knn),
+    ):
+        ids[key] = db.scalar(
+            select(ModelVersion.id).where(
+                ModelVersion.model_name == name, ModelVersion.version == version
+            )
+        )
+    return ids
 
 
 def load_inputs(db, province_id: int, month: date) -> PredictionInputs | None:

@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     csv_max_bytes: int = 2_097_152
     prediction_provider: Literal["mock", "sklearn"] = "mock"
     model_artifact_dir: Path = Path("./models")
+    # Reviewed SHA-256 per model file, e.g. {"knn_regressor.joblib": "<hash>"}; detects swapped files.
+    model_pinned_sha256: dict[str, str] = {}
     api_base_url: str = "http://localhost:8000"
     libpq_dir: Path | None = Path("C:/Program Files/PostgreSQL/18/bin")
 
