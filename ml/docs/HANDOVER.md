@@ -17,6 +17,36 @@ not been run. Do not fill in values from memory.
 | Evaluation | 08 | `reports/evaluation_report.md`, `evaluation/model_evaluation.json` |
 | Export | 09 | `exports/TIGAMAN_ML_Export.zip` |
 
+## Run of 2026-12-04 (all nine notebooks, code commit `a97de34`)
+
+All numbers are copied from `ml/reports/*.md`, which the notebooks wrote.
+
+- Data: 46 CHIRPS files, 1981-01 to 2026-10; 3,240 study province-months (nominal 3,240); no missing or invalid
+  rainfall; coverage 1.0 for every province. ONI 1950-01 to 2026-09.
+- SPI-3: calibration-period mean ≈ 0 and sd 1.00 per province; KS p < 0.05 in 0 of 72 province-months;
+  `climate-indices` cross-check r = 1.000, mean |diff| ≤ 0.001, class agreement 1.0.
+- Final fit: 2,856 rows, target months 1981-05 to 2020-12.
+- Decision Tree: entropy, max_depth 10, min_samples_split 10, min_samples_leaf 1, class_weight None (122 leaves).
+- KNN: k = 9, distance weights, manhattan, province one-hot.
+- Test (2021-01 to 2025-12, 360 rows; 346 no drought, 13 moderate, 1 severe, 0 extreme):
+
+| model | macro-F1 | drought recall | RMSE |
+|---|---|---|---|
+| Decision Tree (ENSO) | 0.407 | 0.786 | — |
+| KNN (ENSO) | 0.396 | 0.857 | 0.492 |
+| Persistence | 0.360 | 0.429 | 0.581 |
+| Climatology | 0.245 | 0 | 1.075 |
+
+Reading the results:
+- The test period has only 14 drought rows, so severe and extreme classes cannot be evaluated on it. Macro-F1
+  averages over all four classes, including extreme with zero support, which caps it. The 2016–2020 validation
+  results in `selection_decision_tree.json` (58 drought rows) are the better view of drought-class skill.
+- The Decision Tree overfits: train macro-F1 0.80 vs cross-validation 0.32.
+- ENSO ablation is mixed: Decision Tree macro-F1 +0.061 with ENSO but drought recall 0.79 vs 0.86 without;
+  KNN test RMSE 0.035 lower with ENSO, but cross-validation RMSE was lower without it (0.550 vs 0.579).
+  Report as inconclusive. No significance test was run.
+- Both models beat persistence and climatology on the test period.
+
 ## Where to find each handover item
 
 - Sources, versions, checksums: `model_metadata.json → datasets`, `reports/provenance.json`, `DATA_SOURCES.md`
