@@ -11,15 +11,17 @@ from app.core.auth import auth_session, require_admin
 from app.core.errors import APIError
 from app.core.responses import ResponseMeta, SuccessResponse
 from app.db.models import ActivityLog, Prediction, User
-from app.predictions import ProviderUnavailable, select_provider
+from app.predictions import MissingObservation, ProviderUnavailable, select_provider
 from app.predictions.records import (
     PredictionData,
     PredictionPage,
+    load_features,
     load_inputs,
     prediction_data,
     prediction_page,
     prediction_rows,
     prediction_values,
+    version_ids,
 )
 
 router = APIRouter(
@@ -48,18 +50,27 @@ def generate_prediction(
             raise APIError(
                 422, "VALIDATION_ERROR", "Observed SPI-3 is unavailable for this month"
             )
-        provider = select_provider(request.app.state.settings, lambda *_: inputs)
+        provider = select_provider(
+            request.app.state.settings,
+            lambda *_: inputs,
+            lambda code, m: load_features(session, province_id, code, m),
+        )
         try:
             result = provider.predict(body.province, month)
         except ProviderUnavailable as exc:
             raise APIError(503, "PROVIDER_UNAVAILABLE", str(exc)) from exc
+        except MissingObservation as exc:
+            raise APIError(422, "VALIDATION_ERROR", str(exc)) from exc
 
         if result.provider == "mock":
             result = replace(result, issued_at=datetime.now(UTC))
         prediction_id = session.scalar(
             insert(Prediction)
             .values(
-                **prediction_values(result), province_id=province_id, created_by=user.id
+                **prediction_values(result),
+                **version_ids(session, result),
+                province_id=province_id,
+                created_by=user.id,
             )
             .returning(Prediction.id)
         )

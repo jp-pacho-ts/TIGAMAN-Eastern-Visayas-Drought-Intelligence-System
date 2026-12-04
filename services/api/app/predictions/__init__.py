@@ -2,9 +2,11 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from functools import cache
 from hashlib import sha256
+from pathlib import Path
 from typing import Literal, Protocol
 
 from pydantic import BaseModel
@@ -115,19 +117,97 @@ class MockPredictionProvider:
         )
 
 
+FeatureLookup = Callable[[str, date], dict | None]
+NO_ARTIFACTS = "no trained artifacts in MODEL_ARTIFACT_DIR"
+
+
+@cache
+def load_bundle(artifact_dir: Path, pins: tuple[tuple[str, str], ...] = ()) -> dict:
+    """Checksum-verified model bundle, loaded once per directory. Raises ArtifactError."""
+    # Deferred import: scikit-learn is only needed when the sklearn provider is selected.
+    from app.predictions import model_bundle
+
+    if not (artifact_dir / "model_metadata.json").exists():
+        raise model_bundle.ArtifactError(NO_ARTIFACTS)
+    return model_bundle.load(artifact_dir, dict(pins) or None)
+
+
+def month_end(month: date) -> date:
+    return next_month(month) - timedelta(days=1)
+
+
 class SklearnPredictionProvider:
-    reason = "no trained artifacts in MODEL_ARTIFACT_DIR"
+    """Trained Decision Tree and KNN from the reviewed bundle in MODEL_ARTIFACT_DIR."""
+
+    def __init__(
+        self, settings: Settings, features: FeatureLookup | None = None
+    ) -> None:
+        self.dir = Path(settings.model_artifact_dir).resolve()
+        self.pins = tuple(sorted(settings.model_pinned_sha256.items()))
+        self.features = features
+
+    def bundle(self) -> dict:
+        from app.predictions.model_bundle import ArtifactError
+
+        try:
+            return load_bundle(self.dir, self.pins)
+        except ArtifactError as exc:
+            raise ProviderUnavailable(str(exc)) from exc
 
     def status(self) -> ProviderStatus:
-        return ProviderStatus(
-            provider="sklearn", status="unavailable", reason=self.reason
-        )
+        try:
+            self.bundle()
+        except ProviderUnavailable as exc:
+            return ProviderStatus(
+                provider="sklearn", status="unavailable", reason=str(exc)
+            )
+        return ProviderStatus(provider="sklearn", status="available")
 
     def predict(self, province_code: str, observation_month: date) -> PredictionResult:
-        raise ProviderUnavailable(self.reason)
+        from app.predictions import model_bundle
+
+        bundle = self.bundle()
+        record = (
+            self.features(province_code, observation_month) if self.features else None
+        )
+        if record is None:
+            raise MissingObservation("Model features are unavailable for this month")
+        forecast = next_month(observation_month)
+        out = model_bundle.predict(
+            bundle,
+            [
+                record
+                | {
+                    "forecast_month": forecast.isoformat()[:7],
+                    "data_cutoff": month_end(observation_month).isoformat(),
+                }
+            ],
+        )[0]
+        spi3 = Decimal(f"{out['knn_predicted_spi3']:.3f}")
+        knn_class = knn_derived_class(
+            spi3
+        )  # from the stored (rounded) value, as the DB check does
+        assert knn_class is not None
+        return PredictionResult(
+            province=province_code,
+            forecast_month=forecast,
+            issued_at=datetime.now(UTC),
+            data_cutoff=month_end(observation_month),
+            decision_tree_class=out["decision_tree_class"],
+            knn_predicted_spi3=spi3,
+            knn_derived_class=knn_class,
+            models_agree=bool(out["decision_tree_class"] == knn_class),
+            provider="sklearn",
+            model_versions=ModelVersions(
+                dt=out["decision_tree_model_version"], knn=out["knn_model_version"]
+            ),
+            is_synthetic=False,
+        )
 
 
-def select_provider(settings: Settings, lookup: InputLookup) -> PredictionProvider:
+def select_provider(
+    settings: Settings, lookup: InputLookup, features: FeatureLookup | None = None
+) -> PredictionProvider:
     if settings.prediction_provider == "sklearn":
-        return SklearnPredictionProvider()
+        return SklearnPredictionProvider(settings, features)
     return MockPredictionProvider(lookup)

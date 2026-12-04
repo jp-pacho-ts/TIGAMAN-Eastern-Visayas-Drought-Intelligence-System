@@ -12,7 +12,8 @@ export function testDbEnv(): NodeJS.ProcessEnv {
   const line = text.split(/\r?\n/).find((l) => l.startsWith("TEST_DATABASE_URL="));
   const url = line?.slice("TEST_DATABASE_URL=".length).trim().replace(/^"|"$/g, "");
   if (!url || !/\/tigaman_test(\?|$)/.test(url)) throw new Error("TEST_DATABASE_URL must point at tigaman_test");
-  return { ...process.env, DATABASE_URL: url, CORS_ORIGINS: `http://localhost:${WEB_PORT}` };
+  // E2E covers the demonstration flow; the dev .env may select the trained models.
+  return { ...process.env, DATABASE_URL: url, CORS_ORIGINS: `http://localhost:${WEB_PORT}`, PREDICTION_PROVIDER: "mock" };
 }
 
 export const ADMIN = { email: "e2e.admin@test.local", password: "e2e-admin-password-1" };

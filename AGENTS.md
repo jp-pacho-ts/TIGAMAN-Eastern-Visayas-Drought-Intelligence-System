@@ -21,6 +21,7 @@ The full plan is in `docs/IMPLEMENTATION_PLAN.md`; read it first. Task state is 
 |---|---|
 | Claude Code (frontend) | `apps/web/**`, `tests/e2e/**`, `docs/DESIGN_SYSTEM.md` |
 | Codex (backend) | `services/api/**`, `database/**`, `packages/climate/**`, `infra/**`, `data/demo/**`, `docs/DATABASE_SCHEMA.md`, `docs/ML_INTEGRATION.md` |
+| Claude Code (ML pipeline) | `ml/**` (owner-approved 2026-11-30) |
 | Orchestrator | `AGENTS.md`, `CLAUDE.md`, `packages/contracts/**`, `data/boundaries/**`, other `docs/**`, root config |
 
 Do not edit another owner's paths. If you need a change there, write it in your handover.

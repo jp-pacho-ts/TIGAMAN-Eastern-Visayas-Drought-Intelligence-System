@@ -1,5 +1,7 @@
+import json
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 import test_auth
@@ -9,8 +11,10 @@ from sqlalchemy import func, select
 from tigaman_climate import classify_spi3
 
 from app.api.v1.public import get_connection
+from app.core.config import Settings
 from app.db.models import ActivityLog, Prediction
 from app.main import create_app
+from app.predictions import SklearnPredictionProvider
 from app.seed import generate_observations, seed_database
 
 auth_db = test_auth.auth_db
@@ -211,3 +215,31 @@ def test_dashboard_includes_one_prediction_per_province_for_next_month(client, s
         client.get(path, params={"month": "2000-01"}).json()["data"]["predictions"]
         == []
     )
+
+
+BUNDLE = Path(__file__).resolve().parents[1] / "models" / "tigaman-v1"
+
+
+@pytest.mark.skipif(
+    not (BUNDLE / "model_metadata.json").exists(), reason="no local model bundle"
+)
+def test_sklearn_provider_matches_bundle_expected_outputs():
+    """Reviewed sample features through the provider give the bundle's own expected outputs."""
+    settings = Settings(
+        _env_file=None, prediction_provider="sklearn", model_artifact_dir=BUNDLE
+    )
+    samples = json.loads((BUNDLE / "inference_sample.json").read_text(encoding="utf-8"))
+    expected = json.loads(
+        (BUNDLE / "inference_expected.json").read_text(encoding="utf-8")
+    )
+    for sample, want in zip(samples, expected, strict=True):
+        features = {
+            k: v
+            for k, v in sample.items()
+            if k not in ("forecast_month", "data_cutoff")
+        }
+        provider = SklearnPredictionProvider(settings, lambda *_, f=features: f)
+        got = provider.predict(sample["province_id"], date(2026, 10, 1))
+        assert got.decision_tree_class == want["decision_tree_class"]
+        assert abs(float(got.knn_predicted_spi3) - want["knn_predicted_spi3"]) < 0.001
+        assert got.is_synthetic is False and got.provider == "sklearn"
