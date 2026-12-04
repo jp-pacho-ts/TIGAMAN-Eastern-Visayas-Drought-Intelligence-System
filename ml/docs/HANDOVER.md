@@ -68,8 +68,8 @@ The API serves the bundle. `docs/ML_INTEGRATION.md` has the install steps, the l
    (`services/api/app/predictions/model_bundle.py`). Its outputs have `is_synthetic=false`.
 3. Done: feature rows are built from stored climate data (`load_features`). Not done: SPI-3 for months after
    2026-10 with the frozen parameters. For new months, rerun the pipeline and reload the bundle.
-4. Changed: there is no startup check. An API test runs `inference_sample.json` and compares the result with
-   `inference_expected.json`.
+4. Done: a startup self-test compares `predict(inference_sample)` with `inference_expected.json` and refuses
+   the bundle if they differ.
 5. Done: the Evaluation page shows the values from `model_evaluation.json` unchanged.
 
 Colab does not need to stay running. The API loads the files locally.
