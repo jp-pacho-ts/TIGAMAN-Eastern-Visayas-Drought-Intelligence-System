@@ -23,9 +23,8 @@ from app.db.models import ClimateRecord, EnsoRecord, ModelVersion, Prediction, P
 from app.predictions import SklearnPredictionProvider, next_month
 from app.predictions.records import load_features, prediction_values, version_ids
 
-CLIMATE_SOURCE = (
-    "CHIRPS v3.0 monthly, area-weighted provincial mean; SPI-3 gamma 1981-2010"
-)
+# Area-weighted provincial mean of CHIRPS monthly; SPI-3 gamma, 1981-2010 calibration.
+CLIMATE_SOURCE = "CHIRPS v3.0"
 ENSO_SOURCE = "NOAA CPC ONI (ERSSTv5)"
 FIRST_PREDICTION_MONTH = date(2020, 12, 1)  # earlier months were used to fit the models
 
@@ -131,10 +130,11 @@ def load(connection: Connection, settings: Settings, keep_demo: bool) -> dict:
         m = meta["models"][key]
         values = {
             "model_name": name,
-            "algorithm": m["algorithm"],
+            "algorithm": key,  # same short names as the seed; the UI groups by them
             "version": m["version"],
             "status": "active",
             "metadata_json": {
+                "estimator": m["algorithm"],
                 "hyperparameters": m["hyperparameters"],
                 "trained_at": meta["trained_at"],
                 "periods_by_target_month": meta["periods_by_target_month"],
@@ -151,9 +151,12 @@ def load(connection: Connection, settings: Settings, keep_demo: bool) -> dict:
             )
             .on_conflict_do_update(
                 index_elements=[models.c.model_name, models.c.version],
-                set_={"status": "active", "algorithm": m["algorithm"]},
+                set_={"status": "active", "algorithm": key},
             )
         )
+
+    # Placeholder "unavailable" rows from the seed would show as "Not trained yet".
+    connection.execute(models.delete().where(models.c.status == "unavailable"))
 
     latest = max(r["observation_month"] for r in climate)
     stored = 0

@@ -37,7 +37,7 @@ function ProviderStatus() {
       </div>
       {s.model_versions.map((m) => (
         <div key={m.id}>
-          <dt className="text-xs text-ink-muted">{m.algorithm === "knn" ? "KNN regressor" : "Decision Tree classifier"}</dt>
+          <dt className="text-xs text-ink-muted">{m.model_name === "knn_regressor" ? "KNN regressor" : "Decision Tree classifier"}</dt>
           <dd className="text-ink">{m.status === "unavailable" ? "Not trained yet" : `Version ${m.version}`}</dd>
         </div>
       ))}
@@ -157,8 +157,8 @@ export function PredictionsView() {
 
         <p className="max-w-[75ch] text-xs text-ink-muted">
           These outlooks come from a research prototype. They are not official forecasts and do not replace PAGASA advisories.
-          Agreement between the two models says only that they produced the same class; it is not a confidence score. Until the
-          models are trained, outlooks come from a deterministic mock provider and are demonstration data.
+          Agreement between the two models says only that they produced the same class; it is not a confidence score. Outlooks
+          marked as demonstration data come from a deterministic mock provider, not the trained models.
         </p>
       </div>
     </>

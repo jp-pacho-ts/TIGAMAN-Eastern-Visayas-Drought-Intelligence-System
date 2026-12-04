@@ -124,10 +124,10 @@ export default function Page() {
           <li>Evaluate on held-out months and publish the metrics on the Evaluation page.</li>
         </ol>
         <ul className="space-y-1 text-sm">
-          <li>Steps 1 and 2 (with synthetic data), dashboard, map and exports: <Status done /></li>
-          <li>Outlooks from a deterministic mock provider: <Status done /></li>
-          <li>Real CHIRPS and ONI ingestion: <Status done={false} /></li>
-          <li>Trained scikit-learn models and their evaluation (steps 3 to 5 with real models): <Status done={false} /></li>
+          <li>Dashboard, map and exports: <Status done /></li>
+          <li>Real CHIRPS and ONI ingestion (steps 1 and 2): <Status done /></li>
+          <li>Trained scikit-learn models and their evaluation (steps 3 to 5): <Status done /></li>
+          <li>Automatic monthly updates of new data: <Status done={false} /></li>
         </ul>
       </Section>
 
