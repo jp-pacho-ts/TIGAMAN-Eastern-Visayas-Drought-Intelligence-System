@@ -30,6 +30,8 @@ from app.predictions.records import load_features, prediction_values, version_id
 
 # Area-weighted provincial mean of CHIRPS monthly; SPI-3 gamma, 1981-2010 calibration.
 CLIMATE_SOURCE = "CHIRPS v3.0"
+# Preliminary CHIRPS: fewer stations; replaced by the final value once that is published.
+PRELIM_SOURCE = "CHIRPS v3.0 preliminary"
 ENSO_SOURCE = "NOAA CPC ONI (ERSSTv5)"
 FIRST_PREDICTION_MONTH = date(2020, 12, 1)  # earlier months were used to fit the models
 
@@ -60,6 +62,7 @@ def read_climate_csv(path) -> tuple[list[dict], list[dict]]:
             if math.isnan(rain):
                 continue
             spi = Decimal(f"{float(row['spi3']):.3f}") if row["spi3"] else None
+            provisional = row.get("status") == "provisional"
             climate.append(
                 {
                     "province_code": row["province_id"],
@@ -68,12 +71,13 @@ def read_climate_csv(path) -> tuple[list[dict], list[dict]]:
                     "spi3": spi,
                     # Class from the stored (rounded) SPI-3 so the database check always agrees.
                     "drought_class": classify_spi3(spi) if spi is not None else None,
-                    "data_source": CLIMATE_SOURCE,
+                    "data_source": PRELIM_SOURCE if provisional else CLIMATE_SOURCE,
                     "is_synthetic": False,
-                    # CHIRPS final monthly data appears around the 20th of the following month.
+                    # Final monthly data appears around the 20th of the following month,
+                    # preliminary data on the 2nd.
                     "available_at": datetime.combine(
                         next_month(month), datetime.min.time(), UTC
-                    ).replace(day=20),
+                    ).replace(day=2 if provisional else 20),
                 }
             )
             if row["oni"]:
@@ -182,9 +186,20 @@ def store_predictions(connection, provider, ids: dict, first: date, last: date) 
         provider.features = lambda c, m, pid=province_id: load_features(
             connection, pid, c, m
         )
+        done = set(
+            connection.scalars(
+                select(Prediction.forecast_month).where(
+                    Prediction.province_id == province_id,
+                    Prediction.provider == "sklearn",
+                )
+            )
+        )
         month = first
         while month <= last:
-            if provider.features(code, month) is not None:
+            if (
+                next_month(month) not in done
+                and provider.features(code, month) is not None
+            ):
                 result = provider.predict(code, month)
                 connection.execute(
                     insert(Prediction).values(
@@ -205,13 +220,39 @@ def update(connection: Connection, settings: Settings, path) -> dict:
     climate, enso = read_climate_csv(path)
     ids = dict(connection.execute(select(Province.code, Province.id)).all())
     clim, ens = ClimateRecord.__table__, EnsoRecord.__table__
-    have = set(
+    stored = {
+        (r.province_id, r.observation_month): r.data_source
+        for r in connection.execute(
+            select(
+                clim.c.province_id, clim.c.observation_month, clim.c.data_source
+            ).where(clim.c.is_synthetic.is_(False))
+        )
+    }
+    # Preliminary rows are replaced by any newer value (final, or a re-issued preliminary), and the
+    # forecasts that used them (observation months m..m+2, forecast months m+1..m+3) are regenerated.
+    replace = [
+        (ids[r["province_code"]], r["observation_month"])
+        for r in climate
+        if stored.get((ids[r["province_code"]], r["observation_month"]))
+        == PRELIM_SOURCE
+    ]
+    pred = Prediction.__table__
+    for pid, m in replace:
         connection.execute(
-            select(clim.c.province_id, clim.c.observation_month).where(
-                clim.c.is_synthetic.is_(False)
+            clim.delete().where(
+                clim.c.province_id == pid,
+                clim.c.observation_month == m,
+                clim.c.is_synthetic.is_(False),
             )
-        ).all()
-    )
+        )
+        connection.execute(
+            pred.delete().where(
+                pred.c.province_id == pid,
+                pred.c.provider == "sklearn",
+                pred.c.forecast_month.in_([month_plus(m, k) for k in (1, 2, 3)]),
+            )
+        )
+    have = set(stored) - set(replace)
     new = [
         {
             **{k: v for k, v in r.items() if k != "province_code"},
@@ -231,15 +272,16 @@ def update(connection: Connection, settings: Settings, path) -> dict:
     if new_enso:
         connection.execute(ens.insert(), new_enso)
     months = sorted({r["observation_month"] for r in new})
-    stored = (
-        store_predictions(connection, provider, ids, months[0], months[-1])
-        if months
-        else 0
+    # Through the latest stored month: forecasts after a replaced month were deleted above.
+    latest = max([m for _, m in stored] + months, default=None)
+    added = (
+        store_predictions(connection, provider, ids, months[0], latest) if months else 0
     )
     return {
         "climate_added": len(new),
+        "provisional_replaced": len(replace),
         "enso_added": len(new_enso),
-        "predictions": stored,
+        "predictions": added,
         "months": [m.isoformat()[:7] for m in months],
     }
 
