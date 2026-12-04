@@ -127,7 +127,7 @@ export default function Page() {
           <li>Dashboard, map and exports: <Status done /></li>
           <li>Real CHIRPS and ONI ingestion (steps 1 and 2): <Status done /></li>
           <li>Trained scikit-learn models and their evaluation (steps 3 to 5): <Status done /></li>
-          <li>Automatic monthly updates of new data: <Status done={false} /></li>
+          <li>Monthly update of new CHIRPS and ONI data, by command or scheduled task: <Status done /></li>
         </ul>
       </Section>
 
