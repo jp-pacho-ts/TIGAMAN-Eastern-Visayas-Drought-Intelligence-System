@@ -130,8 +130,9 @@ In every other case it returns the `unavailable` shape with null metrics.
 - `tests/conftest.py` and `tests/e2e/support/env.ts` force the mock provider,
   so the dev `.env` cannot change test results.
 
-## Not implemented
+## Monthly updates
 
-- New months after the bundle's last month (2026-10) are not ingested
-  automatically. SPI-3 for them would need the frozen `spi3_parameters.json`.
-  Until then, run the ML pipeline again and reload a new bundle.
+`scripts\update-month.ps1` adds the new CHIRPS and ONI months and their
+forecasts. It computes SPI-3 with the bundle's frozen calibration and does not
+re-fit the models. `python -m app.load_ml_data --update FILE` is the database
+step. See `ml/docs/MONTHLY_UPDATE.md`.
