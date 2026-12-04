@@ -120,7 +120,8 @@ fig.savefig(FIG / "05_correlation.png", dpi=200, bbox_inches="tight")
 # ONI–SPI lag relationship (training rows only)
 lagcorr = {}
 for lag in range(0, 7):
-    s = climate.sort_values("date").merge(enso[["date", "oni"]].assign(date=lambda x: x.date + pd.DateOffset(months=lag)), on="date")
+    # climate already carries same-month oni; drop it so the shifted series is the only oni column
+    s = climate.drop(columns="oni", errors="ignore").sort_values("date").merge(enso[["date", "oni"]].assign(date=lambda x: x.date + pd.DateOffset(months=lag)), on="date")
     s = s[s.date.dt.year <= 2015]
     lagcorr[lag] = s.groupby("province").apply(lambda g: g.spi3.corr(g.oni, method="spearman")).round(3)
 lagcorr = pd.DataFrame(lagcorr)
