@@ -1,4 +1,5 @@
 import json
+import shutil
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -243,3 +244,21 @@ def test_sklearn_provider_matches_bundle_expected_outputs():
         assert got.decision_tree_class == want["decision_tree_class"]
         assert abs(float(got.knn_predicted_spi3) - want["knn_predicted_spi3"]) < 0.001
         assert got.is_synthetic is False and got.provider == "sklearn"
+
+
+@pytest.mark.skipif(
+    not (BUNDLE / "model_metadata.json").exists(), reason="no local model bundle"
+)
+def test_sklearn_provider_refuses_bundle_that_fails_self_test(tmp_path):
+    bundle = tmp_path / "bundle"
+    shutil.copytree(BUNDLE, bundle)
+    path = bundle / "inference_expected.json"
+    expected = json.loads(path.read_text(encoding="utf-8"))
+    expected[0]["decision_tree_class"] = (expected[0]["decision_tree_class"] + 1) % 4
+    path.write_text(json.dumps(expected), encoding="utf-8")
+    settings = Settings(
+        _env_file=None, prediction_provider="sklearn", model_artifact_dir=bundle
+    )
+    status = SklearnPredictionProvider(settings).status()
+    assert status.status == "unavailable"
+    assert "self-test failed" in status.reason

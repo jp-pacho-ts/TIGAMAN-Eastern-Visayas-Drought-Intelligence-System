@@ -129,7 +129,30 @@ def load_bundle(artifact_dir: Path, pins: tuple[tuple[str, str], ...] = ()) -> d
 
     if not (artifact_dir / "model_metadata.json").exists():
         raise model_bundle.ArtifactError(NO_ARTIFACTS)
-    return model_bundle.load(artifact_dir, dict(pins) or None)
+    bundle = model_bundle.load(artifact_dir, dict(pins) or None)
+    self_test(bundle, artifact_dir)
+    return bundle
+
+
+def self_test(bundle: dict, artifact_dir: Path) -> None:
+    """Fixed sample inputs must reproduce the training run's outputs, or the bundle is refused."""
+    import json
+
+    from app.predictions import model_bundle
+
+    def read(name: str):
+        return json.loads((artifact_dir / name).read_text(encoding="utf-8"))
+
+    got = model_bundle.predict(bundle, read("inference_sample.json"))
+    want = read("inference_expected.json")
+    for g, w in zip(got, want, strict=True):
+        if g["decision_tree_class"] != w["decision_tree_class"] or (
+            abs(g["knn_predicted_spi3"] - w["knn_predicted_spi3"]) > 1e-6
+        ):
+            raise model_bundle.ArtifactError(
+                f"self-test failed for {w['province_id']} {w['forecast_month']}: "
+                "outputs differ from inference_expected.json"
+            )
 
 
 def month_end(month: date) -> date:
