@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,6 +13,7 @@ from app.core.auth import LoginRateLimiter
 from app.core.config import Settings
 from app.core.errors import http_error, unexpected_error, validation_error
 from app.db.connection import build_engine
+from app.predictions import SklearnPredictionProvider
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -33,6 +36,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(public_router, prefix="/api/v1")
     app.include_router(auth_router, prefix="/api/v1")
     app.include_router(admin_router, prefix="/api/v1")
+    if settings.prediction_provider == "sklearn":
+        # Verify checksums and run the inference self-test at boot, not on the first request.
+        status = SklearnPredictionProvider(settings).status()
+        logging.getLogger("uvicorn.error").log(
+            logging.INFO if status.status == "available" else logging.ERROR,
+            "sklearn provider %s%s",
+            status.status,
+            f": {status.reason}" if status.reason else "",
+        )
     return app
 
 

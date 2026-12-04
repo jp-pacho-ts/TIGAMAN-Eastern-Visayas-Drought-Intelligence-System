@@ -48,7 +48,11 @@ joblib file, the loader:
   checksum file ships inside the bundle, so only the pinned hashes in `.env`
   detect a swapped bundle. Take them from the reviewed training run, not from
   the bundle you are installing;
-- refuses a scikit-learn major.minor version different from the training run.
+- refuses a scikit-learn major.minor version different from the training run;
+- runs a self-test. It predicts `inference_sample.json` and compares the result
+  with `inference_expected.json`. Any difference makes the provider
+  `unavailable` with the reason. The API runs this check at boot and logs
+  the result.
 
 A failed check makes the provider `unavailable` with a reason. Prediction
 generation then returns HTTP 503 `PROVIDER_UNAVAILABLE`. The API never falls
@@ -131,5 +135,3 @@ In every other case it returns the `unavailable` shape with null metrics.
 - New months after the bundle's last month (2026-10) are not ingested
   automatically. SPI-3 for them would need the frozen `spi3_parameters.json`.
   Until then, run the ML pipeline again and reload a new bundle.
-- No startup self-test. The inference contract is checked by the test above,
-  not when the API starts.
