@@ -55,6 +55,45 @@
         "title": "AuthData",
         "type": "object"
       },
+      "BaselineEvaluation": {
+        "properties": {
+          "drought_recall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drought Recall"
+          },
+          "macro_f1": {
+            "title": "Macro F1",
+            "type": "number"
+          },
+          "name": {
+            "enum": [
+              "persistence",
+              "climatology"
+            ],
+            "title": "Name",
+            "type": "string"
+          },
+          "rmse": {
+            "title": "Rmse",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "macro_f1",
+          "drought_recall",
+          "rmse"
+        ],
+        "title": "BaselineEvaluation",
+        "type": "object"
+      },
       "CategoryCounts": {
         "properties": {
           "0": {
@@ -86,6 +125,101 @@
           "missing"
         ],
         "title": "CategoryCounts",
+        "type": "object"
+      },
+      "ClassMetric": {
+        "properties": {
+          "f1": {
+            "title": "F1",
+            "type": "number"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "precision": {
+            "title": "Precision",
+            "type": "number"
+          },
+          "recall": {
+            "title": "Recall",
+            "type": "number"
+          },
+          "support": {
+            "title": "Support",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "precision",
+          "recall",
+          "f1",
+          "support"
+        ],
+        "title": "ClassMetric",
+        "type": "object"
+      },
+      "ClassificationEvaluation": {
+        "properties": {
+          "accuracy": {
+            "title": "Accuracy",
+            "type": "number"
+          },
+          "confusion_labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Confusion Labels",
+            "type": "array"
+          },
+          "confusion_matrix": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Confusion Matrix",
+            "type": "array"
+          },
+          "drought_recall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Drought Recall"
+          },
+          "macro_f1": {
+            "title": "Macro F1",
+            "type": "number"
+          },
+          "per_class": {
+            "items": {
+              "$ref": "#/components/schemas/ClassMetric"
+            },
+            "title": "Per Class",
+            "type": "array"
+          },
+          "weighted_f1": {
+            "title": "Weighted F1",
+            "type": "number"
+          }
+        },
+        "required": [
+          "accuracy",
+          "macro_f1",
+          "weighted_f1",
+          "drought_recall",
+          "per_class",
+          "confusion_labels",
+          "confusion_matrix"
+        ],
+        "title": "ClassificationEvaluation",
         "type": "object"
       },
       "ClimateData": {
@@ -607,19 +741,79 @@
         "type": "object"
       },
       "EvaluationData": {
+        "description": "Test-period results copied from the reviewed bundle's model_evaluation.json; never computed here.",
         "properties": {
+          "baselines": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/BaselineEvaluation"
+            },
+            "title": "Baselines",
+            "type": "array"
+          },
           "decision_tree": {
-            "title": "Decision Tree",
-            "type": "null"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClassificationEvaluation"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "knn": {
-            "title": "Knn",
-            "type": "null"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KnnEvaluation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "models_agree_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Models Agree Rate"
+          },
+          "n_test": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N Test"
           },
           "status": {
-            "const": "unavailable",
+            "enum": [
+              "unavailable",
+              "available"
+            ],
             "title": "Status",
             "type": "string"
+          },
+          "test_period": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Test Period"
           }
         },
         "required": [
@@ -749,6 +943,22 @@
           "label"
         ],
         "title": "KnnData",
+        "type": "object"
+      },
+      "KnnEvaluation": {
+        "properties": {
+          "derived_class": {
+            "$ref": "#/components/schemas/ClassificationEvaluation"
+          },
+          "regression": {
+            "$ref": "#/components/schemas/RegressionEvaluation"
+          }
+        },
+        "required": [
+          "regression",
+          "derived_class"
+        ],
+        "title": "KnnEvaluation",
         "type": "object"
       },
       "ListMeta": {
@@ -1143,6 +1353,29 @@
           "role"
         ],
         "title": "PublicUser",
+        "type": "object"
+      },
+      "RegressionEvaluation": {
+        "properties": {
+          "mae": {
+            "title": "Mae",
+            "type": "number"
+          },
+          "r2": {
+            "title": "R2",
+            "type": "number"
+          },
+          "rmse": {
+            "title": "Rmse",
+            "type": "number"
+          }
+        },
+        "required": [
+          "rmse",
+          "mae",
+          "r2"
+        ],
+        "title": "RegressionEvaluation",
         "type": "object"
       },
       "ResponseMeta": {

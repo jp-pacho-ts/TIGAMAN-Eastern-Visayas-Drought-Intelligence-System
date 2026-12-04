@@ -161,6 +161,10 @@ def test_models(client):
         "status": "unavailable",
         "decision_tree": None,
         "knn": None,
+        "test_period": None,
+        "n_test": None,
+        "models_agree_rate": None,
+        "baselines": [],
     }
 
 

@@ -13,6 +13,9 @@ from app.db.connection import build_engine
 
 API_ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(REPO_ROOT / ".env", override=False)
+# Tests use the mock provider and no artifacts unless a test opts in; .env serves the dev server.
+for _name in ("PREDICTION_PROVIDER", "MODEL_ARTIFACT_DIR", "MODEL_PINNED_SHA256"):
+    os.environ.pop(_name, None)
 
 
 @pytest.fixture(scope="module")

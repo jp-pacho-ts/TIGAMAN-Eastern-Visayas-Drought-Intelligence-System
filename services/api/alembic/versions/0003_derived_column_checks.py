@@ -1,7 +1,6 @@
 """Check that stored derived columns match their source values."""
 
 from alembic import op
-
 from app.db.models import DERIVED_CHECKS
 
 revision = "0003"
