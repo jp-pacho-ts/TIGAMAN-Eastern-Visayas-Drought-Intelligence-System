@@ -29,7 +29,9 @@ def report_csv(
     yield f"# data_sources: {json.dumps(meta.data_sources)}\r\n"
     if meta.is_synthetic:
         yield "# synthetic: true\r\n"
-    yield "# Demonstration data; not an official forecast.\r\n"
+        yield "# Demonstration data; not an official forecast.\r\n"
+    else:
+        yield "# Research prototype output; not an official forecast.\r\n"
 
     writer = csv.writer(CsvBuffer())
     yield writer.writerow(columns)
