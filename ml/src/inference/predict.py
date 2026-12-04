@@ -47,8 +47,6 @@ def load(artifact_dir, pinned_sha256: dict | None = None) -> dict:
         sums = json.loads((d / "artifact_checksums.json").read_text(encoding="utf-8"))["files"]
     except FileNotFoundError as e:
         raise ArtifactError(f"missing {e.filename}") from e
-    if pinned_sha256:
-        sums = {**sums, **pinned_sha256}
     if meta.get("system") != "TIGAMAN" or meta.get("schema_version") != 1:
         raise ArtifactError("model_metadata.json is not a TIGAMAN v1 bundle")
     trained = meta["runtime"]["scikit_learn"]
@@ -59,8 +57,12 @@ def load(artifact_dir, pinned_sha256: dict | None = None) -> dict:
         f = d / name
         if not f.exists():
             raise ArtifactError(f"missing {name}")
-        if name not in sums or _sha256(f) != sums[name]:
+        digest = _sha256(f)
+        if name not in sums or digest != sums[name]:
             raise ArtifactError(f"{name} does not match artifact_checksums.json")
+        # The bundle's own checksum file ships with the bundle; only a pin from the API config detects a swapped bundle.
+        if pinned_sha256 and name in pinned_sha256 and digest != pinned_sha256[name]:
+            raise ArtifactError(f"{name} does not match its pinned SHA-256 (MODEL_PINNED_SHA256)")
         models[key] = joblib.load(f)
     return {"meta": meta, "models": models}
 

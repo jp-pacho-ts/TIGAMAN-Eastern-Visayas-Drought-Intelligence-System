@@ -262,3 +262,18 @@ def test_sklearn_provider_refuses_bundle_that_fails_self_test(tmp_path):
     status = SklearnPredictionProvider(settings).status()
     assert status.status == "unavailable"
     assert "self-test failed" in status.reason
+
+
+@pytest.mark.skipif(
+    not (BUNDLE / "model_metadata.json").exists(), reason="no local model bundle"
+)
+def test_sklearn_provider_refuses_model_that_differs_from_pin():
+    settings = Settings(
+        _env_file=None,
+        prediction_provider="sklearn",
+        model_artifact_dir=BUNDLE,
+        model_pinned_sha256={"knn_regressor.joblib": "0" * 64},
+    )
+    status = SklearnPredictionProvider(settings).status()
+    assert status.status == "unavailable"
+    assert "pinned SHA-256" in status.reason
