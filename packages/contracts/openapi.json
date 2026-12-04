@@ -1185,6 +1185,110 @@
         "title": "ModelVersions",
         "type": "object"
       },
+      "OutlookData": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OutlookItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "method": {
+            "title": "Method",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "available",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "warning_cutoff": {
+            "title": "Warning Cutoff",
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "warning_cutoff",
+          "method",
+          "items"
+        ],
+        "title": "OutlookData",
+        "type": "object"
+      },
+      "OutlookItem": {
+        "properties": {
+          "class_probabilities": {
+            "description": "Classes 0-3, in contract order",
+            "items": {
+              "type": "number"
+            },
+            "title": "Class Probabilities",
+            "type": "array"
+          },
+          "drought_probability": {
+            "title": "Drought Probability",
+            "type": "number"
+          },
+          "forecast_month": {
+            "title": "Forecast Month",
+            "type": "string"
+          },
+          "observation_month": {
+            "title": "Observation Month",
+            "type": "string"
+          },
+          "province": {
+            "title": "Province",
+            "type": "string"
+          },
+          "spi3_median": {
+            "title": "Spi3 Median",
+            "type": "number"
+          },
+          "spi3_p10": {
+            "title": "Spi3 P10",
+            "type": "number"
+          },
+          "spi3_p90": {
+            "title": "Spi3 P90",
+            "type": "number"
+          },
+          "warning": {
+            "description": "drought_probability >= warning_cutoff",
+            "title": "Warning",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "province",
+          "observation_month",
+          "forecast_month",
+          "drought_probability",
+          "class_probabilities",
+          "spi3_p10",
+          "spi3_median",
+          "spi3_p90",
+          "warning"
+        ],
+        "title": "OutlookItem",
+        "type": "object"
+      },
       "PredictionData": {
         "properties": {
           "data_cutoff": {
@@ -1576,6 +1680,22 @@
           "meta"
         ],
         "title": "SuccessResponse[ModelStatusData]",
+        "type": "object"
+      },
+      "SuccessResponse_OutlookData_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OutlookData"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ResponseMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "SuccessResponse[OutlookData]",
         "type": "object"
       },
       "SuccessResponse_PredictionData_": {
@@ -2976,6 +3096,103 @@
           }
         },
         "summary": "Latest Predictions",
+        "tags": [
+          "public"
+        ]
+      }
+    },
+    "/api/v1/predictions/outlook": {
+      "get": {
+        "description": "Drought probability for the month after `month` (default: the latest observed month).",
+        "operationId": "drought_outlook_api_v1_predictions_outlook_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "province",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Province"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^([1-9][0-9]{3}|0[1-9][0-9]{2}|00[1-9][0-9]|000[1-9])-(0[1-9]|1[0-2])$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Month"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse_OutlookData_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Drought Outlook",
         "tags": [
           "public"
         ]

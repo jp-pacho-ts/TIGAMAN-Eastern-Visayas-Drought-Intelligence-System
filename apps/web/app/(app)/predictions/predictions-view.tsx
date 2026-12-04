@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { DemoBadge } from "@/components/demo-badge";
+import { DroughtProbability } from "@/components/drought-probability";
 import { useProvinceNames } from "@/components/map/choropleth";
 import { OutlookPanel } from "@/components/outlook-panel";
 import { PageHeader } from "@/components/page-header";
@@ -118,6 +119,8 @@ export function PredictionsView() {
             <ProviderStatus />
           </Panel>
         </div>
+
+        <DroughtProbability province={province} month={shown ?? undefined} />
 
         <Panel title={`Recent outlooks for ${name}`}>
           {history.isError ? (

@@ -327,6 +327,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/predictions/outlook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Drought Outlook
+         * @description Drought probability for the month after `month` (default: the latest observed month).
+         */
+        get: operations["drought_outlook_api_v1_predictions_outlook_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/provinces": {
         parameters: {
             query?: never;
@@ -773,6 +793,49 @@ export interface components {
             /** Knn */
             knn: string | null;
         };
+        /** OutlookData */
+        OutlookData: {
+            /** Items */
+            items: components["schemas"]["OutlookItem"][];
+            /** Method */
+            method: string;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "unavailable";
+            /** Warning Cutoff */
+            warning_cutoff: number;
+        };
+        /** OutlookItem */
+        OutlookItem: {
+            /**
+             * Class Probabilities
+             * @description Classes 0-3, in contract order
+             */
+            class_probabilities: number[];
+            /** Drought Probability */
+            drought_probability: number;
+            /** Forecast Month */
+            forecast_month: string;
+            /** Observation Month */
+            observation_month: string;
+            /** Province */
+            province: string;
+            /** Spi3 Median */
+            spi3_median: number;
+            /** Spi3 P10 */
+            spi3_p10: number;
+            /** Spi3 P90 */
+            spi3_p90: number;
+            /**
+             * Warning
+             * @description drought_probability >= warning_cutoff
+             */
+            warning: boolean;
+        };
         /** PredictionData */
         PredictionData: {
             /**
@@ -932,6 +995,11 @@ export interface components {
         /** SuccessResponse[ModelStatusData] */
         SuccessResponse_ModelStatusData_: {
             data: components["schemas"]["ModelStatusData"];
+            meta: components["schemas"]["ResponseMeta"];
+        };
+        /** SuccessResponse[OutlookData] */
+        SuccessResponse_OutlookData_: {
+            data: components["schemas"]["OutlookData"];
             meta: components["schemas"]["ResponseMeta"];
         };
         /** SuccessResponse[PredictionData] */
@@ -1733,6 +1801,65 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SuccessResponse_list_PredictionData__"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    drought_outlook_api_v1_predictions_outlook_get: {
+        parameters: {
+            query?: {
+                province?: string | null;
+                month?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuccessResponse_OutlookData_"];
                 };
             };
             /** @description Not Found */
