@@ -1,9 +1,13 @@
 """Load the reviewed ML bundle's real CHIRPS/ONI observations, register the model versions and
 store out-of-sample predictions (observation months from 2020-12, i.e. forecasts from 2021-01).
 
-Usage (from services/api): python -m app.load_ml_data [--keep-demo]
-Re-running replaces the rows this loader wrote. Without --keep-demo the synthetic demo rows are
-removed so charts do not mix demo and real data; `tigaman-seed` restores them.
+Usage (from services/api):
+    python -m app.load_ml_data [--keep-demo]     full load from the bundle
+    python -m app.load_ml_data --update FILE     add new months from ml/src/update.py and forecast them
+
+A full load replaces the rows this loader wrote. Without --keep-demo the synthetic demo rows are
+removed so charts do not mix demo and real data; `tigaman-seed` restores them. An update only adds
+months that are not stored yet.
 """
 
 import argparse
@@ -12,6 +16,7 @@ import json
 import math
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from pathlib import Path
 
 from sqlalchemy import Connection, insert, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -45,9 +50,10 @@ def enso_phase(oni: Decimal) -> str:
     )
 
 
-def read_bundle(bundle_dir) -> tuple[list[dict], list[dict]]:
+def read_climate_csv(path) -> tuple[list[dict], list[dict]]:
+    """Rows of a bundle climate_with_spi3.csv or an update CSV (same column names)."""
     climate, enso = [], {}
-    with open(bundle_dir / "climate_with_spi3.csv", newline="", encoding="utf-8") as f:
+    with open(path, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             month = date.fromisoformat(row["date"])
             rain = float(row["rainfall_mm"]) if row["rainfall_mm"] else math.nan
@@ -92,7 +98,7 @@ def load(connection: Connection, settings: Settings, keep_demo: bool) -> dict:
         provider.bundle()
     )  # raises ProviderUnavailable on a missing or altered bundle
     meta = bundle["meta"]
-    climate, enso = read_bundle(provider.dir)
+    climate, enso = read_climate_csv(provider.dir / "climate_with_spi3.csv")
     ids = dict(connection.execute(select(Province.code, Province.id)).all())
 
     pred, clim, ens = (
@@ -159,13 +165,25 @@ def load(connection: Connection, settings: Settings, keep_demo: bool) -> dict:
     connection.execute(models.delete().where(models.c.status == "unavailable"))
 
     latest = max(r["observation_month"] for r in climate)
+    return {
+        "climate": len(climate),
+        "enso": len(enso),
+        "predictions": store_predictions(
+            connection, provider, ids, FIRST_PREDICTION_MONTH, latest
+        ),
+        "latest": latest.isoformat()[:7],
+    }
+
+
+def store_predictions(connection, provider, ids: dict, first: date, last: date) -> int:
+    """Forecasts for observation months first..last wherever all model inputs exist."""
     stored = 0
     for code, province_id in ids.items():
         provider.features = lambda c, m, pid=province_id: load_features(
             connection, pid, c, m
         )
-        month = FIRST_PREDICTION_MONTH
-        while month <= latest:
+        month = first
+        while month <= last:
             if provider.features(code, month) is not None:
                 result = provider.predict(code, month)
                 connection.execute(
@@ -177,11 +195,52 @@ def load(connection: Connection, settings: Settings, keep_demo: bool) -> dict:
                 )
                 stored += 1
             month = next_month(month)
+    return stored
+
+
+def update(connection: Connection, settings: Settings, path) -> dict:
+    """Add the months in an update CSV that are not stored yet, then forecast from them."""
+    provider = SklearnPredictionProvider(settings)
+    provider.bundle()  # refuse to add data the models cannot serve
+    climate, enso = read_climate_csv(path)
+    ids = dict(connection.execute(select(Province.code, Province.id)).all())
+    clim, ens = ClimateRecord.__table__, EnsoRecord.__table__
+    have = set(
+        connection.execute(
+            select(clim.c.province_id, clim.c.observation_month).where(
+                clim.c.is_synthetic.is_(False)
+            )
+        ).all()
+    )
+    new = [
+        {
+            **{k: v for k, v in r.items() if k != "province_code"},
+            "province_id": ids[r["province_code"]],
+        }
+        for r in climate
+        if (ids[r["province_code"]], r["observation_month"]) not in have
+    ]
+    have_enso = set(
+        connection.scalars(
+            select(ens.c.observation_month).where(ens.c.is_synthetic.is_(False))
+        ).all()
+    )
+    new_enso = [e for e in enso if e["observation_month"] not in have_enso]
+    if new:
+        connection.execute(clim.insert(), new)
+    if new_enso:
+        connection.execute(ens.insert(), new_enso)
+    months = sorted({r["observation_month"] for r in new})
+    stored = (
+        store_predictions(connection, provider, ids, months[0], months[-1])
+        if months
+        else 0
+    )
     return {
-        "climate": len(climate),
-        "enso": len(enso),
+        "climate_added": len(new),
+        "enso_added": len(new_enso),
         "predictions": stored,
-        "latest": latest.isoformat()[:7],
+        "months": [m.isoformat()[:7] for m in months],
     }
 
 
@@ -190,6 +249,9 @@ def main() -> None:
     parser.add_argument(
         "--keep-demo", action="store_true", help="Keep synthetic demo rows"
     )
+    parser.add_argument(
+        "--update", type=Path, metavar="FILE", help="Add new months from an update CSV"
+    )
     args = parser.parse_args()
     settings = Settings()
     engine = build_engine(settings.database_url, settings.libpq_dir)
@@ -197,7 +259,10 @@ def main() -> None:
         parser.error("Set DATABASE_URL")
     try:
         with engine.begin() as connection:
-            print(load(connection, settings, args.keep_demo))
+            if args.update:
+                print(update(connection, settings, args.update))
+            else:
+                print(load(connection, settings, args.keep_demo))
     finally:
         engine.dispose()
 

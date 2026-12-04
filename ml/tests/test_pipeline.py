@@ -144,3 +144,20 @@ def test_inference_classify_matches_contract():
     for v in (-0.5, -1.0, -1.5, -2.0, -2.5):
         assert inf.classify(v, contract) == int(classes.classify([v])[0])
     assert inf.classify(float("nan"), contract) is None
+
+
+def test_update_spi_for_new_months_equals_full_recompute():
+    from src.update import build
+
+    rng = np.random.default_rng(1)
+    d = pd.date_range("1981-01-01", "2012-06-01", freq="MS")
+    df = pd.DataFrame({"province_id": "PH-BIL", "date": d, "rainfall_mm": rng.gamma(2.0, 150.0, len(d))})
+    df["acc"] = spi.accumulate(df, 3)
+    params = spi.fit(df, "acc", 1981, 2010)
+    full = spi.transform(df.acc.to_numpy(), df.date.dt.month, df.province_id, params)
+    cut = d[-4]
+    new = df[df.date >= cut][["province_id", "date", "rainfall_mm"]].assign(valid_grid_cells=1)
+    oni = pd.DataFrame({"date": d, "oni": 0.0})
+    out = build(df[df.date < cut], new, params, oni)
+    assert np.allclose(out.spi3.to_numpy(), full[-4:])
+    assert out.date.min() == cut and len(out) == 4
