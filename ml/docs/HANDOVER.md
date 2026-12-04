@@ -59,20 +59,23 @@ Reading the results:
 - Integration steps: `ML_INTEGRATION.md`
 - Limitations: `LIMITATIONS.md`, `model_metadata.json → limitations`
 
-## Backend work (Codex, `services/api/**`)
+## Backend integration (done 2026-12-04)
 
-1. Add the bundle path and pinned hashes to API settings (`MODEL_ARTIFACT_DIR`, never committed to git).
-2. Implement `SklearnPredictionProvider` with `tigaman_inference.load` and `predict`; keep the existing
-   `PredictionProvider` contract and set `is_synthetic=false` on its outputs.
-3. Build feature rows from stored climate data with the rules in `ML_INTEGRATION.md`; compute SPI-3 for new
-   months with the frozen parameters.
-4. Add a startup check: `predict(inference_sample)` equals `inference_expected.json`.
-5. Serve the evaluation numbers to the web app's Evaluation page from `model_evaluation.json`, unchanged.
+The API serves the bundle. `docs/ML_INTEGRATION.md` has the install steps, the loader and the checks.
 
-Colab does not need to stay running; the API loads the files locally.
+1. Done: bundle path and pinned hashes in API settings (`MODEL_ARTIFACT_DIR`, `MODEL_PINNED_SHA256`, in `.env` only).
+2. Done: `SklearnPredictionProvider` uses a vendored copy of `src/inference/predict.py`
+   (`services/api/app/predictions/model_bundle.py`). Its outputs have `is_synthetic=false`.
+3. Done: feature rows are built from stored climate data (`load_features`). Not done: SPI-3 for months after
+   2026-10 with the frozen parameters. For new months, rerun the pipeline and reload the bundle.
+4. Changed: there is no startup check. An API test runs `inference_sample.json` and compares the result with
+   `inference_expected.json`.
+5. Done: the Evaluation page shows the values from `model_evaluation.json` unchanged.
+
+Colab does not need to stay running. The API loads the files locally.
 
 ## Blockers
 
-- The pipeline cannot run on the development PC: Windows Application Control blocks numpy's compiled DLLs.
-  It runs on Google Colab.
+- The pipeline runs on Google Colab. Earlier, Windows Application Control blocked numpy's compiled DLLs on the
+  development PC. numpy now loads there for the API's inference.
 - CHIRPS v3.0 licence and citation text must be copied from the file metadata after notebook 01.
