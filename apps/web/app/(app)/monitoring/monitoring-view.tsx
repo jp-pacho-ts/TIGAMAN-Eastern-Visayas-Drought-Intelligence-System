@@ -6,7 +6,8 @@ import { DemoBadge } from "@/components/demo-badge";
 import { Choropleth, ProvinceTable, useProvinceNames } from "@/components/map/choropleth";
 import { PageHeader } from "@/components/page-header";
 import { SeverityLabel } from "@/components/severity-swatch";
-import { EmptyState, ErrorState, LoadingBlock, Panel } from "@/components/states";
+import { MonitoringSkeleton } from "@/components/skeletons";
+import { EmptyState, ErrorState, Panel } from "@/components/states";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { useUrlState } from "@/hooks/use-url-state";
 import { ensoLabel, monthLabel, regionalCountsText, signed, statusSentence } from "@/lib/format";
@@ -26,7 +27,7 @@ export function MonitoringView() {
   const ml = (m: string, style: "long" | "short" = "long") => monthLabel(m, style, lang);
 
   const header = <PageHeader title={t.monTitle} purpose={t.monPurpose} />;
-  if (q.isPending) return <>{header}<LoadingBlock label={t.loadingMap} className="h-96" /></>;
+  if (q.isPending) return <>{header}<MonitoringSkeleton label={t.loadingMap} /></>;
   if (q.isError) return <>{header}<ErrorState error={q.error} onRetry={() => q.refetch()} /></>;
   const d = q.data.data;
   if (!d.month) return <>{header}<EmptyState title={t.noObsTitle}>{t.noObsBody}</EmptyState></>;
