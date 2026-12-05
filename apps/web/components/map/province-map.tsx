@@ -3,7 +3,7 @@ import L from "leaflet";
 import type { Feature, FeatureCollection } from "geojson";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AttributionControl, GeoJSON, MapContainer, Marker, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
+import { AttributionControl, GeoJSON, MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { signed } from "@/lib/format";
 import { severityFor } from "@/lib/severity";
 
@@ -69,6 +69,23 @@ const DETAIL_ZOOM = 10;
 
 function ZoomWatch({ onZoom }: { onZoom: (z: number) => void }) {
   useMapEvents({ zoomend: (e) => onZoom(e.target.getZoom()) });
+  return null;
+}
+
+/** Ctrl (or Cmd) + mouse wheel zooms at the pointer; a plain wheel still scrolls the page. */
+function CtrlWheelZoom() {
+  const map = useMap();
+  useEffect(() => {
+    const el = map.getContainer();
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault(); // stop the browser's page zoom
+      const delta = e.deltaY < 0 ? 1 : -1;
+      map.setZoomAround(map.mouseEventToContainerPoint(e), map.getZoom() + delta);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [map]);
   return null;
 }
 
@@ -191,6 +208,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
         attribution={BOUNDARY_CREDIT}
       />
       <ZoomWatch onZoom={setZoom} />
+      <CtrlWheelZoom />
       {/* Town and city outlines. Drought is computed per province, so a town shows its province's value. */}
       {towns.data && (
         <GeoJSON
