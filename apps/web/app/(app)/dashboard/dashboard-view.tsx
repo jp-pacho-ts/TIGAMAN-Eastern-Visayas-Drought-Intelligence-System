@@ -1,9 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RainfallSparkline } from "@/components/charts/rainfall-sparkline";
 import { DemoBadge } from "@/components/demo-badge";
 import { FarmerSummary } from "@/components/farmer-summary";
@@ -28,6 +28,7 @@ export function DashboardView() {
   const [province, setProvince] = useUrlState("province");
   const [month, setMonth] = useUrlState("month");
   const [layer, setLayer] = useState<Layer>("observed");
+  const [playing, setPlaying] = useState(false);
   const names = useProvinceNames();
   const { t, lang } = useLang();
   const ml = (m: string, style: "long" | "short" = "long") => monthLabel(m, style, lang);
@@ -41,6 +42,20 @@ export function DashboardView() {
     queryFn: () => apiGet("/api/v1/climate", { province, from: shiftMonth(shownMonth!, -11), to: shownMonth!, page_size: 12 }),
   });
 
+  const allMonths = d ? [...d.available_months].sort() : [];
+  // The URL month leads: while it loads, the previous month's data is still shown.
+  const atIdx = allMonths.indexOf(month ?? shownMonth ?? "");
+  useEffect(() => {
+    if (!playing || !d) return; // a month is loading: keep playing
+    // Decide inside the timer: a restart's jump back to the start may not be in the URL yet.
+    const id = setTimeout(() => {
+      if (atIdx < 0 || atIdx >= allMonths.length - 1) setPlaying(false);
+      else setMonth(atIdx + 1 >= allMonths.length - 1 ? null : allMonths[atIdx + 1]);
+    }, 1200);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- allMonths is rebuilt each render; its joined key is stable
+  }, [playing, atIdx, allMonths.join(), setMonth, d]);
+
   if (region.isPending) return <DashboardSkeleton label={t.loadingStatus} />;
   if (region.isError) return <ErrorState error={region.error} onRetry={() => region.refetch()} />;
   if (!d || !shownMonth) {
@@ -53,8 +68,9 @@ export function DashboardView() {
   const rest = stories.filter((s) => s !== top);
   const outlook = regionalOutlook(d.predictions);
   const outlookClasses = Object.fromEntries(d.predictions.map((p) => [p.province, p.knn.derived_class]));
-  const months = [...d.available_months].sort();
-  const idx = months.indexOf(shownMonth);
+  const months = allMonths;
+  const idx = atIdx;
+  const picked = province ? stories.find((s) => s.province === province) : undefined;
   const goMonth = (i: number) => setMonth(i >= months.length - 1 ? null : months[i]);
   const source = region.data.meta.data_sources.filter((s) => s !== "mock");
   const select = (code: string) => {
@@ -79,6 +95,23 @@ export function DashboardView() {
         />
 
         <div className={cn(float, "pointer-events-auto absolute top-[3.75rem] left-3 z-[500] max-w-[min(24rem,calc(100%-1.5rem))] p-3 lg:top-4 lg:left-4 lg:max-w-[24rem] lg:p-4")}>
+          {picked ? (
+            <>
+              <div className="flex items-start justify-between gap-2">
+                <SeverityLabel classId={layer === "outlook" ? (outlookClasses[picked.province] ?? null) : picked.classId} />
+                <button type="button" aria-label={t.close} onClick={() => setProvince(null)} className="-mt-1 -mr-1 grid size-7 place-items-center rounded-[4px] text-ink-muted hover:bg-muted hover:text-ink">
+                  <X aria-hidden className="size-4" />
+                </button>
+              </div>
+              <p className="mt-1.5 text-lg leading-snug font-semibold text-balance text-ink lg:text-xl">{picked.headline}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink">{picked.lead}</p>
+              {picked.outlook && <p className="mt-1.5 text-sm text-ink-muted">{picked.outlook}</p>}
+              <Link href={`/monitoring?province=${picked.province}&month=${shownMonth}`} className="mt-2 inline-block text-sm font-medium text-forest underline underline-offset-4">
+                {t.fullDetail(picked.name)}
+              </Link>
+              <div className="mt-2"><DemoBadge meta={region.data.meta} /></div>
+            </>
+          ) : (<>
           <p className="text-xs text-ink-muted">
             {layer === "observed" ? t.observedIn(ml(shownMonth)) : t.outlookFor(outlook ? ml(outlook.forecastMonth) : t.notIssued)}
           </p>
@@ -93,6 +126,7 @@ export function DashboardView() {
               </span>
             )}
           </div>
+          </>)}
         </div>
 
         <div role="radiogroup" aria-label="Map layer" className={cn(float, "absolute top-3 right-3 z-[500] flex p-1 lg:top-4 lg:right-4")}>
@@ -119,6 +153,13 @@ export function DashboardView() {
             <MapLegend />
           </div>
           <div className={cn(float, "flex items-center gap-2 px-2 py-1.5 lg:min-w-[26rem]")}>
+            <button type="button" aria-label={playing ? t.pause : t.playMonths} aria-pressed={playing} disabled={months.length < 2} onClick={() => {
+              // Replay the last 12 months; the record goes back decades.
+              if (!playing && idx >= months.length - 1) setMonth(months[Math.max(0, months.length - 12)]);
+              setPlaying(!playing);
+            }} className="grid size-8 place-items-center rounded-[4px] bg-forest text-white hover:bg-forest-2 disabled:opacity-40">
+              {playing ? <Pause aria-hidden className="size-4" /> : <Play aria-hidden className="size-4" />}
+            </button>
             <button type="button" aria-label={t.previousMonth} disabled={idx <= 0} onClick={() => goMonth(idx - 1)} className="grid size-8 place-items-center rounded-[4px] text-ink hover:bg-muted disabled:opacity-40">
               <ChevronLeft aria-hidden className="size-4" />
             </button>

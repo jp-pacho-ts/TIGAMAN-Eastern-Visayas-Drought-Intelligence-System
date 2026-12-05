@@ -191,8 +191,16 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       <TileLayer
         url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
         maxZoom={16}
-        attribution="Base map &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors"
+        attribution="Base map and hillshade &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors"
       />
+      {/* Terrain shading multiplied over the fill so the islands read as land, not flat shapes. */}
+      <Pane name="hillshade" className="tig-hillshade" style={{ zIndex: 440, pointerEvents: "none" }}>
+        <TileLayer
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}"
+          maxZoom={16}
+          opacity={0.35}
+        />
+      </Pane>
       <Pane name="place-names" style={{ zIndex: 450, pointerEvents: "none" }}>
         <TileLayer
           url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
