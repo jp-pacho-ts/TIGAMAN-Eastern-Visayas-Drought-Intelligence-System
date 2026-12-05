@@ -249,3 +249,8 @@
   height: 7px;
   width: 7px;
 }
+
+/* Zoomed in, the base map names its own towns and barangays; hide ours to avoid doubles. */
+.tig-map-detail .tig-city {
+  display: none;
+}
