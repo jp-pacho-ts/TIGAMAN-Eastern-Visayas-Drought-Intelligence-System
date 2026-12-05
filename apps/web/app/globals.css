@@ -214,3 +214,38 @@
 .tig-stage .leaflet-top.leaflet-left .leaflet-control {
   margin: 0;
 }
+
+/* Map labels: province names and city markers, with a halo so they read on any severity fill. */
+.tig-province-label,
+.tig-city {
+  color: var(--ink);
+  pointer-events: none;
+  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff;
+  white-space: nowrap;
+}
+.tig-province-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transform: translate(-50%, -50%);
+  width: max-content !important;
+}
+.tig-city {
+  align-items: center;
+  display: flex;
+  font-size: 11px;
+  gap: 3px;
+  pointer-events: auto;
+  height: auto !important;
+  transform: translate(-5px, -50%);
+  width: max-content !important;
+}
+.tig-city-dot {
+  background: var(--ink);
+  border: 1.5px solid #fff;
+  border-radius: 9999px;
+  flex: none;
+  height: 7px;
+  width: 7px;
+}

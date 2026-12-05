@@ -61,13 +61,15 @@ export function Choropleth({
 }) {
   const b = useBoundaries();
   const classes = classOverride ?? Object.fromEntries(rows.map((r) => [r.province, r.drought_class]));
+  // Observed SPI-3 and rain only describe the observed layer, not an outlook override.
+  const details = classOverride ? undefined : Object.fromEntries(rows.map((r) => [r.province, r]));
   return (
     <figure className={cn("isolate flex flex-col overflow-hidden bg-surface", !bare && "rounded-md border border-line", className)}>
       <div className="relative min-h-0 flex-1">
         {b.isError ? (
           <MapPlaceholder text="The map could not load. The table lists every province." />
         ) : b.data ? (
-          <ProvinceMap boundaries={b.data} classes={classes} selected={selected} onSelect={onSelect} monthText={monthText} dimmed={dimmed} />
+          <ProvinceMap boundaries={b.data} classes={classes} selected={selected} onSelect={onSelect} monthText={monthText} dimmed={dimmed} details={details} />
         ) : (
           <MapPlaceholder text="Loading map…" />
         )}
