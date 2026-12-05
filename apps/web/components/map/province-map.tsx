@@ -3,7 +3,7 @@ import L from "leaflet";
 import type { Feature, FeatureCollection } from "geojson";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AttributionControl, GeoJSON, MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { AttributionControl, GeoJSON, MapContainer, Marker, Pane, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { signed } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
 import { DICT, type Lang, severityText } from "@/lib/i18n-text";
@@ -66,10 +66,9 @@ function ensureHatch(svg: SVGSVGElement | null | undefined) {
   svg.prepend(defs);
 }
 
-/** From this zoom the fill turns translucent so street and barangay names show; below it colours match the legend. */
-const DETAIL_ZOOM = 10;
-/** From this zoom every town and city is named on top of the fill. */
+/** Between these zooms we name every town; from TOWN_ZOOM_END the names-only base layer does it. */
 const TOWN_ZOOM = 9;
+const TOWN_ZOOM_END = 11;
 
 /** Label point: centre of a feature's largest polygon, so the label sits on the main island. */
 function labelPoint(f: Feature): L.LatLng {
@@ -123,11 +122,10 @@ function area(ring: L.LatLng[]) {
 export default function ProvinceMap({ boundaries, classes, selected, onSelect, monthText, dimmed = [], details }: MapProps) {
   const layerRef = useRef<L.GeoJSON>(null);
   const [zoom, setZoom] = useState(0);
-  const detail = zoom >= DETAIL_ZOOM;
   const towns = useTowns();
   const { lang, t } = useLang();
-  const latest = useRef({ classes, selected, onSelect, monthText, dimmed, details, detail, lang });
-  latest.current = { classes, selected, onSelect, monthText, dimmed, details, detail, lang };
+  const latest = useRef({ classes, selected, onSelect, monthText, dimmed, details, lang });
+  latest.current = { classes, selected, onSelect, monthText, dimmed, details, lang };
   const bounds = useMemo(() => L.geoJSON(boundaries).getBounds(), [boundaries]);
   const names = useMemo(
     () => Object.fromEntries(boundaries.features.map((f) => [code(f), String(f.properties?.name ?? "")])),
@@ -143,14 +141,14 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
     () => (towns.data?.features ?? []).map((f) => ({ name: String(f.properties?.name ?? ""), at: labelPoint(f) })),
     [towns.data],
   );
-  const showTowns = zoom >= TOWN_ZOOM;
+  const showTowns = zoom >= TOWN_ZOOM && zoom < TOWN_ZOOM_END;
 
   const styleFor = (f?: Feature): L.PathOptions => {
     const s = severityFor(latest.current.classes[code(f)]);
     const isSel = code(f) === latest.current.selected;
     return {
       fillColor: s.key === "missing" ? `url(#${HATCH_ID})` : s.color,
-      fillOpacity: latest.current.dimmed.includes(code(f)) ? 0.2 : latest.current.detail ? 0.5 : 1,
+      fillOpacity: latest.current.dimmed.includes(code(f)) ? 0.2 : 1,
       color: isSel ? "#17382E" : "#FFFFFF",
       weight: isSel ? 3 : 1,
     };
@@ -169,24 +167,30 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       if (code(layer.feature) === selected) layer.bringToFront();
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [classes, selected, monthText, dimmed.join(), details, detail, lang]);
+  }, [classes, selected, monthText, dimmed.join(), details, lang]);
 
   return (
     <MapContainer
       bounds={bounds}
       boundsOptions={{ padding: [12, 12] }}
-      className={`tig-map size-full${showTowns ? " tig-map-towns" : ""}`}
+      className={`tig-map size-full${zoom >= TOWN_ZOOM ? " tig-map-towns" : ""}`}
       scrollWheelZoom={false}
       attributionControl={false}
       zoomSnap={0.25}
       maxZoom={16}
     >
-      {/* OpenStreetMap base: town, barangay and road names under the drought fill; more appear as you zoom in. */}
+      {/* Base map without names, then a names-only layer above the drought fill so no label sits under the colour. */}
       <TileLayer
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
         maxZoom={16}
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        attribution="Base map &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors"
       />
+      <Pane name="place-names" style={{ zIndex: 450, pointerEvents: "none" }}>
+        <TileLayer
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+          maxZoom={16}
+        />
+      </Pane>
       <AttributionControl prefix='<a href="https://leafletjs.com">Leaflet</a>' />
       <GeoJSON
         ref={layerRef}
