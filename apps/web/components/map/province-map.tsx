@@ -5,6 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AttributionControl, GeoJSON, MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { signed } from "@/lib/format";
+import { useLang } from "@/lib/i18n";
+import { DICT, type Lang, severityText } from "@/lib/i18n-text";
 import { severityFor } from "@/lib/severity";
 
 import { BOUNDARY_CREDIT } from "./credit";
@@ -43,16 +45,16 @@ const code = (f?: Feature) => String(f?.properties?.code ?? "");
 
 type Details = MapProps["details"];
 
-function droughtText(c: string, cls: number | null | undefined, details: Details) {
+function droughtText(c: string, cls: number | null | undefined, details: Details, lang: Lang = "en") {
   const d = details?.[c];
-  const parts = [severityFor(cls).label];
+  const parts = [severityText(lang, cls, severityFor(cls).label)];
   if (d?.spi3 != null) parts.push(`SPI-3 ${signed(d.spi3)}`);
-  if (d?.rainfall_mm != null) parts.push(`rain ${Math.round(d.rainfall_mm)} mm`);
+  if (d?.rainfall_mm != null) parts.push(`${DICT[lang].rain} ${Math.round(d.rainfall_mm)} mm`);
   return parts.join(", ");
 }
 
-function tooltipText(f: Feature, cls: number | null | undefined, monthText: string, details?: Details) {
-  return `${f.properties?.name}: ${droughtText(code(f), cls, details)}, ${monthText}`;
+function tooltipText(f: Feature, cls: number | null | undefined, monthText: string, details?: Details, lang: Lang = "en") {
+  return `${f.properties?.name}: ${droughtText(code(f), cls, details, lang)}, ${monthText}`;
 }
 
 /** Adds the grey hatch pattern to Leaflet's SVG once, so missing data reads as "no data" without colour. */
@@ -113,8 +115,9 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
   const [zoom, setZoom] = useState(0);
   const detail = zoom >= DETAIL_ZOOM;
   const towns = useTowns();
-  const latest = useRef({ classes, selected, onSelect, monthText, dimmed, details, detail });
-  latest.current = { classes, selected, onSelect, monthText, dimmed, details, detail };
+  const { lang, t } = useLang();
+  const latest = useRef({ classes, selected, onSelect, monthText, dimmed, details, detail, lang });
+  latest.current = { classes, selected, onSelect, monthText, dimmed, details, detail, lang };
   const bounds = useMemo(() => L.geoJSON(boundaries).getBounds(), [boundaries]);
   const names = useMemo(
     () => Object.fromEntries(boundaries.features.map((f) => [code(f), String(f.properties?.name ?? "")])),
@@ -148,7 +151,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
     layerRef.current?.eachLayer((l) => {
       const layer = l as L.Path & { feature: Feature };
       layer.setStyle(styleFor(layer.feature));
-      const text = tooltipText(layer.feature, classes[code(layer.feature)], monthText, details);
+      const text = tooltipText(layer.feature, classes[code(layer.feature)], monthText, details, lang);
       layer.setTooltipContent(text);
       const el = layer.getElement();
       el?.setAttribute("aria-label", text);
@@ -156,7 +159,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       if (code(layer.feature) === selected) layer.bringToFront();
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [classes, selected, monthText, dimmed.join(), details, detail]);
+  }, [classes, selected, monthText, dimmed.join(), details, detail, lang]);
 
   return (
     <MapContainer
@@ -181,7 +184,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
         style={styleFor}
         onEachFeature={(f, layer) => {
           const path = layer as L.Polygon;
-          path.bindTooltip(tooltipText(f, latest.current.classes[code(f)], latest.current.monthText, latest.current.details), {
+          path.bindTooltip(tooltipText(f, latest.current.classes[code(f)], latest.current.monthText, latest.current.details, latest.current.lang), {
             sticky: true,
             direction: "top",
             className: "tig-tooltip",
@@ -193,7 +196,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
             ensureHatch(el.ownerSVGElement);
             el.setAttribute("tabindex", "0");
             el.setAttribute("role", "button");
-            el.setAttribute("aria-label", tooltipText(f, latest.current.classes[code(f)], latest.current.monthText, latest.current.details));
+            el.setAttribute("aria-label", tooltipText(f, latest.current.classes[code(f)], latest.current.monthText, latest.current.details, latest.current.lang));
             el.setAttribute("aria-pressed", String(code(f) === latest.current.selected));
             el.addEventListener("focus", () => path.openTooltip(path.getBounds().getCenter()));
             el.addEventListener("blur", () => path.closeTooltip());
@@ -218,7 +221,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
             const prov = String(f.properties?.province ?? "");
             (layer as L.Path).bindTooltip(
               () =>
-                `${f.properties?.name}, ${names[prov]}: ${droughtText(prov, latest.current.classes[prov], latest.current.details)} (province value), ${latest.current.monthText}`,
+                `${f.properties?.name}, ${names[prov]}: ${droughtText(prov, latest.current.classes[prov], latest.current.details, latest.current.lang)} (${DICT[latest.current.lang].provinceValue}), ${latest.current.monthText}`,
               { sticky: true, direction: "top", className: "tig-tooltip" },
             );
             layer.on("click", () => latest.current.onSelect(prov));
@@ -237,7 +240,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       {CITIES.map((c) => (
         <Marker key={c.name} position={c.at} icon={cityIcon(c.name)} keyboard={false}>
           <Tooltip direction="top" offset={[0, -6]} className="tig-tooltip">
-            {`${c.name} (${names[c.province]} province): ${droughtText(c.province, classes[c.province], details)}, ${monthText}`}
+            {`${t.cityIn(c.name, names[c.province])}: ${droughtText(c.province, classes[c.province], details, lang)}, ${monthText}`}
           </Tooltip>
         </Marker>
       ))}

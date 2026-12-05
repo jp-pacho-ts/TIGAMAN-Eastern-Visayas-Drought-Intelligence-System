@@ -1,4 +1,5 @@
 import type { components } from "@tigaman/contracts/api";
+import { DICT, type Lang, localeOf, severityText } from "@/lib/i18n-text";
 import { severityFor } from "@/lib/severity";
 
 export type ClimateRow = components["schemas"]["ClimateData"];
@@ -7,8 +8,8 @@ export type CategoryCounts = components["schemas"]["CategoryCounts"];
 const utc = (ym: string) => new Date(`${ym}-01T00:00:00Z`);
 
 /** "2025-11" -> "November 2025". */
-export function monthLabel(ym: string, month: "long" | "short" = "long"): string {
-  return utc(ym).toLocaleDateString("en-PH", { month, year: "numeric", timeZone: "UTC" });
+export function monthLabel(ym: string, month: "long" | "short" = "long", lang: Lang = "en"): string {
+  return utc(ym).toLocaleDateString(localeOf(lang), { month, year: "numeric", timeZone: "UTC" });
 }
 
 /** Signed number with a true minus sign. */
@@ -18,35 +19,32 @@ export function signed(n: number, digits = 2): string {
 }
 
 /** Plain meaning of an SPI-3 value: how the last three months' rain compares with normal. */
-function spiMeaning(spi3: number, classId: number): string {
-  if (classId === 3) return "far below normal";
-  if (classId === 2) return "well below normal";
-  if (classId === 1) return "below normal";
-  if (spi3 >= 1.5) return "well above normal";
-  if (spi3 >= 0.5) return "above normal";
-  return "close to normal";
+function spiMeaning(spi3: number, classId: number, lang: Lang): string {
+  const w = DICT[lang].spiMeaning;
+  if (classId >= 1 && classId <= 3) return w[classId];
+  if (spi3 >= 1.5) return w[5];
+  if (spi3 >= 0.5) return w[4];
+  return w[0];
 }
 
 /** Plain-language status line. Missing SPI-3 reads "No data", never "No drought". */
-export function statusSentence(provinceName: string, row: ClimateRow | undefined, month: string): string {
-  if (!row || row.spi3 == null || row.drought_class == null) return `${provinceName}: No data for ${monthLabel(month)}.`;
-  const rain = row.rainfall_mm == null ? "rainfall not recorded" : `${Math.round(row.rainfall_mm)} mm this month`;
-  return (
-    `${provinceName}: ${severityFor(row.drought_class).label}, ${monthLabel(month)}. ` +
-    `Rain over the past three months was ${spiMeaning(row.spi3, row.drought_class)} for this time of year (SPI-3 ${signed(row.spi3)}, ${rain}).`
-  );
+export function statusSentence(provinceName: string, row: ClimateRow | undefined, month: string, lang: Lang = "en"): string {
+  const t = DICT[lang];
+  const m = monthLabel(month, "long", lang);
+  if (!row || row.spi3 == null || row.drought_class == null) return t.noDataFor(provinceName, m);
+  const rain = row.rainfall_mm == null ? t.rainNotRecorded : t.rainThisMonth(Math.round(row.rainfall_mm));
+  const level = severityText(lang, row.drought_class, severityFor(row.drought_class).label);
+  return `${provinceName}: ${level}, ${m}. ` + t.statusLead(spiMeaning(row.spi3, row.drought_class, lang), signed(row.spi3), rain);
 }
 
 /** Regional view is category counts, never an averaged SPI-3. */
-export function regionalCountsText(c: CategoryCounts): string {
+export function regionalCountsText(c: CategoryCounts, lang: Lang = "en"): string {
   const total = c[0] + c[1] + c[2] + c[3] + c.missing;
-  const bad = c[1] + c[2] + c[3];
-  const base = `${bad} of ${total} ${total === 1 ? "province" : "provinces"} in moderate drought or worse`;
-  return c.missing ? `${base}; ${c.missing} with no data` : base;
+  return DICT[lang].counts(c[1] + c[2] + c[3], total, c.missing);
 }
 
 /** Freshness from the data itself (newest available_at), never from the current clock. */
-export function dataFreshness(rows: Pick<ClimateRow, "observation_month" | "available_at">[]) {
+export function dataFreshness(rows: Pick<ClimateRow, "observation_month" | "available_at">[], lang: Lang = "en") {
   if (!rows.length) return null;
   const newest = rows.reduce((a, b) => (b.available_at > a.available_at ? b : a));
   const released = new Date(newest.available_at).toLocaleDateString("en-GB", {
@@ -58,7 +56,7 @@ export function dataFreshness(rows: Pick<ClimateRow, "observation_month" | "avai
   return {
     month: newest.observation_month,
     availableAt: newest.available_at,
-    text: `Data through ${monthLabel(newest.observation_month)}, released ${released}`,
+    text: DICT[lang].dataThrough(monthLabel(newest.observation_month, "long", lang), released),
   };
 }
 
