@@ -233,7 +233,7 @@
 }
 .tig-city {
   align-items: center;
-  display: flex;
+  display: flex !important; /* Leaflet's .leaflet-marker-icon sets display: block */
   font-size: 11px;
   gap: 3px;
   pointer-events: auto;
@@ -243,6 +243,7 @@
 }
 .tig-city-dot {
   background: var(--ink);
+  display: inline-block;
   border: 1.5px solid #fff;
   border-radius: 9999px;
   flex: none;
@@ -252,7 +253,7 @@
 
 /* Zoomed in, every town is labelled; the city markers would repeat their names. */
 .tig-map-towns .tig-city {
-  display: none;
+  display: none !important;
 }
 .tig-town-label {
   color: var(--ink);

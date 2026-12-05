@@ -25,21 +25,24 @@ export type MapProps = {
   details?: Record<string, { spi3: number | null; rainfall_mm: number | null }>;
 };
 
-/** Major cities, for orientation. Drought is only computed per province, so a city shows its province's value. */
-const CITIES: { name: string; province: string; at: [number, number] }[] = [
-  { name: "Tacloban", province: "PH-LEY", at: [11.244, 125.004] },
-  { name: "Ormoc", province: "PH-LEY", at: [11.006, 124.607] },
+/**
+ * Major cities, for orientation. Drought is only computed per province, so a city shows its province's value.
+ * `named`: the base map already prints this city's name at the region view, so the marker is a dot only.
+ */
+const CITIES: { name: string; province: string; at: [number, number]; named?: boolean }[] = [
+  { name: "Tacloban", province: "PH-LEY", at: [11.244, 125.004], named: true },
+  { name: "Ormoc", province: "PH-LEY", at: [11.006, 124.607], named: true },
   { name: "Baybay", province: "PH-LEY", at: [10.678, 124.8] },
   { name: "Maasin", province: "PH-SLE", at: [10.133, 124.845] },
   { name: "Naval", province: "PH-BIL", at: [11.561, 124.396] },
-  { name: "Catbalogan", province: "PH-WSA", at: [11.775, 124.886] },
+  { name: "Catbalogan", province: "PH-WSA", at: [11.775, 124.886], named: true },
   { name: "Calbayog", province: "PH-WSA", at: [12.067, 124.596] },
   { name: "Borongan", province: "PH-EAS", at: [11.608, 125.432] },
-  { name: "Catarman", province: "PH-NSA", at: [12.499, 124.638] },
+  { name: "Catarman", province: "PH-NSA", at: [12.499, 124.638], named: true },
 ];
 
-const cityIcon = (name: string) =>
-  L.divIcon({ className: "tig-city", html: `<span class="tig-city-dot"></span><span>${name}</span>`, iconSize: [0, 0] });
+const cityIcon = (name: string, named?: boolean) =>
+  L.divIcon({ className: "tig-city", html: `<span class="tig-city-dot"></span>${named ? "" : `<span>${name}</span>`}`, iconSize: [0, 0] });
 
 const code = (f?: Feature) => String(f?.properties?.code ?? "");
 
@@ -262,7 +265,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
         />
       ))}
       {CITIES.map((c) => (
-        <Marker key={c.name} position={c.at} icon={cityIcon(c.name)} keyboard={false}>
+        <Marker key={c.name} position={c.at} icon={cityIcon(c.name, c.named)} keyboard={false}>
           <Tooltip direction="top" offset={[0, -6]} className="tig-tooltip">
             {`${t.cityIn(c.name, names[c.province])}: ${droughtText(c.province, classes[c.province], details, lang)}, ${monthText}`}
           </Tooltip>
