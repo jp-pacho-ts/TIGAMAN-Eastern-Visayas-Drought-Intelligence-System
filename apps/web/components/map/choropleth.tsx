@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { SeverityLabel } from "@/components/severity-swatch";
 import { type ClimateRow, signed } from "@/lib/format";
 import { MISSING, SEVERITY_CLASSES } from "@/lib/severity";
+import { useLang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { BOUNDARY_CREDIT } from "./credit";
 
@@ -108,16 +109,17 @@ export function ProvinceTable({
   onSelect?: (code: string) => void;
   caption: string;
 }) {
+  const { t } = useLang();
   const sorted = [...rows].sort((a, b) => (names[a.province] ?? a.province).localeCompare(names[b.province] ?? b.province));
   return (
     <table className="w-full text-sm">
       <caption className="sr-only">{caption}</caption>
       <thead>
         <tr className="border-b border-line text-left text-xs text-ink-muted">
-          <th scope="col" className="py-2 pr-2 font-medium">Province</th>
-          <th scope="col" className="py-2 pr-2 font-medium">Status</th>
+          <th scope="col" className="py-2 pr-2 font-medium">{t.province}</th>
+          <th scope="col" className="py-2 pr-2 font-medium">{t.status}</th>
           <th scope="col" className="py-2 pr-2 text-right font-medium">SPI-3</th>
-          <th scope="col" className="py-2 text-right font-medium">Rain (mm)</th>
+          <th scope="col" className="py-2 text-right font-medium">{t.rainMm}</th>
         </tr>
       </thead>
       <tbody>

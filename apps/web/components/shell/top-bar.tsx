@@ -108,7 +108,7 @@ export function TopBar() {
           )}
 
           <Select items={months} value={month} onValueChange={(v) => setMonth(v as string | null)}>
-            <SelectTrigger aria-label={t.month} className={`${trigger} num w-44`}>
+            <SelectTrigger aria-label={t.month} className={`${trigger} num w-auto min-w-36`}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="max-h-80">
