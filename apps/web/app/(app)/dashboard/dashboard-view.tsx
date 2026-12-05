@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { RainfallSparkline } from "@/components/charts/rainfall-sparkline";
 import { DemoBadge } from "@/components/demo-badge";
 import { FarmerSummary } from "@/components/farmer-summary";
@@ -22,6 +22,20 @@ import { cn } from "@/lib/utils";
 
 type Layer = "observed" | "outlook";
 
+// Desktop shows the bulletin in a panel on the map; phones keep it below so the map stays visible.
+const WIDE = "(min-width: 1024px)";
+function useWide() {
+  return useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(WIDE);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(WIDE).matches,
+    () => false,
+  );
+}
+
 const float = "rounded-md border border-line bg-surface shadow-[0_2px_10px_rgb(23_56_46/0.14)]";
 
 export function DashboardView() {
@@ -29,6 +43,7 @@ export function DashboardView() {
   const [month, setMonth] = useUrlState("month");
   const [layer, setLayer] = useState<Layer>("observed");
   const [playing, setPlaying] = useState(false);
+  const wide = useWide();
   const names = useProvinceNames();
   const { t, lang } = useLang();
   const ml = (m: string, style: "long" | "short" = "long") => monthLabel(m, style, lang);
@@ -78,6 +93,97 @@ export function DashboardView() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const bulletin = (
+    <>
+      {/* Bulletin: reads like a news front page, worst province first. */}
+      <section aria-labelledby="bulletin-title" className={wide ? "mt-5 border-t border-line pt-4" : "mx-auto w-full max-w-6xl pt-10"}>
+        <div className={cn("flex flex-wrap items-baseline justify-between gap-2", !wide && "border-b-2 border-forest pb-2")}>
+          <h2 id="bulletin-title" className={cn("font-semibold tracking-[-0.01em] text-forest", wide ? "text-lg" : "text-2xl")}>{t.bulletin}</h2>
+          <p className="text-sm text-ink-muted">
+            {t.sourceLine(ml(shownMonth), source.join(", ") || t.notStated)}
+          </p>
+        </div>
+
+        <FarmerSummary
+          monthText={ml(shownMonth)}
+          rows={[...stories]
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((s) => ({ province: s.province, name: s.name, now: s.classId, next: outlookClasses[s.province] }))}
+        />
+
+        {!top && (
+          <article aria-labelledby="top-story" className={cn("grid gap-6 border-b border-line py-6", !wide && "lg:grid-cols-[3fr_2fr]")}>
+            <div>
+              <h3 id="top-story" className={cn("text-3xl leading-tight font-semibold tracking-[-0.015em] text-balance text-ink", wide ? "lg:text-2xl" : "lg:text-4xl")}>
+                {regionHeadline(stories, shownMonth, lang)}
+              </h3>
+              <p className="mt-3 max-w-[65ch] text-[17px] leading-relaxed text-ink">
+                {t.regionLead(regionalCountsText(d.regional_summary, lang))}
+              </p>
+            </div>
+            <div className={cn(!wide && "lg:border-l lg:border-line lg:pl-6")}>
+              <RegionOutlook outlook={outlook} t={t} lang={lang} />
+            </div>
+          </article>
+        )}
+
+        {top && !(wide && picked) && (
+          <article aria-labelledby="top-story" className={cn("grid gap-6 border-b border-line py-6", !wide && "lg:grid-cols-[3fr_2fr]")}>
+            <div>
+              <SeverityLabel classId={top.classId} />
+              <h3 id="top-story" className={cn("mt-2 text-3xl leading-tight font-semibold tracking-[-0.015em] text-balance text-ink", wide ? "lg:text-2xl" : "lg:text-4xl")}>
+                {top.headline}
+              </h3>
+              <p className="mt-3 max-w-[65ch] text-[17px] leading-relaxed text-ink">{top.lead}</p>
+              {top.outlook && <p className="mt-3 max-w-[65ch] text-[15px] text-ink-muted">{top.outlook}</p>}
+              <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                <Link href={`/monitoring?province=${top.province}&month=${shownMonth}`} className="font-medium text-forest underline underline-offset-4">
+                  {t.fullDetail(top.name)}
+                </Link>
+                <Link href={`/predictions?province=${top.province}`} className="font-medium text-forest underline underline-offset-4">
+                  {t.readOutlook}
+                </Link>
+              </p>
+            </div>
+            <div className={cn(!wide && "lg:border-l lg:border-line lg:pl-6")}>
+              {province ? (
+                trend.isError ? (
+                  <ErrorState error={trend.error} onRetry={() => trend.refetch()} />
+                ) : trend.data ? (
+                  <RainfallSparkline points={trend.data.data} title={t.rainTrendTitle(top.name)} />
+                ) : (
+                  <p className="text-sm text-ink-muted">{t.loadingTrend}</p>
+                )
+              ) : (
+                <RegionOutlook outlook={outlook} t={t} lang={lang} />
+              )}
+            </div>
+          </article>
+        )}
+
+        <ul aria-label={t.otherProvinces} className={cn("grid", !wide && "gap-x-8 sm:grid-cols-2 lg:grid-cols-3")}>
+          {rest.map((s) => (
+            <StoryItem key={s.province} story={s} onShow={() => select(s.province)} t={t} />
+          ))}
+        </ul>
+
+        {top && province && (
+          <div className="mt-6 border-t border-line pt-6">
+            <RegionOutlook outlook={outlook} t={t} lang={lang} />
+          </div>
+        )}
+
+        <p className="mt-8 border-t border-line pt-4 pb-2 text-xs text-ink-muted">
+          {t.footer}{" "}
+          <Link href="/methodology" className="underline underline-offset-2">
+            {t.howCalculated}
+          </Link>
+          .
+        </p>
+      </section>
+    </>
+  );
+
   return (
     <div className="flex flex-col">
       <h1 className="sr-only">Dashboard: drought bulletin for Eastern Visayas</h1>
@@ -94,7 +200,7 @@ export function DashboardView() {
           className="size-full"
         />
 
-        <div className={cn(float, "pointer-events-auto absolute top-[3.75rem] left-3 z-[500] max-w-[min(24rem,calc(100%-1.5rem))] p-3 lg:top-4 lg:left-4 lg:max-w-[24rem] lg:p-4")}>
+        <div className={cn(float, "pointer-events-auto absolute top-[3.75rem] left-3 z-[500] max-w-[min(24rem,calc(100%-1.5rem))] p-3 lg:top-4 lg:bottom-[4.5rem] lg:left-4 lg:w-[26rem] lg:max-w-[26rem] lg:overflow-y-auto lg:overscroll-contain lg:p-4")}>
           {picked ? (
             <>
               <div className="flex items-start justify-between gap-2">
@@ -110,6 +216,11 @@ export function DashboardView() {
                 {t.fullDetail(picked.name)}
               </Link>
               <div className="mt-2"><DemoBadge meta={region.data.meta} /></div>
+              {wide && trend.data && (
+                <div className="mt-4">
+                  <RainfallSparkline points={trend.data.data} title={t.rainTrendTitle(picked.name)} />
+                </div>
+              )}
             </>
           ) : (<>
           <p className="text-xs text-ink-muted">
@@ -127,6 +238,7 @@ export function DashboardView() {
             )}
           </div>
           </>)}
+          {wide && bulletin}
         </div>
 
         <div role="radiogroup" aria-label="Map layer" className={cn(float, "absolute top-3 right-3 z-[500] flex p-1 lg:top-4 lg:right-4")}>
@@ -181,92 +293,7 @@ export function DashboardView() {
         </div>
       </section>
 
-      {/* Bulletin: reads like a news front page, worst province first. */}
-      <section aria-labelledby="bulletin-title" className="mx-auto w-full max-w-6xl pt-10">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-forest pb-2">
-          <h2 id="bulletin-title" className="text-2xl font-semibold tracking-[-0.01em] text-forest">{t.bulletin}</h2>
-          <p className="text-sm text-ink-muted">
-            {t.sourceLine(ml(shownMonth), source.join(", ") || t.notStated)}
-          </p>
-        </div>
-
-        <FarmerSummary
-          monthText={ml(shownMonth)}
-          rows={[...stories]
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .map((s) => ({ province: s.province, name: s.name, now: s.classId, next: outlookClasses[s.province] }))}
-        />
-
-        {!top && (
-          <article aria-labelledby="top-story" className="grid gap-6 border-b border-line py-6 lg:grid-cols-[3fr_2fr]">
-            <div>
-              <h3 id="top-story" className="text-3xl leading-tight font-semibold tracking-[-0.015em] text-balance text-ink lg:text-4xl">
-                {regionHeadline(stories, shownMonth, lang)}
-              </h3>
-              <p className="mt-3 max-w-[65ch] text-[17px] leading-relaxed text-ink">
-                {t.regionLead(regionalCountsText(d.regional_summary, lang))}
-              </p>
-            </div>
-            <div className="lg:border-l lg:border-line lg:pl-6">
-              <RegionOutlook outlook={outlook} t={t} lang={lang} />
-            </div>
-          </article>
-        )}
-
-        {top && (
-          <article aria-labelledby="top-story" className="grid gap-6 border-b border-line py-6 lg:grid-cols-[3fr_2fr]">
-            <div>
-              <SeverityLabel classId={top.classId} />
-              <h3 id="top-story" className="mt-2 text-3xl leading-tight font-semibold tracking-[-0.015em] text-balance text-ink lg:text-4xl">
-                {top.headline}
-              </h3>
-              <p className="mt-3 max-w-[65ch] text-[17px] leading-relaxed text-ink">{top.lead}</p>
-              {top.outlook && <p className="mt-3 max-w-[65ch] text-[15px] text-ink-muted">{top.outlook}</p>}
-              <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                <Link href={`/monitoring?province=${top.province}&month=${shownMonth}`} className="font-medium text-forest underline underline-offset-4">
-                  {t.fullDetail(top.name)}
-                </Link>
-                <Link href={`/predictions?province=${top.province}`} className="font-medium text-forest underline underline-offset-4">
-                  {t.readOutlook}
-                </Link>
-              </p>
-            </div>
-            <div className="lg:border-l lg:border-line lg:pl-6">
-              {province ? (
-                trend.isError ? (
-                  <ErrorState error={trend.error} onRetry={() => trend.refetch()} />
-                ) : trend.data ? (
-                  <RainfallSparkline points={trend.data.data} title={t.rainTrendTitle(top.name)} />
-                ) : (
-                  <p className="text-sm text-ink-muted">{t.loadingTrend}</p>
-                )
-              ) : (
-                <RegionOutlook outlook={outlook} t={t} lang={lang} />
-              )}
-            </div>
-          </article>
-        )}
-
-        <ul aria-label={t.otherProvinces} className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
-          {rest.map((s) => (
-            <StoryItem key={s.province} story={s} onShow={() => select(s.province)} t={t} />
-          ))}
-        </ul>
-
-        {top && province && (
-          <div className="mt-6 border-t border-line pt-6">
-            <RegionOutlook outlook={outlook} t={t} lang={lang} />
-          </div>
-        )}
-
-        <p className="mt-8 border-t border-line pt-4 pb-2 text-xs text-ink-muted">
-          {t.footer}{" "}
-          <Link href="/methodology" className="underline underline-offset-2">
-            {t.howCalculated}
-          </Link>
-          .
-        </p>
-      </section>
+      {!wide && bulletin}
     </div>
   );
 }
