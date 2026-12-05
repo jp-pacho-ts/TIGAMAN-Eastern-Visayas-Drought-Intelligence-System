@@ -1,5 +1,8 @@
+"use client";
+
 import { AlertTriangle, RotateCw } from "lucide-react";
 import { ApiError } from "@/lib/api";
+import { useLang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export function LoadingBlock({ label, className }: { label: string; className?: string }) {
@@ -13,12 +16,13 @@ export function LoadingBlock({ label, className }: { label: string; className?: 
 }
 
 export function ErrorState({ error, onRetry, className }: { error: unknown; onRetry?: () => void; className?: string }) {
+  const { t } = useLang();
   const msg =
     error instanceof ApiError && error.status === 0
-      ? "The TIGAMAN API could not be reached. Check that it is running on port 8000, then retry."
+      ? t.apiDown
       : error instanceof Error
         ? error.message
-        : "Something went wrong loading this data.";
+        : t.genericError;
   return (
     <div role="alert" className={cn("flex flex-wrap items-center gap-3 rounded-md border border-line bg-surface p-5 text-sm text-ink", className)}>
       <AlertTriangle aria-hidden className="size-4 text-destructive" />
@@ -26,7 +30,7 @@ export function ErrorState({ error, onRetry, className }: { error: unknown; onRe
       {onRetry && (
         <button type="button" onClick={onRetry} className="inline-flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 hover:bg-muted">
           <RotateCw aria-hidden className="size-3.5" />
-          Retry
+          {t.retry}
         </button>
       )}
     </div>

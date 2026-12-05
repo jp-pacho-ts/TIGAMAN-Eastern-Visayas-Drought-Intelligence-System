@@ -1,5 +1,6 @@
 import type { components } from "@tigaman/contracts/api";
 import { type ClimateRow, monthLabel, statusSentence } from "./format";
+import { DICT, type Lang, severityText } from "./i18n-text";
 import { severityFor } from "./severity";
 
 type Prediction = components["schemas"]["PredictionData"];
@@ -13,14 +14,9 @@ export type Story = {
   outlook: string | null;
 };
 
-const HEADLINE: Record<number, string> = {
-  1: "in moderate drought",
-  2: "in severe drought",
-  3: "in extreme drought",
-};
-
-function headlineFor(name: string, cls: number): string {
-  return cls === 0 ? `No drought in ${name}` : `${name} ${HEADLINE[cls] ?? severityFor(cls).label.toLowerCase()}`;
+function headlineFor(name: string, cls: number, lang: Lang): string {
+  const t = DICT[lang];
+  return cls === 0 ? t.headlineNone(name) : t.headlineDrought(name, severityText(lang, cls, severityFor(cls).label));
 }
 
 /** Worst first: higher class, then lower SPI-3. Missing data sorts last, never as "no drought". */
@@ -29,14 +25,14 @@ function rank(r: ClimateRow | undefined): number {
   return r.drought_class * 10 - r.spi3;
 }
 
-export function outlookLine(p: Prediction | undefined): string | null {
+export function outlookLine(p: Prediction | undefined, lang: Lang = "en"): string | null {
   if (!p) return null;
-  const base = `Next month (${monthLabel(p.forecast_month, "short")}, experimental): ${p.knn.label.toLowerCase()} expected`;
-  return p.models_agree ? `${base}.` : `${base}; the two models disagree.`;
+  const level = severityText(lang, p.knn.derived_class, p.knn.label);
+  return DICT[lang].outlookLine(monthLabel(p.forecast_month, "short", lang), level, p.models_agree);
 }
 
 /** One story per province, worst first. Headlines are plain sentences, built only from the data shown. */
-export function buildStories(climate: ClimateRow[], predictions: Prediction[], names: Record<string, string>, month: string): Story[] {
+export function buildStories(climate: ClimateRow[], predictions: Prediction[], names: Record<string, string>, month: string, lang: Lang = "en"): Story[] {
   const preds = new Map(predictions.map((p) => [p.province, p]));
   return [...climate]
     .sort((a, b) => rank(b) - rank(a))
@@ -47,20 +43,21 @@ export function buildStories(climate: ClimateRow[], predictions: Prediction[], n
         province: r.province,
         name,
         classId: missing ? null : r.drought_class,
-        headline: missing ? `${name}: no data for ${monthLabel(month, "short")}` : headlineFor(name, r.drought_class!),
+        headline: missing ? DICT[lang].headlineNoData(name, monthLabel(month, "short", lang)) : headlineFor(name, r.drought_class!, lang),
         // statusSentence opens with "Name: Label, Month." which the headline already says.
-        lead: missing ? statusSentence(name, r, month) : statusSentence(name, r, month).split(". ").slice(1).join(". "),
-        outlook: outlookLine(preds.get(r.province)),
+        lead: missing ? statusSentence(name, r, month, lang) : statusSentence(name, r, month, lang).split(". ").slice(1).join(". "),
+        outlook: outlookLine(preds.get(r.province), lang),
       };
     });
 }
 
 /** The front-page headline for the whole region. */
-export function regionHeadline(stories: Story[], month: string): string {
+export function regionHeadline(stories: Story[], month: string, lang: Lang = "en"): string {
+  const t = DICT[lang];
   const inDrought = stories.filter((s) => s.classId != null && s.classId >= 1);
-  const when = monthLabel(month);
-  if (!stories.length) return `No observations for ${when}`;
-  if (!inDrought.length) return `No province in drought in ${when}`;
-  if (inDrought.length === 1) return `${inDrought[0].headline}, ${when}`;
-  return `${inDrought.length} of ${stories.length} provinces in drought in ${when}`;
+  const when = monthLabel(month, "long", lang);
+  if (!stories.length) return t.regionNoObs(when);
+  if (!inDrought.length) return t.regionNone(when);
+  if (inDrought.length === 1) return t.regionOne(inDrought[0].headline, when);
+  return t.regionMany(inDrought.length, stories.length, when);
 }
