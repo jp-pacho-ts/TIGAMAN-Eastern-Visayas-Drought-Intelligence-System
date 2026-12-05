@@ -3,9 +3,9 @@
   "version": 1,
   "index": "SPI-3",
   "classes": [
-    { "id": 0, "key": "none",     "label": "No drought",       "lower_exclusive": -1.0, "upper_inclusive": null, "color": "#6E8F5E" },
-    { "id": 1, "key": "moderate", "label": "Moderate drought", "lower_exclusive": -1.5, "upper_inclusive": -1.0, "color": "#B07D12" },
-    { "id": 2, "key": "severe",   "label": "Severe drought",   "lower_exclusive": -2.0, "upper_inclusive": -1.5, "color": "#C2611F" },
+    { "id": 0, "key": "none",     "label": "No drought",       "lower_exclusive": -1.0, "upper_inclusive": null, "color": "#DCEBE3" },
+    { "id": 1, "key": "moderate", "label": "Moderate drought", "lower_exclusive": -1.5, "upper_inclusive": -1.0, "color": "#F2B544" },
+    { "id": 2, "key": "severe",   "label": "Severe drought",   "lower_exclusive": -2.0, "upper_inclusive": -1.5, "color": "#D8672A" },
     { "id": 3, "key": "extreme",  "label": "Extreme drought",  "lower_exclusive": null, "upper_inclusive": -2.0, "color": "#8E1F1F" }
   ],
   "missing": { "key": "missing", "label": "No data", "color": "#A3A8A4" }

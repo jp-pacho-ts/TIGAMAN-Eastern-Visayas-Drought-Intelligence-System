@@ -11,7 +11,7 @@ function Level({ lang, classId }: { lang: Lang; classId: number | null | undefin
     <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
       <span
         aria-hidden
-        className="size-3 shrink-0 rounded-[3px]"
+        className="size-3 shrink-0 rounded-[3px] border border-line-strong"
         style={{ background: s.key === "missing" ? "var(--severity-missing)" : s.color }}
       />
       {DICT[lang].farmerLevels[classId != null && classId >= 0 && classId <= 3 ? classId : 4]}
