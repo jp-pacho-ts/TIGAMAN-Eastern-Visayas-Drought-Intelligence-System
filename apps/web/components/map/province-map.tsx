@@ -2,7 +2,7 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import type { Feature, FeatureCollection } from "geojson";
 import { useEffect, useMemo, useRef } from "react";
-import { AttributionControl, GeoJSON, MapContainer, Marker, Tooltip } from "react-leaflet";
+import { AttributionControl, GeoJSON, MapContainer, Marker, TileLayer, Tooltip } from "react-leaflet";
 import { signed } from "@/lib/format";
 import { severityFor } from "@/lib/severity";
 
@@ -96,7 +96,8 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
     const isSel = code(f) === latest.current.selected;
     return {
       fillColor: s.key === "missing" ? `url(#${HATCH_ID})` : s.color,
-      fillOpacity: latest.current.dimmed.includes(code(f)) ? 0.2 : 1,
+      // Translucent so the place names on the base map show through.
+      fillOpacity: latest.current.dimmed.includes(code(f)) ? 0.15 : 0.55,
       color: isSel ? "#17382E" : "#FFFFFF",
       weight: isSel ? 3 : 1,
     };
@@ -125,7 +126,14 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       scrollWheelZoom={false}
       attributionControl={false}
       zoomSnap={0.25}
+      maxZoom={16}
     >
+      {/* OpenStreetMap base: town, barangay and road names under the drought fill; more appear as you zoom in. */}
+      <TileLayer
+        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        maxZoom={16}
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      />
       <AttributionControl prefix='<a href="https://leafletjs.com">Leaflet</a>' />
       <GeoJSON
         ref={layerRef}
