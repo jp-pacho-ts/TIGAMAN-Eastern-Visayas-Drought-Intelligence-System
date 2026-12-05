@@ -68,6 +68,16 @@ function ensureHatch(svg: SVGSVGElement | null | undefined) {
 
 /** From this zoom the fill turns translucent so street and barangay names show; below it colours match the legend. */
 const DETAIL_ZOOM = 10;
+/** From this zoom every town and city is named on top of the fill. */
+const TOWN_ZOOM = 9;
+
+/** Label point: centre of a feature's largest polygon, so the label sits on the main island. */
+function labelPoint(f: Feature): L.LatLng {
+  const parts = (L.geoJSON(f).getLayers()[0] as L.Polygon).getLatLngs() as L.LatLng[][][];
+  const rings = (Array.isArray(parts[0]?.[0]) ? parts : [parts]) as unknown as L.LatLng[][][];
+  const largest = rings.reduce((a, b) => (area(b[0]) > area(a[0]) ? b : a));
+  return L.latLngBounds(largest[0]).getCenter();
+}
 
 function ZoomWatch({ onZoom }: { onZoom: (z: number) => void }) {
   useMapEvents({ zoomend: (e) => onZoom(e.target.getZoom()) });
@@ -126,14 +136,14 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
   // Label points: centre of each province's largest polygon, so labels sit on the main island.
   const labels = useMemo(
     () =>
-      boundaries.features.map((f) => {
-        const parts = (L.geoJSON(f).getLayers()[0] as L.Polygon).getLatLngs() as L.LatLng[][][];
-        const rings = (Array.isArray(parts[0]?.[0]) ? parts : [parts]) as unknown as L.LatLng[][][];
-        const largest = rings.reduce((a, b) => (area(b[0]) > area(a[0]) ? b : a));
-        return { code: code(f), name: names[code(f)], at: L.latLngBounds(largest[0]).getCenter() };
-      }),
+      boundaries.features.map((f) => ({ code: code(f), name: names[code(f)], at: labelPoint(f) })),
     [boundaries, names],
   );
+  const townLabels = useMemo(
+    () => (towns.data?.features ?? []).map((f) => ({ name: String(f.properties?.name ?? ""), at: labelPoint(f) })),
+    [towns.data],
+  );
+  const showTowns = zoom >= TOWN_ZOOM;
 
   const styleFor = (f?: Feature): L.PathOptions => {
     const s = severityFor(latest.current.classes[code(f)]);
@@ -165,7 +175,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
     <MapContainer
       bounds={bounds}
       boundsOptions={{ padding: [12, 12] }}
-      className={`tig-map size-full${detail ? " tig-map-detail" : ""}`}
+      className={`tig-map size-full${showTowns ? " tig-map-towns" : ""}`}
       scrollWheelZoom={false}
       attributionControl={false}
       zoomSnap={0.25}
@@ -228,6 +238,16 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
           }}
         />
       )}
+      {showTowns &&
+        townLabels.map((l) => (
+          <Marker
+            key={`${l.name}-${l.at.lat}`}
+            position={l.at}
+            interactive={false}
+            keyboard={false}
+            icon={L.divIcon({ className: "tig-town-label", html: l.name, iconSize: [0, 0] })}
+          />
+        ))}
       {labels.map((l) => (
         <Marker
           key={l.code}
