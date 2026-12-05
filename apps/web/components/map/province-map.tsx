@@ -2,7 +2,8 @@ import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import type { Feature, FeatureCollection } from "geojson";
 import { useEffect, useMemo, useRef } from "react";
-import { AttributionControl, GeoJSON, MapContainer } from "react-leaflet";
+import { AttributionControl, GeoJSON, MapContainer, Marker, Tooltip } from "react-leaflet";
+import { signed } from "@/lib/format";
 import { severityFor } from "@/lib/severity";
 
 import { BOUNDARY_CREDIT } from "./credit";
@@ -17,12 +18,40 @@ export type MapProps = {
   monthText: string;
   /** provinces drawn faded because a filter excludes them */
   dimmed?: string[];
+  /** province code -> observed SPI-3 and rainfall, shown on hover */
+  details?: Record<string, { spi3: number | null; rainfall_mm: number | null }>;
 };
+
+/** Major cities, for orientation. Drought is only computed per province, so a city shows its province's value. */
+const CITIES: { name: string; province: string; at: [number, number] }[] = [
+  { name: "Tacloban", province: "PH-LEY", at: [11.244, 125.004] },
+  { name: "Ormoc", province: "PH-LEY", at: [11.006, 124.607] },
+  { name: "Baybay", province: "PH-LEY", at: [10.678, 124.8] },
+  { name: "Maasin", province: "PH-SLE", at: [10.133, 124.845] },
+  { name: "Naval", province: "PH-BIL", at: [11.561, 124.396] },
+  { name: "Catbalogan", province: "PH-WSA", at: [11.775, 124.886] },
+  { name: "Calbayog", province: "PH-WSA", at: [12.067, 124.596] },
+  { name: "Borongan", province: "PH-EAS", at: [11.608, 125.432] },
+  { name: "Catarman", province: "PH-NSA", at: [12.499, 124.638] },
+];
+
+const cityIcon = (name: string) =>
+  L.divIcon({ className: "tig-city", html: `<span class="tig-city-dot"></span><span>${name}</span>`, iconSize: [0, 0] });
 
 const code = (f?: Feature) => String(f?.properties?.code ?? "");
 
-function tooltipText(f: Feature, cls: number | null | undefined, monthText: string) {
-  return `${f.properties?.name}: ${severityFor(cls).label}, ${monthText}`;
+type Details = MapProps["details"];
+
+function droughtText(c: string, cls: number | null | undefined, details: Details) {
+  const d = details?.[c];
+  const parts = [severityFor(cls).label];
+  if (d?.spi3 != null) parts.push(`SPI-3 ${signed(d.spi3)}`);
+  if (d?.rainfall_mm != null) parts.push(`rain ${Math.round(d.rainfall_mm)} mm`);
+  return parts.join(", ");
+}
+
+function tooltipText(f: Feature, cls: number | null | undefined, monthText: string, details?: Details) {
+  return `${f.properties?.name}: ${droughtText(code(f), cls, details)}, ${monthText}`;
 }
 
 /** Adds the grey hatch pattern to Leaflet's SVG once, so missing data reads as "no data" without colour. */
@@ -34,11 +63,33 @@ function ensureHatch(svg: SVGSVGElement | null | undefined) {
   svg.prepend(defs);
 }
 
-export default function ProvinceMap({ boundaries, classes, selected, onSelect, monthText, dimmed = [] }: MapProps) {
+/** Rough planar area of a ring, only to pick a province's largest island. */
+function area(ring: L.LatLng[]) {
+  let a = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) a += (ring[j].lng + ring[i].lng) * (ring[j].lat - ring[i].lat);
+  return Math.abs(a);
+}
+
+export default function ProvinceMap({ boundaries, classes, selected, onSelect, monthText, dimmed = [], details }: MapProps) {
   const layerRef = useRef<L.GeoJSON>(null);
-  const latest = useRef({ classes, selected, onSelect, monthText, dimmed });
-  latest.current = { classes, selected, onSelect, monthText, dimmed };
+  const latest = useRef({ classes, selected, onSelect, monthText, dimmed, details });
+  latest.current = { classes, selected, onSelect, monthText, dimmed, details };
   const bounds = useMemo(() => L.geoJSON(boundaries).getBounds(), [boundaries]);
+  const names = useMemo(
+    () => Object.fromEntries(boundaries.features.map((f) => [code(f), String(f.properties?.name ?? "")])),
+    [boundaries],
+  );
+  // Label points: centre of each province's largest polygon, so labels sit on the main island.
+  const labels = useMemo(
+    () =>
+      boundaries.features.map((f) => {
+        const parts = (L.geoJSON(f).getLayers()[0] as L.Polygon).getLatLngs() as L.LatLng[][][];
+        const rings = (Array.isArray(parts[0]?.[0]) ? parts : [parts]) as unknown as L.LatLng[][][];
+        const largest = rings.reduce((a, b) => (area(b[0]) > area(a[0]) ? b : a));
+        return { code: code(f), name: names[code(f)], at: L.latLngBounds(largest[0]).getCenter() };
+      }),
+    [boundaries, names],
+  );
 
   const styleFor = (f?: Feature): L.PathOptions => {
     const s = severityFor(latest.current.classes[code(f)]);
@@ -56,7 +107,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
     layerRef.current?.eachLayer((l) => {
       const layer = l as L.Path & { feature: Feature };
       layer.setStyle(styleFor(layer.feature));
-      const text = tooltipText(layer.feature, classes[code(layer.feature)], monthText);
+      const text = tooltipText(layer.feature, classes[code(layer.feature)], monthText, details);
       layer.setTooltipContent(text);
       const el = layer.getElement();
       el?.setAttribute("aria-label", text);
@@ -64,7 +115,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       if (code(layer.feature) === selected) layer.bringToFront();
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [classes, selected, monthText, dimmed.join()]);
+  }, [classes, selected, monthText, dimmed.join(), details]);
 
   return (
     <MapContainer
@@ -82,7 +133,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
         style={styleFor}
         onEachFeature={(f, layer) => {
           const path = layer as L.Polygon;
-          path.bindTooltip(tooltipText(f, latest.current.classes[code(f)], latest.current.monthText), {
+          path.bindTooltip(tooltipText(f, latest.current.classes[code(f)], latest.current.monthText, latest.current.details), {
             sticky: true,
             direction: "top",
             className: "tig-tooltip",
@@ -94,7 +145,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
             ensureHatch(el.ownerSVGElement);
             el.setAttribute("tabindex", "0");
             el.setAttribute("role", "button");
-            el.setAttribute("aria-label", tooltipText(f, latest.current.classes[code(f)], latest.current.monthText));
+            el.setAttribute("aria-label", tooltipText(f, latest.current.classes[code(f)], latest.current.monthText, latest.current.details));
             el.setAttribute("aria-pressed", String(code(f) === latest.current.selected));
             el.addEventListener("focus", () => path.openTooltip(path.getBounds().getCenter()));
             el.addEventListener("blur", () => path.closeTooltip());
@@ -108,6 +159,22 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
         }}
         attribution={BOUNDARY_CREDIT}
       />
+      {labels.map((l) => (
+        <Marker
+          key={l.code}
+          position={l.at}
+          interactive={false}
+          keyboard={false}
+          icon={L.divIcon({ className: "tig-province-label", html: l.name, iconSize: [0, 0] })}
+        />
+      ))}
+      {CITIES.map((c) => (
+        <Marker key={c.name} position={c.at} icon={cityIcon(c.name)} keyboard={false}>
+          <Tooltip direction="top" offset={[0, -6]} className="tig-tooltip">
+            {`${c.name} (${names[c.province]} province): ${droughtText(c.province, classes[c.province], details)}, ${monthText}`}
+          </Tooltip>
+        </Marker>
+      ))}
     </MapContainer>
   );
 }
