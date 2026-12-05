@@ -11,6 +11,7 @@ import { useDashboard } from "@/hooks/use-dashboard";
 import { useUrlState } from "@/hooks/use-url-state";
 import { ensoLabel, monthLabel, regionalCountsText, signed, statusSentence } from "@/lib/format";
 import { MISSING, SEVERITY_CLASSES, severityFor } from "@/lib/severity";
+import { useLang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const ALL = [...SEVERITY_CLASSES, MISSING].map((s) => s.key);
@@ -21,12 +22,14 @@ export function MonitoringView() {
   const [shown, setShown] = useState<string[]>(ALL);
   const names = useProvinceNames();
   const q = useDashboard(null, month);
+  const { t, lang } = useLang();
+  const ml = (m: string, style: "long" | "short" = "long") => monthLabel(m, style, lang);
 
-  const header = <PageHeader title="Monitoring" purpose="Drought class for every province in a month, from SPI-3." />;
-  if (q.isPending) return <>{header}<LoadingBlock label="Loading the map data…" className="h-96" /></>;
+  const header = <PageHeader title={t.monTitle} purpose={t.monPurpose} />;
+  if (q.isPending) return <>{header}<LoadingBlock label={t.loadingMap} className="h-96" /></>;
   if (q.isError) return <>{header}<ErrorState error={q.error} onRetry={() => q.refetch()} /></>;
   const d = q.data.data;
-  if (!d.month) return <>{header}<EmptyState title="No observations yet">An administrator can import a dataset.</EmptyState></>;
+  if (!d.month) return <>{header}<EmptyState title={t.noObsTitle}>{t.noObsBody}</EmptyState></>;
 
   const months = d.available_months; // newest first
   const i = months.indexOf(d.month);
@@ -39,10 +42,10 @@ export function MonitoringView() {
     <>
       {header}
       <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3">
-        <div className="flex items-center gap-1" role="group" aria-label="Month">
+        <div className="flex items-center gap-1" role="group" aria-label={t.month}>
           <button
             type="button"
-            aria-label="Previous month"
+            aria-label={t.previousMonth}
             disabled={i >= months.length - 1}
             onClick={() => setMonth(months[i + 1])}
             className="grid size-9 place-items-center rounded-md border border-line bg-surface hover:bg-muted disabled:opacity-40"
@@ -50,11 +53,11 @@ export function MonitoringView() {
             <ChevronLeft aria-hidden className="size-4" />
           </button>
           <p className="num min-w-32 text-center text-sm font-medium text-ink" aria-live="polite">
-            {monthLabel(d.month, "short")}
+            {ml(d.month, "short")}
           </p>
           <button
             type="button"
-            aria-label="Next month"
+            aria-label={t.nextMonth}
             disabled={i <= 0}
             onClick={() => setMonth(months[i - 1])}
             className="grid size-9 place-items-center rounded-md border border-line bg-surface hover:bg-muted disabled:opacity-40"
@@ -63,7 +66,7 @@ export function MonitoringView() {
           </button>
         </div>
         <fieldset className="flex flex-wrap items-center gap-1.5">
-          <legend className="sr-only">Show drought classes</legend>
+          <legend className="sr-only">{t.showClasses}</legend>
           {[...SEVERITY_CLASSES, MISSING].map((s) => {
             const on = shown.includes(s.key);
             return (
@@ -92,47 +95,47 @@ export function MonitoringView() {
           legend={false}
           selected={province}
           onSelect={setProvince}
-          monthText={monthLabel(d.month)}
+          monthText={ml(d.month)}
           className="h-[420px] lg:h-[620px]"
         />
         <div className="flex flex-col gap-4">
-          <Panel title={province ? names[province] ?? province : "Selected province"}>
+          <Panel title={province ? names[province] ?? province : t.selectedProvince}>
             {province ? (
               <>
                 <SeverityLabel classId={row?.drought_class} className="text-lg font-semibold" />
-                <p className="mt-2 text-sm text-ink">{statusSentence(names[province] ?? province, row, d.month)}</p>
+                <p className="mt-2 text-sm text-ink">{statusSentence(names[province] ?? province, row, d.month, lang)}</p>
                 {row && (
                   <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-line pt-3 text-sm">
                     <div>
                       <dt className="text-xs text-ink-muted">SPI-3</dt>
-                      <dd className="num text-ink">{row.spi3 == null ? "No data" : signed(row.spi3)}</dd>
+                      <dd className="num text-ink">{row.spi3 == null ? t.levels[4] : signed(row.spi3)}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-ink-muted">Rainfall</dt>
-                      <dd className="num text-ink">{row.rainfall_mm == null ? "No data" : `${Math.round(row.rainfall_mm)} mm`}</dd>
+                      <dt className="text-xs text-ink-muted">{t.rainfall}</dt>
+                      <dd className="num text-ink">{row.rainfall_mm == null ? t.levels[4] : `${Math.round(row.rainfall_mm)} mm`}</dd>
                     </div>
                     <div className="col-span-2">
-                      <dt className="text-xs text-ink-muted">Source</dt>
+                      <dt className="text-xs text-ink-muted">{t.source}</dt>
                       <dd className="text-ink">{row.data_source}</dd>
                     </div>
                   </dl>
                 )}
               </>
             ) : (
-              <p className="text-sm text-ink-muted">Click or tab to a province on the map, or pick one in the table.</p>
+              <p className="text-sm text-ink-muted">{t.pickHint}</p>
             )}
             {d.enso && (
               <p className="mt-3 border-t border-line pt-3 text-xs text-ink-muted">
-                ENSO this month: <span className="text-ink">{ensoLabel(d.enso.enso_phase)}</span>, ONI <span className="num text-ink">{signed(d.enso.oni)}</span>
+                {t.ensoThisMonth} <span className="text-ink">{ensoLabel(d.enso.enso_phase)}</span>, ONI <span className="num text-ink">{signed(d.enso.oni)}</span>
               </p>
             )}
           </Panel>
-          <Panel title="All provinces">
-            <p className="mb-2 text-sm text-ink">{regionalCountsText(d.regional_summary)}</p>
+          <Panel title={t.allProvinces}>
+            <p className="mb-2 text-sm text-ink">{regionalCountsText(d.regional_summary, lang)}</p>
             {visible.length ? (
-              <ProvinceTable rows={visible} names={names} selected={province} onSelect={setProvince} caption={`Drought status by province, ${monthLabel(d.month)}`} />
+              <ProvinceTable rows={visible} names={names} selected={province} onSelect={setProvince} caption={t.statusCaption(ml(d.month))} />
             ) : (
-              <EmptyState title="No provinces match these filters">Turn a drought class back on to see its provinces.</EmptyState>
+              <EmptyState title={t.noMatchTitle}>{t.noMatchBody}</EmptyState>
             )}
           </Panel>
         </div>

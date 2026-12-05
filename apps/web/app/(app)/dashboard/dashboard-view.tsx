@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { RainfallSparkline } from "@/components/charts/rainfall-sparkline";
 import { DemoBadge } from "@/components/demo-badge";
+import { FarmerSummary } from "@/components/farmer-summary";
 import { Choropleth, MapLegend, useProvinceNames } from "@/components/map/choropleth";
 import { SeverityLabel } from "@/components/severity-swatch";
 import { ErrorState, LoadingBlock } from "@/components/states";
@@ -14,6 +15,8 @@ import { useUrlState } from "@/hooks/use-url-state";
 import { apiGet } from "@/lib/api";
 import { type Story, buildStories, regionHeadline } from "@/lib/bulletin";
 import { ensoLabel, monthLabel, regionalCountsText, regionalOutlook, shiftMonth, signed } from "@/lib/format";
+import { useLang } from "@/lib/i18n";
+import type { Dict, Lang } from "@/lib/i18n-text";
 import { cn } from "@/lib/utils";
 
 type Layer = "observed" | "outlook";
@@ -25,6 +28,8 @@ export function DashboardView() {
   const [month, setMonth] = useUrlState("month");
   const [layer, setLayer] = useState<Layer>("observed");
   const names = useProvinceNames();
+  const { t, lang } = useLang();
+  const ml = (m: string, style: "long" | "short" = "long") => monthLabel(m, style, lang);
   const region = useDashboard(null, month);
 
   const d = region.data?.data;
@@ -35,13 +40,13 @@ export function DashboardView() {
     queryFn: () => apiGet("/api/v1/climate", { province, from: shiftMonth(shownMonth!, -11), to: shownMonth!, page_size: 12 }),
   });
 
-  if (region.isPending) return <LoadingBlock label="Loading this month's drought status…" className="h-64" />;
+  if (region.isPending) return <LoadingBlock label={t.loadingStatus} className="h-64" />;
   if (region.isError) return <ErrorState error={region.error} onRetry={() => region.refetch()} />;
   if (!d || !shownMonth) {
-    return <ErrorState error={new Error("No observations have been loaded yet. An administrator can import a dataset.")} />;
+    return <ErrorState error={new Error(t.noObservations)} />;
   }
 
-  const stories = buildStories(d.climate, d.predictions, names, shownMonth);
+  const stories = buildStories(d.climate, d.predictions, names, shownMonth, lang);
   // Lead with the chosen province, else the worst province in drought; with none in drought the region leads.
   const top = (province && stories.find((s) => s.province === province)) || stories.find((s) => s.classId != null && s.classId >= 1);
   const rest = stories.filter((s) => s !== top);
@@ -68,16 +73,16 @@ export function DashboardView() {
           classOverride={layer === "outlook" ? outlookClasses : undefined}
           selected={province}
           onSelect={select}
-          monthText={layer === "outlook" && outlook ? `outlook for ${monthLabel(outlook.forecastMonth)}` : monthLabel(shownMonth)}
+          monthText={layer === "outlook" && outlook ? t.outlookOn(ml(outlook.forecastMonth)) : ml(shownMonth)}
           className="size-full"
         />
 
         <div className={cn(float, "pointer-events-auto absolute top-[3.75rem] left-3 z-[500] max-w-[min(24rem,calc(100%-1.5rem))] p-3 lg:top-4 lg:left-4 lg:max-w-[24rem] lg:p-4")}>
           <p className="text-xs text-ink-muted">
-            {layer === "observed" ? `Observed, ${monthLabel(shownMonth)}` : `Experimental outlook, ${outlook ? monthLabel(outlook.forecastMonth) : "not issued"}`}
+            {layer === "observed" ? t.observedIn(ml(shownMonth)) : t.outlookFor(outlook ? ml(outlook.forecastMonth) : t.notIssued)}
           </p>
           <p className="mt-1 text-lg leading-snug font-semibold text-balance text-ink lg:text-xl">
-            {layer === "observed" ? regionHeadline(stories, shownMonth) : outlookHeadline(outlook)}
+            {layer === "observed" ? regionHeadline(stories, shownMonth, lang) : outlookHeadline(outlook, t)}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <DemoBadge meta={region.data.meta} />
@@ -103,7 +108,7 @@ export function DashboardView() {
                 layer === l && "bg-forest text-white hover:text-white",
               )}
             >
-              {l === "observed" ? "Now" : "Next month"}
+              {l === "observed" ? t.now : t.nextMonth}
             </button>
           ))}
         </div>
@@ -113,7 +118,7 @@ export function DashboardView() {
             <MapLegend />
           </div>
           <div className={cn(float, "flex items-center gap-2 px-2 py-1.5 lg:min-w-[26rem]")}>
-            <button type="button" aria-label="Previous month" disabled={idx <= 0} onClick={() => goMonth(idx - 1)} className="grid size-8 place-items-center rounded-[4px] text-ink hover:bg-muted disabled:opacity-40">
+            <button type="button" aria-label={t.previousMonth} disabled={idx <= 0} onClick={() => goMonth(idx - 1)} className="grid size-8 place-items-center rounded-[4px] text-ink hover:bg-muted disabled:opacity-40">
               <ChevronLeft aria-hidden className="size-4" />
             </button>
             <input
@@ -122,14 +127,14 @@ export function DashboardView() {
               max={Math.max(months.length - 1, 0)}
               value={Math.max(idx, 0)}
               onChange={(e) => goMonth(Number(e.target.value))}
-              aria-label="Month"
-              aria-valuetext={monthLabel(shownMonth)}
+              aria-label={t.month}
+              aria-valuetext={ml(shownMonth)}
               className="tig-timeline min-w-0 flex-1"
             />
-            <button type="button" aria-label="Next month" disabled={idx >= months.length - 1} onClick={() => goMonth(idx + 1)} className="grid size-8 place-items-center rounded-[4px] text-ink hover:bg-muted disabled:opacity-40">
+            <button type="button" aria-label={t.nextMonth} disabled={idx >= months.length - 1} onClick={() => goMonth(idx + 1)} className="grid size-8 place-items-center rounded-[4px] text-ink hover:bg-muted disabled:opacity-40">
               <ChevronRight aria-hidden className="size-4" />
             </button>
-            <span className="num w-20 shrink-0 text-right text-sm font-medium text-ink">{monthLabel(shownMonth, "short")}</span>
+            <span className="num w-20 shrink-0 text-right text-sm font-medium text-ink">{ml(shownMonth, "short")}</span>
           </div>
         </div>
       </section>
@@ -137,24 +142,31 @@ export function DashboardView() {
       {/* Bulletin: reads like a news front page, worst province first. */}
       <section aria-labelledby="bulletin-title" className="mx-auto w-full max-w-6xl pt-10">
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-forest pb-2">
-          <h2 id="bulletin-title" className="text-2xl font-semibold tracking-[-0.01em] text-forest">Drought bulletin</h2>
+          <h2 id="bulletin-title" className="text-2xl font-semibold tracking-[-0.01em] text-forest">{t.bulletin}</h2>
           <p className="text-sm text-ink-muted">
-            Eastern Visayas · {monthLabel(shownMonth)} · Source: {source.join(", ") || "not stated"}
+            {t.sourceLine(ml(shownMonth), source.join(", ") || t.notStated)}
           </p>
         </div>
+
+        <FarmerSummary
+          monthText={ml(shownMonth)}
+          rows={[...stories]
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((s) => ({ province: s.province, name: s.name, now: s.classId, next: outlookClasses[s.province] }))}
+        />
 
         {!top && (
           <article aria-labelledby="top-story" className="grid gap-6 border-b border-line py-6 lg:grid-cols-[3fr_2fr]">
             <div>
               <h3 id="top-story" className="text-3xl leading-tight font-semibold tracking-[-0.015em] text-balance text-ink lg:text-4xl">
-                {regionHeadline(stories, shownMonth)}
+                {regionHeadline(stories, shownMonth, lang)}
               </h3>
               <p className="mt-3 max-w-[65ch] text-[17px] leading-relaxed text-ink">
-                {regionalCountsText(d.regional_summary)}. Each province&apos;s rain over the past three months is listed below, driest first.
+                {t.regionLead(regionalCountsText(d.regional_summary, lang))}
               </p>
             </div>
             <div className="lg:border-l lg:border-line lg:pl-6">
-              <RegionOutlook outlook={outlook} />
+              <RegionOutlook outlook={outlook} t={t} lang={lang} />
             </div>
           </article>
         )}
@@ -170,10 +182,10 @@ export function DashboardView() {
               {top.outlook && <p className="mt-3 max-w-[65ch] text-[15px] text-ink-muted">{top.outlook}</p>}
               <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
                 <Link href={`/monitoring?province=${top.province}&month=${shownMonth}`} className="font-medium text-forest underline underline-offset-4">
-                  Full detail for {top.name}
+                  {t.fullDetail(top.name)}
                 </Link>
                 <Link href={`/predictions?province=${top.province}`} className="font-medium text-forest underline underline-offset-4">
-                  Read the outlook
+                  {t.readOutlook}
                 </Link>
               </p>
             </div>
@@ -182,53 +194,55 @@ export function DashboardView() {
                 trend.isError ? (
                   <ErrorState error={trend.error} onRetry={() => trend.refetch()} />
                 ) : trend.data ? (
-                  <RainfallSparkline points={trend.data.data} title={`${top.name} monthly rainfall, last 12 months`} />
+                  <RainfallSparkline points={trend.data.data} title={t.rainTrendTitle(top.name)} />
                 ) : (
-                  <p className="text-sm text-ink-muted">Loading rainfall trend…</p>
+                  <p className="text-sm text-ink-muted">{t.loadingTrend}</p>
                 )
               ) : (
-                <RegionOutlook outlook={outlook} />
+                <RegionOutlook outlook={outlook} t={t} lang={lang} />
               )}
             </div>
           </article>
         )}
 
-        <ul aria-label="Other provinces" className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+        <ul aria-label={t.otherProvinces} className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
           {rest.map((s) => (
-            <StoryItem key={s.province} story={s} onShow={() => select(s.province)} />
+            <StoryItem key={s.province} story={s} onShow={() => select(s.province)} t={t} />
           ))}
         </ul>
 
         {top && province && (
           <div className="mt-6 border-t border-line pt-6">
-            <RegionOutlook outlook={outlook} />
+            <RegionOutlook outlook={outlook} t={t} lang={lang} />
           </div>
         )}
 
         <p className="mt-8 border-t border-line pt-4 pb-2 text-xs text-ink-muted">
-          SPI-3 compares the last three months of rain with normal for the time of year. Outlooks are experimental model output, not an official
-          forecast. Follow PAGASA advisories. <Link href="/methodology" className="underline underline-offset-2">How this is calculated</Link>.
+          {t.footer}{" "}
+          <Link href="/methodology" className="underline underline-offset-2">
+            {t.howCalculated}
+          </Link>
+          .
         </p>
       </section>
     </div>
   );
 }
 
-function outlookHeadline(o: ReturnType<typeof regionalOutlook>): string {
-  if (!o) return "No outlook issued yet";
-  const bad = o.counts[1] + o.counts[2] + o.counts[3];
-  return bad ? `${bad} of ${o.total} provinces may be in drought next month` : "No province expected in drought next month";
+function outlookHeadline(o: ReturnType<typeof regionalOutlook>, t: Dict): string {
+  if (!o) return t.noOutlook;
+  return t.outlookHeadline(o.counts[1] + o.counts[2] + o.counts[3], o.total);
 }
 
-function RegionOutlook({ outlook }: { outlook: ReturnType<typeof regionalOutlook> }) {
+function RegionOutlook({ outlook, t, lang }: { outlook: ReturnType<typeof regionalOutlook>; t: Dict; lang: Lang }) {
   return (
     <div>
-      <h3 className="text-base font-semibold text-ink">Next month across the region</h3>
-      <p className="mt-1 text-xs text-ink-muted">Experimental outlook. Model agreement is not a measure of confidence.</p>
+      <h3 className="text-base font-semibold text-ink">{t.regionNext}</h3>
+      <p className="mt-1 text-xs text-ink-muted">{t.experimentalNote}</p>
       {outlook ? (
         <>
-          <p className="mt-3 text-[15px] text-ink">{outlookHeadline(outlook)}, {monthLabel(outlook.forecastMonth)}.</p>
-          <ul aria-label="Provinces by expected drought level next month" className="mt-3 flex flex-col gap-1.5">
+          <p className="mt-3 text-[15px] text-ink">{outlookHeadline(outlook, t)}, {monthLabel(outlook.forecastMonth, "long", lang)}.</p>
+          <ul aria-label={t.byExpectedLevel} className="mt-3 flex flex-col gap-1.5">
             {([0, 1, 2, 3] as const).map((c) => (
               <li key={c} className="flex items-center justify-between gap-3">
                 <SeverityLabel classId={c} />
@@ -238,18 +252,18 @@ function RegionOutlook({ outlook }: { outlook: ReturnType<typeof regionalOutlook
           </ul>
           {outlook.disagree > 0 && (
             <p className="mt-3 text-sm text-ink-muted">
-              Models disagree in {outlook.disagree} of {outlook.total} provinces.
+              {t.disagree(outlook.disagree, outlook.total)}
             </p>
           )}
         </>
       ) : (
-        <p className="mt-3 text-sm text-ink-muted">No outlook has been issued from this month&apos;s data.</p>
+        <p className="mt-3 text-sm text-ink-muted">{t.noOutlookFromMonth}</p>
       )}
     </div>
   );
 }
 
-function StoryItem({ story, onShow }: { story: Story; onShow: () => void }) {
+function StoryItem({ story, onShow, t }: { story: Story; onShow: () => void; t: Dict }) {
   return (
     <li className="border-b border-line py-5">
       <article aria-labelledby={`story-${story.province}`}>
@@ -260,7 +274,7 @@ function StoryItem({ story, onShow }: { story: Story; onShow: () => void }) {
         <p className="mt-1.5 text-sm leading-relaxed text-ink">{story.lead}</p>
         {story.outlook && <p className="mt-1.5 text-sm text-ink-muted">{story.outlook}</p>}
         <button type="button" onClick={onShow} className="mt-2 text-sm font-medium text-forest underline underline-offset-4 hover:text-forest-2">
-          Show {story.name} on the map
+          {t.showOnMap(story.name)}
         </button>
       </article>
     </li>
