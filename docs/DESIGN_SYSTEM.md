@@ -39,17 +39,18 @@ The SPI-3 drought classes and their colours come only from `packages/contracts/d
 
 | id | Key | Label | Colour | Swatch on white | Label text (#202923 on white) |
 |---|---|---|---|---|---|
-| 0 | none | No drought | #6E8F5E | 3.65:1 | 14.97:1 |
-| 1 | moderate | Moderate drought | #B07D12 | 3.63:1 | 14.97:1 |
-| 2 | severe | Severe drought | #C2611F | 4.18:1 | 14.97:1 |
+| 0 | none | No drought | #DCEBE3 | 1.23:1 (outlined) | 14.97:1 |
+| 1 | moderate | Moderate drought | #F2B544 | 1.83:1 (outlined) | 14.97:1 |
+| 2 | severe | Severe drought | #D8672A | 3.56:1 | 14.97:1 |
 | 3 | extreme | Extreme drought | #8E1F1F | 8.88:1 | 14.97:1 |
 | null | missing | No data | #A3A8A4 + hatch | 2.42:1 (outlined) | 14.97:1 |
 
 How the scale stays accessible:
 
 - **Severity always pairs colour with its text label.** Never show a swatch, map fill or chip on colour alone. `SeverityLabel` (`components/severity-swatch.tsx`) renders both.
-- Labels sit beside the swatch in ink (#202923), never on top of the fill. If text must sit on a fill, it has to pass 4.5:1 for that fill: ink passes on missing (6.20:1) but not moderate (4.13:1), white passes on severe (4.18:1 is large-text only) and extreme (8.88:1). Check before you use it.
-- Missing falls below 3:1 against white (moderate was darkened to #B07D12, 3.63:1, on 2026-11-29). Every swatch instead carries a 1px `--line-strong` outline (4.97:1), which gives the shape a boundary that passes the non-text contrast check, and the text label carries the meaning.
+- **The scale is ordinal: lighter means less drought.** Since 2026-12-05 it follows the US Drought Monitor's pattern (pale, tan, orange, dark red) instead of green-to-red, so each step is darker than the one before. The previous colours failed the dataviz validator: moderate and severe were 7.5 apart for normal vision and 2.4 for deuteranopia (floor 15). The current set passes all-pairs separation: worst normal 18.4 (none↔moderate), worst colour-blind 16.8 (moderate↔severe, deutan). Re-check any change with the dataviz skill's `validate_palette.js --pairs all` and `--ordinal`.
+- Labels sit beside the swatch in ink (#202923), never on top of the fill. If text must sit on a fill, it has to pass 4.5:1 for that fill: ink passes on none (12.14:1) and moderate (8.18:1) but not severe (4.20:1, large text only); white passes only on extreme (8.88:1). Map labels use ink with a white halo, which keeps them readable on every fill.
+- None, moderate and missing fall below 3:1 against white. Every swatch carries a 1px `--line-strong` outline (4.97:1), which gives the shape a boundary that passes the non-text contrast check, and the text label carries the meaning. On the map, provinces have a dark outline for the same reason.
 - Missing data is grey plus a 45° hatch (`hatch-missing` utility), so it reads as "no data" in greyscale and to colour-blind viewers, not as a fifth severity.
 
 ## Data state vocabulary

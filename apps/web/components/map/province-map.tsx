@@ -33,11 +33,11 @@ const CITIES: { name: string; province: string; at: [number, number]; named?: bo
   { name: "Tacloban", province: "PH-LEY", at: [11.244, 125.004], named: true },
   { name: "Ormoc", province: "PH-LEY", at: [11.006, 124.607], named: true },
   { name: "Baybay", province: "PH-LEY", at: [10.678, 124.8] },
-  { name: "Maasin", province: "PH-SLE", at: [10.133, 124.845] },
-  { name: "Naval", province: "PH-BIL", at: [11.561, 124.396] },
+  { name: "Maasin", province: "PH-SLE", at: [10.133, 124.845], named: true },
+  { name: "Naval", province: "PH-BIL", at: [11.561, 124.396], named: true },
   { name: "Catbalogan", province: "PH-WSA", at: [11.775, 124.886], named: true },
   { name: "Calbayog", province: "PH-WSA", at: [12.067, 124.596] },
-  { name: "Borongan", province: "PH-EAS", at: [11.608, 125.432] },
+  { name: "Borongan", province: "PH-EAS", at: [11.608, 125.432], named: true },
   { name: "Catarman", province: "PH-NSA", at: [12.499, 124.638], named: true },
 ];
 
@@ -72,6 +72,9 @@ function ensureHatch(svg: SVGSVGElement | null | undefined) {
 /** Between these zooms we name every town; from TOWN_ZOOM_END the names-only base layer does it. */
 const TOWN_ZOOM = 9;
 const TOWN_ZOOM_END = 11;
+
+/** Hand-placed label points where the computed centre lands on a city name. */
+const LABEL_AT: Record<string, L.LatLngExpression> = { "PH-EAS": [11.95, 125.42] };
 
 /** Label point: centre of a feature's largest polygon, so the label sits on the main island. */
 function labelPoint(f: Feature): L.LatLng {
@@ -137,7 +140,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
   // Label points: centre of each province's largest polygon, so labels sit on the main island.
   const labels = useMemo(
     () =>
-      boundaries.features.map((f) => ({ code: code(f), name: names[code(f)], at: labelPoint(f) })),
+      boundaries.features.map((f) => ({ code: code(f), name: names[code(f)], at: LABEL_AT[code(f)] ?? labelPoint(f) })),
     [boundaries, names],
   );
   const townLabels = useMemo(
@@ -152,8 +155,10 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
     return {
       fillColor: s.key === "missing" ? `url(#${HATCH_ID})` : s.color,
       fillOpacity: latest.current.dimmed.includes(code(f)) ? 0.2 : 1,
-      color: isSel ? "#17382E" : "#FFFFFF",
-      weight: isSel ? 3 : 1,
+      // Dark outline: pale classes (no drought, moderate) need an edge against the light base map.
+      color: isSel ? "#17382E" : "#3F4A44",
+      weight: isSel ? 3 : 1.25,
+      opacity: isSel ? 1 : 0.85,
     };
   };
 
@@ -230,10 +235,10 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       <ZoomWatch onZoom={setZoom} />
       <CtrlWheelZoom />
       {/* Town and city outlines. Drought is computed per province, so a town shows its province's value. */}
-      {towns.data && (
+      {towns.data && zoom >= TOWN_ZOOM && (
         <GeoJSON
           data={towns.data}
-          style={{ color: "#17382E", weight: 0.6, opacity: 0.55, fillOpacity: 0, dashArray: "2 3" }}
+          style={{ color: "#3F4A44", weight: 0.75, opacity: 0.6, fillOpacity: 0, dashArray: "3 3" }}
           onEachFeature={(f, layer) => {
             const prov = String(f.properties?.province ?? "");
             (layer as L.Path).bindTooltip(
@@ -261,7 +266,12 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
           position={l.at}
           interactive={false}
           keyboard={false}
-          icon={L.divIcon({ className: "tig-province-label", html: l.name, iconSize: [0, 0] })}
+          // Name plus drought level in words, so the map reads without hovering.
+          icon={L.divIcon({
+            className: "tig-province-label",
+            html: `${l.name}<span class="tig-province-level">${severityText(lang, classes[l.code], severityFor(classes[l.code]).label)}</span>`,
+            iconSize: [0, 0],
+          })}
         />
       ))}
       {CITIES.map((c) => (
