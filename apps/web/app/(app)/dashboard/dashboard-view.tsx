@@ -9,7 +9,8 @@ import { DemoBadge } from "@/components/demo-badge";
 import { FarmerSummary } from "@/components/farmer-summary";
 import { Choropleth, MapLegend, useProvinceNames } from "@/components/map/choropleth";
 import { SeverityLabel } from "@/components/severity-swatch";
-import { ErrorState, LoadingBlock } from "@/components/states";
+import { DashboardSkeleton } from "@/components/skeletons";
+import { ErrorState } from "@/components/states";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { useUrlState } from "@/hooks/use-url-state";
 import { apiGet } from "@/lib/api";
@@ -40,7 +41,7 @@ export function DashboardView() {
     queryFn: () => apiGet("/api/v1/climate", { province, from: shiftMonth(shownMonth!, -11), to: shownMonth!, page_size: 12 }),
   });
 
-  if (region.isPending) return <LoadingBlock label={t.loadingStatus} className="h-64" />;
+  if (region.isPending) return <DashboardSkeleton label={t.loadingStatus} />;
   if (region.isError) return <ErrorState error={region.error} onRetry={() => region.refetch()} />;
   if (!d || !shownMonth) {
     return <ErrorState error={new Error(t.noObservations)} />;

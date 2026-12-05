@@ -7,7 +7,8 @@ import { useProvinceNames } from "@/components/map/choropleth";
 import { OutlookPanel } from "@/components/outlook-panel";
 import { PageHeader } from "@/components/page-header";
 import { SeverityLabel } from "@/components/severity-swatch";
-import { EmptyState, ErrorState, LoadingBlock, Panel } from "@/components/states";
+import { PredictionsSkeleton } from "@/components/skeletons";
+import { EmptyState, ErrorState, Panel } from "@/components/states";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { useUrlState } from "@/hooks/use-url-state";
 import { apiGet } from "@/lib/api";
@@ -86,7 +87,7 @@ export function PredictionsView() {
       </>
     );
   }
-  if (dash.isPending) return <>{header}<LoadingBlock label={t.loadingOutlook} className="h-48" /></>;
+  if (dash.isPending) return <>{header}<PredictionsSkeleton label={t.loadingOutlook} /></>;
   if (dash.isError) return <>{header}<ErrorState error={dash.error} onRetry={() => dash.refetch()} /></>;
   const p = dash.data.data.prediction;
   const name = names[province] ?? province;

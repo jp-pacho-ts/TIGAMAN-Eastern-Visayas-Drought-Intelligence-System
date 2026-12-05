@@ -1,18 +1,13 @@
 "use client";
 
 import { AlertTriangle, RotateCw } from "lucide-react";
+import { CardSkeleton } from "@/components/skeletons";
 import { ApiError } from "@/lib/api";
 import { useLang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export function LoadingBlock({ label, className }: { label: string; className?: string }) {
-  return (
-    // Pulse only the fill, so the label keeps full AA contrast.
-    <div role="status" className={cn("relative overflow-hidden rounded-md border border-line bg-surface p-5 text-sm text-ink-muted", className)}>
-      <span aria-hidden className="absolute inset-0 animate-pulse bg-muted/60 motion-reduce:animate-none" />
-      <span className="relative">{label}</span>
-    </div>
-  );
+  return <CardSkeleton label={label} className={className} />;
 }
 
 export function ErrorState({ error, onRetry, className }: { error: unknown; onRetry?: () => void; className?: string }) {
