@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { RainfallSparkline } from "@/components/charts/rainfall-sparkline";
 import { DemoBadge } from "@/components/demo-badge";
+import { FarmerSummary } from "@/components/farmer-summary";
 import { Choropleth, MapLegend, useProvinceNames } from "@/components/map/choropleth";
 import { SeverityLabel } from "@/components/severity-swatch";
 import { ErrorState, LoadingBlock } from "@/components/states";
@@ -142,6 +143,13 @@ export function DashboardView() {
             Eastern Visayas · {monthLabel(shownMonth)} · Source: {source.join(", ") || "not stated"}
           </p>
         </div>
+
+        <FarmerSummary
+          monthText={monthLabel(shownMonth)}
+          rows={[...stories]
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((s) => ({ province: s.province, name: s.name, now: s.classId, next: outlookClasses[s.province] }))}
+        />
 
         {!top && (
           <article aria-labelledby="top-story" className="grid gap-6 border-b border-line py-6 lg:grid-cols-[3fr_2fr]">
