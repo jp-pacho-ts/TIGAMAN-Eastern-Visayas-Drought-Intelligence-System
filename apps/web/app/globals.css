@@ -274,3 +274,4 @@
   white-space: nowrap;
   width: max-content !important;
 }
+.tig-hillshade { mix-blend-mode: multiply; }
