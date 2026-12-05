@@ -1,8 +1,9 @@
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import type { Feature, FeatureCollection } from "geojson";
-import { useEffect, useMemo, useRef } from "react";
-import { AttributionControl, GeoJSON, MapContainer, Marker, TileLayer, Tooltip } from "react-leaflet";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AttributionControl, GeoJSON, MapContainer, Marker, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
 import { signed } from "@/lib/format";
 import { severityFor } from "@/lib/severity";
 
@@ -63,6 +64,26 @@ function ensureHatch(svg: SVGSVGElement | null | undefined) {
   svg.prepend(defs);
 }
 
+/** From this zoom the fill turns translucent so street and barangay names show; below it colours match the legend. */
+const DETAIL_ZOOM = 10;
+
+function ZoomWatch({ onZoom }: { onZoom: (z: number) => void }) {
+  useMapEvents({ zoomend: (e) => onZoom(e.target.getZoom()) });
+  return null;
+}
+
+function useTowns() {
+  return useQuery({
+    queryKey: ["boundaries", "municipalities"],
+    queryFn: async (): Promise<FeatureCollection> => {
+      const r = await fetch("/boundaries/eastern-visayas-municipalities.geojson");
+      if (!r.ok) throw new Error("Town boundaries could not be loaded.");
+      return r.json();
+    },
+    staleTime: Infinity,
+  });
+}
+
 /** Rough planar area of a ring, only to pick a province's largest island. */
 function area(ring: L.LatLng[]) {
   let a = 0;
@@ -72,8 +93,11 @@ function area(ring: L.LatLng[]) {
 
 export default function ProvinceMap({ boundaries, classes, selected, onSelect, monthText, dimmed = [], details }: MapProps) {
   const layerRef = useRef<L.GeoJSON>(null);
-  const latest = useRef({ classes, selected, onSelect, monthText, dimmed, details });
-  latest.current = { classes, selected, onSelect, monthText, dimmed, details };
+  const [zoom, setZoom] = useState(0);
+  const detail = zoom >= DETAIL_ZOOM;
+  const towns = useTowns();
+  const latest = useRef({ classes, selected, onSelect, monthText, dimmed, details, detail });
+  latest.current = { classes, selected, onSelect, monthText, dimmed, details, detail };
   const bounds = useMemo(() => L.geoJSON(boundaries).getBounds(), [boundaries]);
   const names = useMemo(
     () => Object.fromEntries(boundaries.features.map((f) => [code(f), String(f.properties?.name ?? "")])),
@@ -96,8 +120,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
     const isSel = code(f) === latest.current.selected;
     return {
       fillColor: s.key === "missing" ? `url(#${HATCH_ID})` : s.color,
-      // Translucent so the place names on the base map show through.
-      fillOpacity: latest.current.dimmed.includes(code(f)) ? 0.15 : 0.55,
+      fillOpacity: latest.current.dimmed.includes(code(f)) ? 0.2 : latest.current.detail ? 0.5 : 1,
       color: isSel ? "#17382E" : "#FFFFFF",
       weight: isSel ? 3 : 1,
     };
@@ -116,13 +139,13 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       if (code(layer.feature) === selected) layer.bringToFront();
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [classes, selected, monthText, dimmed.join(), details]);
+  }, [classes, selected, monthText, dimmed.join(), details, detail]);
 
   return (
     <MapContainer
       bounds={bounds}
       boundsOptions={{ padding: [12, 12] }}
-      className="tig-map size-full"
+      className={`tig-map size-full${detail ? " tig-map-detail" : ""}`}
       scrollWheelZoom={false}
       attributionControl={false}
       zoomSnap={0.25}
@@ -167,6 +190,23 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
         }}
         attribution={BOUNDARY_CREDIT}
       />
+      <ZoomWatch onZoom={setZoom} />
+      {/* Town and city outlines. Drought is computed per province, so a town shows its province's value. */}
+      {towns.data && (
+        <GeoJSON
+          data={towns.data}
+          style={{ color: "#17382E", weight: 0.6, opacity: 0.55, fillOpacity: 0, dashArray: "2 3" }}
+          onEachFeature={(f, layer) => {
+            const prov = String(f.properties?.province ?? "");
+            (layer as L.Path).bindTooltip(
+              () =>
+                `${f.properties?.name}, ${names[prov]}: ${droughtText(prov, latest.current.classes[prov], latest.current.details)} (province value), ${latest.current.monthText}`,
+              { sticky: true, direction: "top", className: "tig-tooltip" },
+            );
+            layer.on("click", () => latest.current.onSelect(prov));
+          }}
+        />
+      )}
       {labels.map((l) => (
         <Marker
           key={l.code}
