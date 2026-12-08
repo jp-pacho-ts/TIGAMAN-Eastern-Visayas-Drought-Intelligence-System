@@ -27,7 +27,7 @@ export function OutlookPanel({
   return (
     <section
       aria-labelledby="outlook-title"
-      className={cn("rounded-md border border-dashed border-forest-2/60 bg-[#F3F6F1] p-4 lg:p-5", className)}
+      className={cn("rounded-md border border-dashed border-forest-2/60 bg-tint p-4 lg:p-5", className)}
     >
       <div className="flex flex-wrap items-center gap-2">
         <FlaskConical aria-hidden className="size-4 text-forest-2" />

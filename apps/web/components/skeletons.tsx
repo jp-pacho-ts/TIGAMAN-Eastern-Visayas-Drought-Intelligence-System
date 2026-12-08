@@ -35,7 +35,7 @@ export function DashboardSkeleton({ label }: { label: string }) {
   return (
     <div role="status" aria-busy className="flex flex-col">
       <Busy label={label} />
-      <div className="relative -mx-4 -mt-6 h-[68dvh] min-h-[420px] bg-[#E9EEF0] lg:-mx-6 lg:h-[calc(100dvh-6.5rem)]">
+      <div className="relative -mx-4 -mt-6 h-[68dvh] min-h-[420px] bg-map-bg lg:-mx-6 lg:h-[calc(100dvh-6.5rem)]">
         <Card className="absolute top-[3.75rem] left-3 w-[min(24rem,calc(100%-1.5rem))] lg:top-4 lg:left-4">
           <Skeleton className="h-3 w-32" />
           <Skeleton className="mt-3 h-6 w-full" />
