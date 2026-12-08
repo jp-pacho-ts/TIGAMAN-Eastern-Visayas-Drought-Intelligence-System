@@ -15,7 +15,7 @@ from app.api.v1.public import get_connection
 from app.core.config import Settings
 from app.db.models import ActivityLog, Prediction
 from app.main import create_app
-from app.predictions import SklearnPredictionProvider
+from app.predictions import ProviderUnavailable, SklearnPredictionProvider
 from app.seed import generate_observations, seed_database
 
 auth_db = test_auth.auth_db
@@ -244,6 +244,46 @@ def test_sklearn_provider_matches_bundle_expected_outputs():
         assert got.decision_tree_class == want["decision_tree_class"]
         assert abs(float(got.knn_predicted_spi3) - want["knn_predicted_spi3"]) < 0.001
         assert got.is_synthetic is False and got.provider == "sklearn"
+
+
+BUNDLE_H2 = BUNDLE.with_name("tigaman-v1-h2")
+
+
+@pytest.mark.skipif(
+    not (BUNDLE_H2 / "model_metadata.json").exists(), reason="no local 2-month bundle"
+)
+def test_h2_provider_forecasts_two_months_after_the_data_month():
+    settings = Settings(
+        _env_file=None,
+        prediction_provider="sklearn",
+        model_artifact_dir=BUNDLE,
+        model_h2_artifact_dir=BUNDLE_H2,
+    )
+    sample = json.loads(
+        (BUNDLE_H2 / "inference_sample.json").read_text(encoding="utf-8")
+    )[0]
+    want = json.loads(
+        (BUNDLE_H2 / "inference_expected.json").read_text(encoding="utf-8")
+    )[0]
+    features = {
+        k: v for k, v in sample.items() if k not in ("forecast_month", "data_cutoff")
+    }
+    got = SklearnPredictionProvider(settings, lambda *_: features, horizon=2).predict(
+        sample["province_id"], date(2026, 10, 1)
+    )
+    assert got.forecast_month == date(2026, 12, 1) and got.data_cutoff == date(
+        2026, 10, 31
+    )
+    assert got.provider == "sklearn-h2"
+    assert got.decision_tree_class == want["decision_tree_class"]
+    assert abs(float(got.knn_predicted_spi3) - want["knn_predicted_spi3"]) < 0.001
+
+
+def test_h2_provider_unavailable_without_its_bundle_dir():
+    with pytest.raises(ProviderUnavailable):
+        SklearnPredictionProvider(
+            Settings(_env_file=None, model_h2_artifact_dir=None), horizon=2
+        )
 
 
 @pytest.mark.skipif(

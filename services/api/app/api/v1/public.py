@@ -20,6 +20,7 @@ from app.db.models import ClimateRecord, EnsoRecord, ModelVersion, Prediction, P
 from app.predictions import (
     ProviderStatus,
     SklearnPredictionProvider,
+    month_plus,
     next_month,
     select_provider,
 )
@@ -27,6 +28,7 @@ from app.predictions.outlook import WARNING_CUTOFF, province_outlooks
 from app.predictions.records import (
     PredictionData,
     PredictionPage,
+    h2_prediction_rows,
     newest_first,
     prediction_data,
     prediction_page,
@@ -119,6 +121,11 @@ class DashboardData(BaseModel):
     prediction: PredictionData | None
     predictions: list[PredictionData] = Field(
         description="Newest prediction per province for the month after the selected observation month."
+    )
+    predictions_2_months: list[PredictionData] = Field(
+        default=[],
+        description="Two-months-ahead models, one per province, for two months after the selected observation "
+        "month. Less reliable than `predictions`; empty when no 2-month bundle is configured.",
     )
 
 
@@ -404,6 +411,7 @@ def dashboard(
     regional_records = []
     enso_record = None
     predictions = []
+    predictions_2 = []
     if selected_month is not None:
         month_start = date.fromisoformat(f"{selected_month}-01")
         # Real rows sort first. Keep one row per province for regional counts.
@@ -437,6 +445,14 @@ def dashboard(
                 .order_by(Province.code, *newest_first)
             )
             predictions = [prediction_data(row) for row in connection.execute(query)]
+            query = (
+                h2_prediction_rows.where(
+                    Prediction.forecast_month == month_plus(month_start, 2)
+                )
+                .ext(distinct_on(Province.code))
+                .order_by(Province.code, *newest_first)
+            )
+            predictions_2 = [prediction_data(row) for row in connection.execute(query)]
 
     counts = Counter(record.drought_class for record in regional_records)
     province_count = connection.scalar(select(func.count()).select_from(Province))
@@ -446,7 +462,7 @@ def dashboard(
         | {"missing": counts[None]}
     )
     # The regional summary uses every regional row, even with a province filter.
-    contributing_rows = [*regional_records, *predictions]
+    contributing_rows = [*regional_records, *predictions, *predictions_2]
     if enso_record is not None:
         contributing_rows.append(enso_record)
     return SuccessResponse(
@@ -465,6 +481,7 @@ def dashboard(
                 (row for row in predictions if row.province == province), None
             ),
             predictions=predictions,
+            predictions_2_months=predictions_2,
         ),
         meta=ResponseMeta(**provenance(contributing_rows)),
     )

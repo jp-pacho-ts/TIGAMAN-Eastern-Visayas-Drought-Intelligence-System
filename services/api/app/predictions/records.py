@@ -10,10 +10,12 @@ from tigaman_climate import class_label
 from app.core.responses import ResponseMeta, SuccessResponse
 from app.db.models import ClimateRecord, EnsoRecord, ModelVersion, Prediction, Province
 from app.predictions import (
+    H2_PROVIDER,
     ModelVersions,
     PredictionInputs,
     PredictionResult,
     ProviderName,
+    month_plus,
     next_month,
 )
 
@@ -57,7 +59,7 @@ class PredictionPage(SuccessResponse[list[PredictionData]]):
 prediction_table = Prediction.__table__
 dt_version = ModelVersion.__table__.alias("dt_version")
 knn_version = ModelVersion.__table__.alias("knn_version")
-prediction_rows = (
+all_prediction_rows = (
     select(
         prediction_table,
         Province.code.label("province"),
@@ -68,6 +70,9 @@ prediction_rows = (
     .outerjoin(dt_version, dt_version.c.id == Prediction.decision_tree_model_version_id)
     .outerjoin(knn_version, knn_version.c.id == Prediction.knn_model_version_id)
 )
+# Every existing view is about 1-month forecasts; 2-month rows are read only where asked for.
+prediction_rows = all_prediction_rows.where(Prediction.provider != H2_PROVIDER)
+h2_prediction_rows = all_prediction_rows.where(Prediction.provider == H2_PROVIDER)
 newest_first = (Prediction.issued_at.desc(), Prediction.id.desc())
 
 
@@ -135,7 +140,9 @@ def previous_month(month: date) -> date:
     return date(month.year - (month.month == 1), (month.month - 2) % 12 + 1, 1)
 
 
-def load_features(db, province_id: int, code: str, month: date) -> dict | None:
+def load_features(
+    db, province_id: int, code: str, month: date, horizon: int = 1
+) -> dict | None:
     """Model features for data month `month`, from real (non-synthetic) records only.
 
     Same rules as ml/src/features/build.py: rainfall of t, t-1, t-2 and their sum; SPI-3 of t and
@@ -162,8 +169,10 @@ def load_features(db, province_id: int, code: str, month: date) -> dict | None:
         return None
     if rows[month].spi3 is None or rows[m1].spi3 is None:
         return None
-    target = next_month(month)
-    issue = datetime(target.year, target.month, 1, tzinfo=UTC)
+    # Issued on the 1st of the month after the data month whatever the horizon; sin/cos describe the target.
+    target = month_plus(month, horizon)
+    issued = next_month(month)
+    issue = datetime(issued.year, issued.month, 1, tzinfo=UTC)
     oni = db.execute(
         select(EnsoRecord.observation_month, EnsoRecord.oni)
         .where(EnsoRecord.is_synthetic.is_(False), EnsoRecord.available_at <= issue)

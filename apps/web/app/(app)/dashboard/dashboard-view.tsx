@@ -21,7 +21,7 @@ import { useLang } from "@/lib/i18n";
 import type { Dict, Lang } from "@/lib/i18n-text";
 import { cn } from "@/lib/utils";
 
-type Layer = "observed" | "outlook";
+type Layer = "observed" | "outlook" | "outlook2";
 
 // Desktop shows the bulletin in a panel on the map; phones keep it below so the map stays visible.
 const WIDE = "(min-width: 1024px)";
@@ -85,8 +85,13 @@ export function DashboardView() {
   const top = (province && stories.find((s) => s.province === province)) || stories.find((s) => s.classId != null && s.classId >= 1);
   const rest = stories.filter((s) => s !== top);
   const outlook = regionalOutlook(d.predictions);
+  const outlook2 = regionalOutlook(d.predictions_2_months ?? []);
   const layer: Layer = chosenLayer ?? (outlook ? "outlook" : "observed");
-  const outlookClasses = Object.fromEntries(d.predictions.map((p) => [p.province, p.knn.derived_class]));
+  // The map and bulletin follow whichever forecast layer is shown; KNN classes, as for next month.
+  const forecast = layer === "outlook2" ? outlook2 : outlook;
+  const outlookClasses = Object.fromEntries(
+    (layer === "outlook2" ? (d.predictions_2_months ?? []) : d.predictions).map((p) => [p.province, p.knn.derived_class]),
+  );
   const months = allMonths;
   const idx = atIdx;
   const picked = province ? stories.find((s) => s.province === province) : undefined;
@@ -199,10 +204,10 @@ export function DashboardView() {
         <Choropleth
           bare
           rows={d.climate}
-          classOverride={layer === "outlook" ? outlookClasses : undefined}
+          classOverride={layer !== "observed" ? outlookClasses : undefined}
           selected={province}
           onSelect={select}
-          monthText={layer === "outlook" && outlook ? t.outlookOn(ml(outlook.forecastMonth)) : ml(shownMonth)}
+          monthText={layer !== "observed" && forecast ? t.outlookOn(ml(forecast.forecastMonth)) : ml(shownMonth)}
           className="size-full"
         />
 
@@ -210,7 +215,7 @@ export function DashboardView() {
           {picked ? (
             <>
               <div className="flex items-start justify-between gap-2">
-                <SeverityLabel classId={layer === "outlook" ? (outlookClasses[picked.province] ?? null) : picked.classId} />
+                <SeverityLabel classId={layer !== "observed" ? (outlookClasses[picked.province] ?? null) : picked.classId} />
                 <button type="button" aria-label={t.close} onClick={() => setProvince(null)} className="-mt-1 -mr-1 grid size-7 place-items-center rounded-[4px] text-ink-muted hover:bg-muted hover:text-ink">
                   <X aria-hidden className="size-4" />
                 </button>
@@ -218,6 +223,7 @@ export function DashboardView() {
               <p className="mt-1.5 text-lg leading-snug font-semibold text-balance text-ink lg:text-xl">{picked.headline}</p>
               <p className="mt-1.5 text-sm leading-relaxed text-ink">{picked.lead}</p>
               {picked.outlook && <p className="mt-1.5 text-sm text-ink-muted">{picked.outlook}</p>}
+              {layer === "outlook2" && <p className="mt-1.5 text-sm text-ink-muted">{t.twoMonthsNote}</p>}
               {picked.outlook && <ElNinoWarning oni={oni} className="mt-2" />}
               <Link href={`/monitoring?province=${picked.province}&month=${shownMonth}`} className="mt-2 inline-block text-sm font-medium text-forest underline underline-offset-4">
                 {t.fullDetail(picked.name)}
@@ -231,11 +237,12 @@ export function DashboardView() {
             </>
           ) : (<>
           <p className="text-xs text-ink-muted">
-            {layer === "observed" ? t.observedIn(ml(shownMonth)) : t.outlookFor(outlook ? ml(outlook.forecastMonth) : t.notIssued)}
+            {layer === "observed" ? t.observedIn(ml(shownMonth)) : t.outlookFor(forecast ? ml(forecast.forecastMonth) : t.notIssued)}
           </p>
           <p className="mt-1 text-lg leading-snug font-semibold text-balance text-ink lg:text-xl">
-            {layer === "observed" ? regionHeadline(stories, shownMonth, lang) : outlookHeadline(outlook, t, lang)}
+            {layer === "observed" ? regionHeadline(stories, shownMonth, lang) : outlookHeadline(forecast, t, lang)}
           </p>
+          {layer === "outlook2" && <p className="mt-1 text-sm text-ink-muted">{t.twoMonthsNote}</p>}
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <DemoBadge meta={region.data.meta} />
             {d.enso && (
@@ -249,7 +256,7 @@ export function DashboardView() {
         </div>
 
         <div role="radiogroup" aria-label="Map layer" className={cn(float, "absolute top-3 right-3 z-[500] flex p-1 lg:top-4 lg:right-4")}>
-          {(["outlook", "observed"] as const).map((l) => (
+          {(["outlook", ...(outlook2 ? (["outlook2"] as const) : []), "observed"] as const).map((l) => (
             <button
               key={l}
               type="button"
@@ -264,7 +271,9 @@ export function DashboardView() {
             >
               {l === "observed"
                 ? `${ml(shownMonth, "short")} · ${t.observedTag}`
-                : `${outlook ? ml(outlook.forecastMonth, "short") : t.nextMonth} · ${t.forecastTag}`}
+                : l === "outlook2" && outlook2
+                  ? `${ml(outlook2.forecastMonth, "short")} · ${t.forecastTag}`
+                  : `${outlook ? ml(outlook.forecastMonth, "short") : t.nextMonth} · ${t.forecastTag}`}
             </button>
           ))}
         </div>

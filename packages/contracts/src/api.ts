@@ -565,6 +565,12 @@ export interface components {
              * @description Newest prediction per province for the month after the selected observation month.
              */
             predictions: components["schemas"]["PredictionData"][];
+            /**
+             * Predictions 2 Months
+             * @description Two-months-ahead models, one per province, for two months after the selected observation month. Less reliable than `predictions`; empty when no 2-month bundle is configured.
+             * @default []
+             */
+            predictions_2_months: components["schemas"]["PredictionData"][];
             regional_summary: components["schemas"]["CategoryCounts"];
         };
         /** DatasetRow */
@@ -750,7 +756,7 @@ export interface components {
              * Provider
              * @enum {string}
              */
-            provider: "mock" | "sklearn";
+            provider: "mock" | "sklearn" | "sklearn-h2";
             /** Provider Is Synthetic */
             provider_is_synthetic: boolean;
             /** Reason */
@@ -861,7 +867,7 @@ export interface components {
              * Provider
              * @enum {string}
              */
-            provider: "mock" | "sklearn";
+            provider: "mock" | "sklearn" | "sklearn-h2";
             /** Province */
             province: string;
         };

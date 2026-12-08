@@ -121,6 +121,7 @@ def test_dashboard_latest_and_regional_counts(client):
         "enso",
         "prediction",
         "predictions",
+        "predictions_2_months",
         "climate",
         "regional_summary",
     }
