@@ -85,7 +85,7 @@ function Generate() {
             </p>
           )}
           <div>
-            <Button type="submit" disabled={!province || !month || gen.isPending} className="h-9 rounded-md bg-forest text-white hover:bg-forest/90">
+            <Button type="submit" disabled={!province || !month || gen.isPending} className="h-9 rounded-md bg-forest text-on-forest hover:bg-forest/90">
               {gen.isPending ? "Generating and saving…" : "Generate and save outlook"}
             </Button>
             <p className="mt-2 text-xs text-ink-muted">Saved as soon as it is generated. It appears on the public Predictions page.</p>

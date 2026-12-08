@@ -22,7 +22,7 @@ export function RainfallSparkline({ points, title }: { points: Point[]; title: s
       <LineChart responsive data={points} style={{ width: "100%", height: 64 }} margin={{ top: 6, right: 6, bottom: 2, left: 6 }} title={title}>
         <YAxis hide domain={[0, "dataMax"]} />
         <Tooltip
-          cursor={{ stroke: "#DDE3DD" }}
+          cursor={{ stroke: "var(--line)" }}
           content={({ active, payload }) => {
             const p = active && payload?.[0]?.payload as Point | undefined;
             if (!p) return null;
@@ -34,7 +34,7 @@ export function RainfallSparkline({ points, title }: { points: Point[]; title: s
             );
           }}
         />
-        <Line dataKey="rainfall_mm" stroke="#426B57" strokeWidth={2} dot={false} activeDot={{ r: 4, stroke: "#fff", strokeWidth: 2 }} connectNulls={false} isAnimationActive={false} />
+        <Line dataKey="rainfall_mm" stroke="var(--forest)" strokeWidth={2} dot={false} activeDot={{ r: 4, stroke: "var(--surface)", strokeWidth: 2 }} connectNulls={false} isAnimationActive={false} />
       </LineChart>
       <p className="flex justify-between text-[11px] text-ink-muted num">
         <span>{monthLabel(points[0].observation_month, "short")}</span>

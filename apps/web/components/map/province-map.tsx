@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AttributionControl, GeoJSON, MapContainer, Marker, Pane, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { signed } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
 import { DICT, type Lang, severityText } from "@/lib/i18n-text";
 import { severityFor } from "@/lib/severity";
 
@@ -130,6 +131,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
   const [zoom, setZoom] = useState(0);
   const towns = useTowns();
   const { lang, t } = useLang();
+  const dark = useTheme()[0] === "dark";
   const latest = useRef({ classes, selected, onSelect, monthText, dimmed, details, lang });
   latest.current = { classes, selected, onSelect, monthText, dimmed, details, lang };
   const bounds = useMemo(() => L.geoJSON(boundaries).getBounds(), [boundaries]);
@@ -156,7 +158,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       fillColor: s.key === "missing" ? `url(#${HATCH_ID})` : s.color,
       fillOpacity: latest.current.dimmed.includes(code(f)) ? 0.2 : 1,
       // Dark outline: pale classes (no drought, moderate) need an edge against the light base map.
-      color: isSel ? "#17382E" : "#3F4A44",
+      color: isSel ? (dark ? "#FFFFFF" : "#17382E") : dark ? "#0A100E" : "#3F4A44",
       weight: isSel ? 3 : 1.25,
       opacity: isSel ? 1 : 0.85,
     };
@@ -175,7 +177,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       if (code(layer.feature) === selected) layer.bringToFront();
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [classes, selected, monthText, dimmed.join(), details, lang]);
+  }, [classes, selected, monthText, dimmed.join(), details, lang, dark]);
 
   return (
     <MapContainer
@@ -189,7 +191,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
     >
       {/* Base map without names, then a names-only layer above the drought fill so no label sits under the colour. */}
       <TileLayer
-        url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+        url={`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${dark ? "Dark" : "Light"}_Gray_Base/MapServer/tile/{z}/{y}/{x}`}
         maxZoom={16}
         attribution="Base map and hillshade &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors"
       />
@@ -203,7 +205,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       </Pane>
       <Pane name="place-names" style={{ zIndex: 450, pointerEvents: "none" }}>
         <TileLayer
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+          url={`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${dark ? "Dark" : "Light"}_Gray_Reference/MapServer/tile/{z}/{y}/{x}`}
           maxZoom={16}
         />
       </Pane>

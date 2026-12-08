@@ -27,7 +27,7 @@ export default function OfflinePage() {
         </p>
         <Link
           href="/dashboard"
-          className="mt-6 inline-flex h-10 items-center rounded-md bg-forest px-4 text-sm font-medium text-white hover:bg-forest-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-2"
+          className="mt-6 inline-flex h-10 items-center rounded-md bg-forest px-4 text-sm font-medium text-on-forest hover:bg-forest-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-2"
         >
           Open saved dashboard
         </Link>

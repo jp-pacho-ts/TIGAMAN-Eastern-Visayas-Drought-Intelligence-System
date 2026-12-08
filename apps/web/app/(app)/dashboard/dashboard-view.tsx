@@ -36,7 +36,7 @@ function useWide() {
   );
 }
 
-const float = "rounded-md border border-line bg-surface shadow-[0_2px_10px_rgb(23_56_46/0.14)]";
+const float = "rounded-md border border-line bg-surface shadow-[var(--float-shadow)]";
 
 export function DashboardView() {
   const [province, setProvince] = useUrlState("province");
@@ -252,7 +252,7 @@ export function DashboardView() {
               disabled={l === "outlook" && !outlook}
               className={cn(
                 "h-8 rounded-[4px] px-3 text-sm font-medium text-ink-muted transition-colors hover:text-ink disabled:opacity-50",
-                layer === l && "bg-forest text-white hover:text-white",
+                layer === l && "bg-forest text-on-forest hover:text-on-forest",
               )}
             >
               {l === "observed" ? t.now : t.nextMonth}
@@ -269,7 +269,7 @@ export function DashboardView() {
               // Replay the last 12 months; the record goes back decades.
               if (!playing && idx >= months.length - 1) setMonth(months[Math.max(0, months.length - 12)]);
               setPlaying(!playing);
-            }} className="grid size-8 place-items-center rounded-[4px] bg-forest text-white hover:bg-forest-2 disabled:opacity-40">
+            }} className="grid size-8 place-items-center rounded-[4px] bg-forest text-on-forest hover:bg-forest-2 disabled:opacity-40">
               {playing ? <Pause aria-hidden className="size-4" /> : <Play aria-hidden className="size-4" />}
             </button>
             <button type="button" aria-label={t.previousMonth} disabled={idx <= 0} onClick={() => goMonth(idx - 1)} className="grid size-8 place-items-center rounded-[4px] text-ink hover:bg-muted disabled:opacity-40">

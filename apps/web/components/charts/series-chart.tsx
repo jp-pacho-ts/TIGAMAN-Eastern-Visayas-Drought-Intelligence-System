@@ -6,7 +6,7 @@ import { monthLabel, signed } from "@/lib/format";
 export type SeriesPoint = { month: string; value: number | null };
 type Ref = { y: number; label: string };
 
-const AXIS = { fontSize: 11, fill: "#66736B" };
+const AXIS = { fontSize: 11, fill: "var(--ink-muted)" };
 
 /** One series over time, one y-axis, hairline grid, crosshair tooltip. */
 export function SeriesChart({
@@ -30,21 +30,21 @@ export function SeriesChart({
 }) {
   return (
     <LineChart responsive data={points} style={{ width: "100%", height }} margin={{ top: 8, right: refs.some((r) => r.label) ? 84 : 12, bottom: 0, left: 0 }} title={title}>
-      <CartesianGrid stroke="#DDE3DD" vertical={false} />
+      <CartesianGrid stroke="var(--line)" vertical={false} />
       <XAxis
         dataKey="month"
         tick={AXIS}
         tickLine={false}
-        axisLine={{ stroke: "#DDE3DD" }}
+        axisLine={{ stroke: "var(--line)" }}
         tickFormatter={(m: string) => monthLabel(m, "short")}
         minTickGap={28}
       />
       <YAxis tick={AXIS} tickLine={false} axisLine={false} width={44} domain={domain ?? ["auto", "auto"]} ticks={ticks} allowDataOverflow tickFormatter={(v: number) => format(v)} />
       {refs.map((r) => (
-        <ReferenceLine key={r.y} y={r.y} stroke="#66736B" strokeOpacity={0.5} label={{ value: r.label, position: "right", fontSize: 10, fill: "#66736B" }} />
+        <ReferenceLine key={r.y} y={r.y} stroke="var(--ink-muted)" strokeOpacity={0.5} label={{ value: r.label, position: "right", fontSize: 10, fill: "var(--ink-muted)" }} />
       ))}
       <Tooltip
-        cursor={{ stroke: "#66736B", strokeWidth: 1 }}
+        cursor={{ stroke: "var(--ink-muted)", strokeWidth: 1 }}
         content={({ active, payload }) => {
           const p = active ? (payload?.[0]?.payload as SeriesPoint | undefined) : undefined;
           if (!p) return null;
@@ -56,7 +56,7 @@ export function SeriesChart({
           );
         }}
       />
-      <Line dataKey="value" stroke="#426B57" strokeWidth={2} dot={false} activeDot={{ r: 4, stroke: "#fff", strokeWidth: 2 }} isAnimationActive={false} />
+      <Line dataKey="value" stroke="var(--forest)" strokeWidth={2} dot={false} activeDot={{ r: 4, stroke: "var(--surface)", strokeWidth: 2 }} isAnimationActive={false} />
     </LineChart>
   );
 }

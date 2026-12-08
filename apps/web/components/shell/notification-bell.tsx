@@ -50,7 +50,7 @@ export function NotificationBell({ scope = "public" }: { scope?: "public" | "adm
       >
         <Bell aria-hidden className="size-4" strokeWidth={1.75} />
         {unread > 0 && (
-          <span aria-hidden className="num absolute -top-1 -right-1 min-w-4 rounded-full bg-forest px-1 text-[10px] leading-4 font-semibold text-white">
+          <span aria-hidden className="num absolute -top-1 -right-1 min-w-4 rounded-full bg-forest px-1 text-[10px] leading-4 font-semibold text-on-forest">
             {unread > 9 ? "9+" : unread}
           </span>
         )}

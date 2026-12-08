@@ -106,7 +106,7 @@ export function LoginForm() {
           </p>
         )}
       </div>
-      <Button type="submit" disabled={isSubmitting} className="mt-1 h-10 rounded-md bg-forest text-white hover:bg-forest/90">
+      <Button type="submit" disabled={isSubmitting} className="mt-1 h-10 rounded-md bg-forest text-on-forest hover:bg-forest/90">
         {isSubmitting ? "Signing in…" : "Sign in"}
       </Button>
     </form>
