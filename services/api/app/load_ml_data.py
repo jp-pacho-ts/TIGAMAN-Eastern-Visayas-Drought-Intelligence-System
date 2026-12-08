@@ -25,7 +25,12 @@ from tigaman_climate import classify_spi3
 from app.core.config import Settings
 from app.db.connection import build_engine
 from app.db.models import ClimateRecord, EnsoRecord, ModelVersion, Prediction, Province
-from app.predictions import SklearnPredictionProvider, next_month
+from app.predictions import (
+    H2_PROVIDER,
+    SklearnPredictionProvider,
+    month_plus,
+    next_month,
+)
 from app.predictions.records import load_features, prediction_values, version_ids
 
 # Area-weighted provincial mean of CHIRPS monthly; SPI-3 gamma, 1981-2010 calibration.
@@ -34,12 +39,6 @@ CLIMATE_SOURCE = "CHIRPS v3.0"
 PRELIM_SOURCE = "CHIRPS v3.0 preliminary"
 ENSO_SOURCE = "NOAA CPC ONI (ERSSTv5)"
 FIRST_PREDICTION_MONTH = date(2020, 12, 1)  # earlier months were used to fit the models
-
-
-def month_plus(month: date, n: int) -> date:
-    for _ in range(n):
-        month = next_month(month)
-    return month
 
 
 def enso_phase(oni: Decimal) -> str:
@@ -110,7 +109,9 @@ def load(connection: Connection, settings: Settings, keep_demo: bool) -> dict:
         ClimateRecord.__table__,
         EnsoRecord.__table__,
     )
-    connection.execute(pred.delete().where(pred.c.provider == "sklearn"))
+    connection.execute(
+        pred.delete().where(pred.c.provider.in_(["sklearn", H2_PROVIDER]))
+    )
     connection.execute(clim.delete().where(clim.c.data_source == CLIMATE_SOURCE))
     connection.execute(ens.delete().where(ens.c.data_source == ENSO_SOURCE))
     if not keep_demo:
@@ -175,6 +176,9 @@ def load(connection: Connection, settings: Settings, keep_demo: bool) -> dict:
         "predictions": store_predictions(
             connection, provider, ids, FIRST_PREDICTION_MONTH, latest
         ),
+        "predictions_2_months": store_h2(
+            connection, settings, ids, FIRST_PREDICTION_MONTH, latest
+        ),
         "latest": latest.isoformat()[:7],
     }
 
@@ -184,20 +188,20 @@ def store_predictions(connection, provider, ids: dict, first: date, last: date) 
     stored = 0
     for code, province_id in ids.items():
         provider.features = lambda c, m, pid=province_id: load_features(
-            connection, pid, c, m
+            connection, pid, c, m, provider.horizon
         )
         done = set(
             connection.scalars(
                 select(Prediction.forecast_month).where(
                     Prediction.province_id == province_id,
-                    Prediction.provider == "sklearn",
+                    Prediction.provider == provider.name,
                 )
             )
         )
         month = first
         while month <= last:
             if (
-                next_month(month) not in done
+                month_plus(month, provider.horizon) not in done
                 and provider.features(code, month) is not None
             ):
                 result = provider.predict(code, month)
@@ -211,6 +215,16 @@ def store_predictions(connection, provider, ids: dict, first: date, last: date) 
                 stored += 1
             month = next_month(month)
     return stored
+
+
+def store_h2(connection, settings: Settings, ids: dict, first: date, last: date) -> int:
+    """Two-months-ahead forecasts, when MODEL_H2_ARTIFACT_DIR is set. 2-month models are not registered
+    in model_versions (the model list shows the 1-month models), so their version ids stay empty."""
+    if settings.model_h2_artifact_dir is None:
+        return 0
+    provider = SklearnPredictionProvider(settings, horizon=2)
+    provider.bundle()  # refuse an unverified bundle
+    return store_predictions(connection, provider, ids, first, last)
 
 
 def update(connection: Connection, settings: Settings, path) -> dict:
@@ -229,7 +243,7 @@ def update(connection: Connection, settings: Settings, path) -> dict:
         )
     }
     # Preliminary rows are replaced by any newer value (final, or a re-issued preliminary), and the
-    # forecasts that used them (observation months m..m+2, forecast months m+1..m+3) are regenerated.
+    # forecasts that used them (observation months m..m+2, forecast months m+1..m+3, or m+2..m+4 at 2 months) are regenerated.
     replace = [
         (ids[r["province_code"]], r["observation_month"])
         for r in climate
@@ -248,8 +262,8 @@ def update(connection: Connection, settings: Settings, path) -> dict:
         connection.execute(
             pred.delete().where(
                 pred.c.province_id == pid,
-                pred.c.provider == "sklearn",
-                pred.c.forecast_month.in_([month_plus(m, k) for k in (1, 2, 3)]),
+                pred.c.provider.in_(["sklearn", H2_PROVIDER]),
+                pred.c.forecast_month.in_([month_plus(m, k) for k in (1, 2, 3, 4)]),
             )
         )
     have = set(stored) - set(replace)
@@ -277,11 +291,13 @@ def update(connection: Connection, settings: Settings, path) -> dict:
     added = (
         store_predictions(connection, provider, ids, months[0], latest) if months else 0
     )
+    added_h2 = store_h2(connection, settings, ids, months[0], latest) if months else 0
     return {
         "climate_added": len(new),
         "provisional_replaced": len(replace),
         "enso_added": len(new_enso),
         "predictions": added,
+        "predictions_2_months": added_h2,
         "months": [m.isoformat()[:7] for m in months],
     }
 

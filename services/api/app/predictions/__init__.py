@@ -14,7 +14,8 @@ from tigaman_climate import classify_spi3, knn_derived_class, models_agree
 
 from app.core.config import Settings
 
-ProviderName = Literal["mock", "sklearn"]
+ProviderName = Literal["mock", "sklearn", "sklearn-h2"]
+H2_PROVIDER = "sklearn-h2"
 
 
 class ModelVersions(BaseModel):
@@ -71,6 +72,12 @@ InputLookup = Callable[[str, date], PredictionInputs | None]
 
 def next_month(month: date) -> date:
     return date(month.year + month.month // 12, month.month % 12 + 1, 1)
+
+
+def month_plus(month: date, n: int) -> date:
+    for _ in range(n):
+        month = next_month(month)
+    return month
 
 
 class MockPredictionProvider:
@@ -160,13 +167,33 @@ def month_end(month: date) -> date:
 
 
 class SklearnPredictionProvider:
-    """Trained Decision Tree and KNN from the reviewed bundle in MODEL_ARTIFACT_DIR."""
+    """Trained Decision Tree and KNN from the reviewed bundle in MODEL_ARTIFACT_DIR.
+
+    horizon=2 uses MODEL_H2_ARTIFACT_DIR: same features, target two months after the data month.
+    """
 
     def __init__(
-        self, settings: Settings, features: FeatureLookup | None = None
+        self,
+        settings: Settings,
+        features: FeatureLookup | None = None,
+        horizon: int = 1,
     ) -> None:
-        self.dir = Path(settings.model_artifact_dir).resolve()
-        self.pins = tuple(sorted(settings.model_pinned_sha256.items()))
+        artifact_dir = (
+            settings.model_artifact_dir
+            if horizon == 1
+            else settings.model_h2_artifact_dir
+        )
+        if artifact_dir is None:
+            raise ProviderUnavailable("MODEL_H2_ARTIFACT_DIR is not set")
+        self.horizon = horizon
+        self.name: ProviderName = "sklearn" if horizon == 1 else H2_PROVIDER
+        self.dir = Path(artifact_dir).resolve()
+        pins = (
+            settings.model_pinned_sha256
+            if horizon == 1
+            else settings.model_h2_pinned_sha256
+        )
+        self.pins = tuple(sorted(pins.items()))
         self.features = features
 
     def bundle(self) -> dict:
@@ -195,7 +222,7 @@ class SklearnPredictionProvider:
         )
         if record is None:
             raise MissingObservation("Model features are unavailable for this month")
-        forecast = next_month(observation_month)
+        forecast = month_plus(observation_month, self.horizon)
         out = model_bundle.predict(
             bundle,
             [
@@ -220,7 +247,7 @@ class SklearnPredictionProvider:
             knn_predicted_spi3=spi3,
             knn_derived_class=knn_class,
             models_agree=bool(out["decision_tree_class"] == knn_class),
-            provider="sklearn",
+            provider=self.name,
             model_versions=ModelVersions(
                 dt=out["decision_tree_model_version"], knn=out["knn_model_version"]
             ),
