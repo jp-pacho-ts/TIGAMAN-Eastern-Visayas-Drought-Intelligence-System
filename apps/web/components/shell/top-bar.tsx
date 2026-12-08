@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle, Languages, LayoutGrid, LogIn, RotateCw } from "lucide-react";
+import { AlertTriangle, Languages, LayoutGrid, LogIn, Moon, RotateCw, Sun } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
@@ -16,6 +16,7 @@ import { apiGet } from "@/lib/api";
 import { monthLabel } from "@/lib/format";
 import { LANGS, type Lang } from "@/lib/i18n-text";
 import { useLang } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
 import { ConnectionStatus } from "./connection-status";
 import { DataFreshness } from "./data-freshness";
 import { NotificationBell } from "./notification-bell";
@@ -47,8 +48,11 @@ export function TopBar() {
 
   return (
     <header className="print:hidden sticky top-0 z-30">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-chrome">
+        {t.skipToContent}
+      </a>
       {/* Masthead: brand and site menu, like a news or weather service. */}
-      <div className="bg-forest text-white">
+      <div className="bg-chrome text-white shadow-[inset_0_-1px_0_rgb(255_255_255/0.08)]">
         <div className="flex h-14 items-center gap-6 px-4 lg:px-6">
           <Link href={hrefFor("/dashboard")} className="flex shrink-0 items-center gap-2.5 focus-visible:outline-white">
             <LogoMark className="size-6 text-white" />
@@ -65,7 +69,8 @@ export function TopBar() {
             ))}
             <AboutMenu hrefFor={hrefFor} pathname={pathname} />
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+            <ThemeToggle />
             <LanguageSelect />
             <NotificationBell />
             <AccountButton />
@@ -146,7 +151,7 @@ function AccountButton() {
   return (
     <Link
       href={href}
-      className="inline-flex h-9 items-center gap-2 rounded-md bg-white px-3 text-sm font-medium text-forest hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+      className="inline-flex h-9 items-center gap-2 rounded-md bg-white px-3 text-sm font-medium text-chrome hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
     >
       <Icon aria-hidden className="size-4" strokeWidth={1.75} />
       <span className="hidden sm:inline">{label}</span>
@@ -210,7 +215,9 @@ function LanguageSelect() {
         className="h-9 w-auto gap-1.5 rounded-md border-white/30 bg-transparent px-2.5 text-sm text-white shadow-none hover:border-white/60 [&_svg]:text-white"
       >
         <Languages aria-hidden className="size-4" strokeWidth={1.75} />
-        <SelectValue />
+        <span className="hidden sm:inline">
+          <SelectValue />
+        </span>
       </SelectTrigger>
       <SelectContent>
         {items.map((i) => (
@@ -220,5 +227,22 @@ function LanguageSelect() {
         ))}
       </SelectContent>
     </Select>
+  );
+}
+
+function ThemeToggle() {
+  const [theme, setTheme] = useTheme();
+  const { t } = useLang();
+  const dark = theme === "dark";
+  return (
+    <button
+      type="button"
+      aria-label={dark ? t.lightMode : t.darkMode}
+      title={dark ? t.lightMode : t.darkMode}
+      onClick={() => setTheme(dark ? "light" : "dark")}
+      className="grid size-9 place-items-center rounded-md border border-white/30 text-white hover:border-white/60 focus-visible:outline-white"
+    >
+      {dark ? <Sun aria-hidden className="size-4" /> : <Moon aria-hidden className="size-4" />}
+    </button>
   );
 }

@@ -530,6 +530,15 @@
             "title": "Predictions",
             "type": "array"
           },
+          "predictions_2_months": {
+            "default": [],
+            "description": "Two-months-ahead models, one per province, for two months after the selected observation month. Less reliable than `predictions`; empty when no 2-month bundle is configured.",
+            "items": {
+              "$ref": "#/components/schemas/PredictionData"
+            },
+            "title": "Predictions 2 Months",
+            "type": "array"
+          },
           "regional_summary": {
             "$ref": "#/components/schemas/CategoryCounts"
           }
@@ -1064,7 +1073,8 @@
           "provider": {
             "enum": [
               "mock",
-              "sklearn"
+              "sklearn",
+              "sklearn-h2"
             ],
             "title": "Provider",
             "type": "string"
@@ -1332,7 +1342,8 @@
           "provider": {
             "enum": [
               "mock",
-              "sklearn"
+              "sklearn",
+              "sklearn-h2"
             ],
             "title": "Provider",
             "type": "string"

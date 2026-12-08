@@ -18,6 +18,12 @@
   --ink-muted: #66736b;
   --line: #dde3dd;
   --line-strong: #66736b; /* swatch outlines; 4.97:1 on surface */
+  --on-forest: #ffffff; /* text on a forest fill */
+  --chrome: var(--forest); /* masthead */
+  --map-bg: #e9eef0;
+  --tint: #f3f6f1; /* experimental-outlook panel */
+  --halo: #ffffff; /* map label halo */
+  --float-shadow: 0 2px 10px rgb(23 56 46 / 0.14);
 
   /* shadcn mapping */
   --background: var(--ground);
@@ -47,6 +53,41 @@
   --sidebar-border: #2c5244;
 }
 
+/*
+ * Dark (default): mission-control look. Slate panels, the drought fill carries the colour.
+ * Contrast on surface #121b18: ink 14.6:1, ink-muted 6.6:1, forest 8.4:1, line-strong 4.6:1.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --forest: #5cc59a;
+  --forest-2: #3fa57c;
+  --forest-ink: #9fb2a8;
+  --ground: #0a100e;
+  --surface: #121b18;
+  --ink: #e6ece8;
+  --ink-muted: #93a29a;
+  --line: #24312c;
+  --line-strong: #7d8c84;
+  --on-forest: #06110c;
+  --chrome: #0d1513;
+  --map-bg: #0f1716;
+  --tint: #14211c;
+  --halo: #0a100e;
+  --float-shadow: 0 4px 24px rgb(0 0 0 / 0.5);
+
+  --primary-foreground: var(--on-forest);
+  --secondary: #1a2622;
+  --muted: #18231f;
+  --accent: #1a2622;
+  --destructive: #f0796d;
+
+  --sidebar: #0d1513;
+  --sidebar-foreground: #e6ece8;
+  --sidebar-accent: #1a2925;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #22302b;
+}
+
 @theme inline {
   --color-forest: var(--forest);
   --color-forest-2: var(--forest-2);
@@ -57,6 +98,10 @@
   --color-ink-muted: var(--ink-muted);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-on-forest: var(--on-forest);
+  --color-chrome: var(--chrome);
+  --color-map-bg: var(--map-bg);
+  --color-tint: var(--tint);
   --color-severity-none: var(--severity-none);
   --color-severity-moderate: var(--severity-moderate);
   --color-severity-severe: var(--severity-severe);
@@ -109,8 +154,8 @@
     @apply bg-background text-foreground font-sans antialiased;
   }
   ::selection {
-    background: #c9d6ce;
-    color: var(--forest);
+    background: var(--forest);
+    color: var(--on-forest);
   }
   :focus-visible {
     outline: 2px solid var(--forest-2);
@@ -120,7 +165,7 @@
     text-underline-offset: 3px;
   }
   * {
-    scrollbar-color: #b9c4bc transparent;
+    scrollbar-color: var(--line-strong) transparent;
     scrollbar-width: thin;
   }
 }
@@ -146,7 +191,7 @@
 .tig-map.leaflet-container {
   isolation: isolate;
   z-index: 0;
-  background: #e9eef0;
+  background: var(--map-bg);
   font-family: var(--font-sans);
 }
 .tig-map path.leaflet-interactive:focus-visible {
@@ -155,7 +200,7 @@
   stroke-width: 3px;
 }
 .tig-map .leaflet-control-attribution {
-  background: rgb(255 255 255 / 0.9);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
   color: var(--ink-muted);
   font-size: 11px;
 }
@@ -163,12 +208,21 @@
   border: 1px solid var(--line);
   border-radius: 6px;
   box-shadow: 0 2px 8px rgb(32 41 35 / 0.12);
+  background: var(--surface);
   color: var(--ink);
   font-size: 13px;
   padding: 4px 8px;
 }
 .tig-map .leaflet-bar a {
   color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line);
+}
+.tig-map .leaflet-control-attribution a {
+  color: var(--forest);
+}
+.tig-tooltip::before {
+  display: none;
 }
 
 /* Print: reports print as plain pages with provenance; app chrome is hidden via print:hidden. */
@@ -220,7 +274,7 @@
 .tig-city {
   color: var(--ink);
   pointer-events: none;
-  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff;
+  text-shadow: 0 0 2px var(--halo), 0 0 2px var(--halo), 0 0 3px var(--halo);
   white-space: nowrap;
 }
 .tig-province-level {
@@ -269,8 +323,9 @@
   font-size: 11px;
   font-weight: 500;
   pointer-events: none;
-  text-shadow: 0 0 2px #fff, 0 0 2px #fff, 0 0 3px #fff;
+  text-shadow: 0 0 2px var(--halo), 0 0 2px var(--halo), 0 0 3px var(--halo);
   transform: translate(-50%, -50%);
   white-space: nowrap;
   width: max-content !important;
 }
+.tig-hillshade { mix-blend-mode: multiply; }

@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AttributionControl, GeoJSON, MapContainer, Marker, Pane, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import { signed } from "@/lib/format";
 import { useLang } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
 import { DICT, type Lang, severityText } from "@/lib/i18n-text";
 import { severityFor } from "@/lib/severity";
 
@@ -130,6 +131,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
   const [zoom, setZoom] = useState(0);
   const towns = useTowns();
   const { lang, t } = useLang();
+  const dark = useTheme()[0] === "dark";
   const latest = useRef({ classes, selected, onSelect, monthText, dimmed, details, lang });
   latest.current = { classes, selected, onSelect, monthText, dimmed, details, lang };
   const bounds = useMemo(() => L.geoJSON(boundaries).getBounds(), [boundaries]);
@@ -148,6 +150,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
     [towns.data],
   );
   const showTowns = zoom >= TOWN_ZOOM && zoom < TOWN_ZOOM_END;
+  const townStyle: L.PathOptions = { color: dark ? "#0A100E" : "#3F4A44", weight: 0.8, opacity: 0.55, fillColor: "#000", fillOpacity: 0 };
 
   const styleFor = (f?: Feature): L.PathOptions => {
     const s = severityFor(latest.current.classes[code(f)]);
@@ -156,8 +159,8 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       fillColor: s.key === "missing" ? `url(#${HATCH_ID})` : s.color,
       fillOpacity: latest.current.dimmed.includes(code(f)) ? 0.2 : 1,
       // Dark outline: pale classes (no drought, moderate) need an edge against the light base map.
-      color: isSel ? "#17382E" : "#3F4A44",
-      weight: isSel ? 3 : 1.25,
+      color: isSel ? (dark ? "#FFFFFF" : "#17382E") : dark ? "#0A100E" : "#3F4A44",
+      weight: isSel ? 3 : 2.25, // heavier than town lines (0.8) so provinces still read as units
       opacity: isSel ? 1 : 0.85,
     };
   };
@@ -175,7 +178,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       if (code(layer.feature) === selected) layer.bringToFront();
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [classes, selected, monthText, dimmed.join(), details, lang]);
+  }, [classes, selected, monthText, dimmed.join(), details, lang, dark]);
 
   return (
     <MapContainer
@@ -189,13 +192,21 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
     >
       {/* Base map without names, then a names-only layer above the drought fill so no label sits under the colour. */}
       <TileLayer
-        url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+        url={`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${dark ? "Dark" : "Light"}_Gray_Base/MapServer/tile/{z}/{y}/{x}`}
         maxZoom={16}
-        attribution="Base map &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors"
+        attribution="Base map and hillshade &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors"
       />
+      {/* Terrain shading multiplied over the fill so the islands read as land, not flat shapes. */}
+      <Pane name="hillshade" className="tig-hillshade" style={{ zIndex: 440, pointerEvents: "none" }}>
+        <TileLayer
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}"
+          maxZoom={16}
+          opacity={0.35}
+        />
+      </Pane>
       <Pane name="place-names" style={{ zIndex: 450, pointerEvents: "none" }}>
         <TileLayer
-          url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+          url={`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${dark ? "Dark" : "Light"}_Gray_Reference/MapServer/tile/{z}/{y}/{x}`}
           maxZoom={16}
         />
       </Pane>
@@ -235,11 +246,19 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       <ZoomWatch onZoom={setZoom} />
       <CtrlWheelZoom />
       {/* Town and city outlines. Drought is computed per province, so a town shows its province's value. */}
-      {towns.data && zoom >= TOWN_ZOOM && (
+      {/* Always drawn above the province fill so every municipality is visible; hover lifts one out. */}
+      {towns.data && (
         <GeoJSON
+          key={dark ? "towns-dark" : "towns-light"}
           data={towns.data}
-          style={{ color: "#3F4A44", weight: 0.75, opacity: 0.6, fillOpacity: 0, dashArray: "3 3" }}
+          style={townStyle}
           onEachFeature={(f, layer) => {
+            const path = layer as L.Path;
+            path.on("mouseover", () => {
+              path.setStyle({ color: dark ? "#FFFFFF" : "#17382E", weight: 2.5, opacity: 1 });
+              path.bringToFront();
+            });
+            path.on("mouseout", () => path.setStyle(townStyle));
             const prov = String(f.properties?.province ?? "");
             (layer as L.Path).bindTooltip(
               () =>

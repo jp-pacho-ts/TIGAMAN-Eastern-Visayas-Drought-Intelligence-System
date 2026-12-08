@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     csv_max_bytes: int = 2_097_152
     prediction_provider: Literal["mock", "sklearn"] = "mock"
     model_artifact_dir: Path = Path("./models")
+    # Optional two-months-ahead bundle; None = no 2-month forecasts.
+    model_h2_artifact_dir: Path | None = None
+    model_h2_pinned_sha256: dict[str, str] = {}
     # Reviewed SHA-256 per model file, e.g. {"knn_regressor.joblib": "<hash>"}; detects swapped files.
     model_pinned_sha256: dict[str, str] = {}
     api_base_url: str = "http://localhost:8000"

@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { DemoBadge } from "@/components/demo-badge";
 import { DroughtProbability } from "@/components/drought-probability";
 import { useProvinceNames } from "@/components/map/choropleth";
-import { OutlookPanel } from "@/components/outlook-panel";
+import { OutlookPanel, useLatestOni } from "@/components/outlook-panel";
 import { PageHeader } from "@/components/page-header";
 import { SeverityLabel } from "@/components/severity-swatch";
 import { PredictionsSkeleton } from "@/components/skeletons";
@@ -55,6 +55,7 @@ export function PredictionsView() {
   const names = useProvinceNames();
   const { t, lang } = useLang();
   const dash = useDashboard(province, month);
+  const oni = useLatestOni(dash.data?.data.month);
   const shown = dash.data?.data.month;
   const history = useQuery({
     queryKey: ["prediction-history", province, shown],
@@ -97,7 +98,7 @@ export function PredictionsView() {
       {header}
       <div className="flex flex-col gap-4">
         <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
-          <OutlookPanel prediction={p}>
+          <OutlookPanel prediction={p} oni={oni}>
             {p ? (
               <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3 text-xs sm:grid-cols-3">
                 <div>

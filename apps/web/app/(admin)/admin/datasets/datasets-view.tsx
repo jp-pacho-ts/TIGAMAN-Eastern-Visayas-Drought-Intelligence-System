@@ -218,7 +218,7 @@ function ImportFlow() {
               />
             </label>
             {file && <span className="num max-w-64 truncate text-sm text-ink">{file.name} ({Math.ceil(file.size / 1024)} KB)</span>}
-            <Button type="button" onClick={validate} disabled={!file || !!fileError || s.step === "validating"} className="h-9 rounded-md bg-forest text-white hover:bg-forest/90">
+            <Button type="button" onClick={validate} disabled={!file || !!fileError || s.step === "validating"} className="h-9 rounded-md bg-forest text-on-forest hover:bg-forest/90">
               {s.step === "validating" ? "Checking rows…" : "Check rows"}
             </Button>
           </div>
@@ -252,7 +252,7 @@ function ImportFlow() {
             ) : null}
             <div className="flex flex-wrap gap-2">
               {s.validation.accepted > 0 && (
-                <Button type="button" onClick={confirm} disabled={!s.canImport || s.step === "importing"} className="h-9 rounded-md bg-forest text-white hover:bg-forest/90">
+                <Button type="button" onClick={confirm} disabled={!s.canImport || s.step === "importing"} className="h-9 rounded-md bg-forest text-on-forest hover:bg-forest/90">
                   {s.step === "importing" ? "Importing…" : `Import ${rows(s.validation.accepted)}`}
                 </Button>
               )}

@@ -16,7 +16,7 @@ const ProvinceMap = dynamic(() => import("./province-map"), {
 });
 
 function MapPlaceholder({ text }: { text: string }) {
-  return <div className="grid size-full place-items-center bg-[#E9EEF0] text-sm text-ink-muted">{text}</div>;
+  return <div className="grid size-full place-items-center bg-map-bg text-sm text-ink-muted">{text}</div>;
 }
 
 export function useBoundaries() {

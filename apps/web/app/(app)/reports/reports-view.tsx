@@ -55,7 +55,7 @@ function ExportForm({ type, title, what, months, provinces }: (typeof TYPES)[num
           </select>
         </label>
       </div>
-      <button type="submit" className="mt-auto inline-flex h-9 items-center justify-center gap-2 rounded-md bg-forest px-3 text-sm font-medium text-white hover:bg-forest-2">
+      <button type="submit" className="mt-auto inline-flex h-9 items-center justify-center gap-2 rounded-md bg-forest px-3 text-sm font-medium text-on-forest hover:bg-forest-2">
         <Download aria-hidden className="size-4" />
         Download CSV
       </button>
