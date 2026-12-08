@@ -48,6 +48,9 @@ export function TopBar() {
 
   return (
     <header className="print:hidden sticky top-0 z-30">
+      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-chrome">
+        {t.skipToContent}
+      </a>
       {/* Masthead: brand and site menu, like a news or weather service. */}
       <div className="bg-chrome text-white shadow-[inset_0_-1px_0_rgb(255_255_255/0.08)]">
         <div className="flex h-14 items-center gap-6 px-4 lg:px-6">
@@ -66,7 +69,7 @@ export function TopBar() {
             ))}
             <AboutMenu hrefFor={hrefFor} pathname={pathname} />
           </nav>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <ThemeToggle />
             <LanguageSelect />
             <NotificationBell />
@@ -212,7 +215,9 @@ function LanguageSelect() {
         className="h-9 w-auto gap-1.5 rounded-md border-white/30 bg-transparent px-2.5 text-sm text-white shadow-none hover:border-white/60 [&_svg]:text-white"
       >
         <Languages aria-hidden className="size-4" strokeWidth={1.75} />
-        <SelectValue />
+        <span className="hidden sm:inline">
+          <SelectValue />
+        </span>
       </SelectTrigger>
       <SelectContent>
         {items.map((i) => (

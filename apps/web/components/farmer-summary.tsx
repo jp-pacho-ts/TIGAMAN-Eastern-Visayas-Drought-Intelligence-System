@@ -28,9 +28,9 @@ export function FarmerSummary({ rows, monthText }: { rows: FarmerRow[]; monthTex
   return (
     <section aria-labelledby="farmer-title" className="border-b border-line py-6">
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="farmer-title" className="text-xl font-semibold text-ink">
+        <h3 id="farmer-title" className="text-lg font-semibold text-ink">
           {t.farmerTitle} <span className="text-base font-normal text-ink-muted">· {monthText}</span>
-        </h2>
+        </h3>
       </div>
       <table className="mt-4 w-full text-[15px]">
         <thead>
