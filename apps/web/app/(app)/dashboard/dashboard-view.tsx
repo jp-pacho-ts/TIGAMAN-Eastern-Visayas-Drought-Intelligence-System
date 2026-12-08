@@ -42,7 +42,8 @@ const float = "rounded-md border border-line bg-surface shadow-[var(--float-shad
 export function DashboardView() {
   const [province, setProvince] = useUrlState("province");
   const [month, setMonth] = useUrlState("month");
-  const [layer, setLayer] = useState<Layer>("observed");
+  // null = not chosen yet: open on the forecast (the app's purpose), fall back to observed when none is issued.
+  const [chosenLayer, setLayer] = useState<Layer | null>(null);
   const [playing, setPlaying] = useState(false);
   const wide = useWide();
   const names = useProvinceNames();
@@ -84,6 +85,7 @@ export function DashboardView() {
   const top = (province && stories.find((s) => s.province === province)) || stories.find((s) => s.classId != null && s.classId >= 1);
   const rest = stories.filter((s) => s !== top);
   const outlook = regionalOutlook(d.predictions);
+  const layer: Layer = chosenLayer ?? (outlook ? "outlook" : "observed");
   const outlookClasses = Object.fromEntries(d.predictions.map((p) => [p.province, p.knn.derived_class]));
   const months = allMonths;
   const idx = atIdx;
@@ -107,6 +109,8 @@ export function DashboardView() {
         </div>
 
         <FarmerSummary
+          nowText={ml(shownMonth, "short")}
+          nextText={outlook ? ml(outlook.forecastMonth, "short") : undefined}
           monthText={ml(shownMonth)}
           rows={[...stories]
             .sort((a, b) => a.name.localeCompare(b.name))
@@ -230,7 +234,7 @@ export function DashboardView() {
             {layer === "observed" ? t.observedIn(ml(shownMonth)) : t.outlookFor(outlook ? ml(outlook.forecastMonth) : t.notIssued)}
           </p>
           <p className="mt-1 text-lg leading-snug font-semibold text-balance text-ink lg:text-xl">
-            {layer === "observed" ? regionHeadline(stories, shownMonth, lang) : outlookHeadline(outlook, t)}
+            {layer === "observed" ? regionHeadline(stories, shownMonth, lang) : outlookHeadline(outlook, t, lang)}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <DemoBadge meta={region.data.meta} />
@@ -245,7 +249,7 @@ export function DashboardView() {
         </div>
 
         <div role="radiogroup" aria-label="Map layer" className={cn(float, "absolute top-3 right-3 z-[500] flex p-1 lg:top-4 lg:right-4")}>
-          {(["observed", "outlook"] as const).map((l) => (
+          {(["outlook", "observed"] as const).map((l) => (
             <button
               key={l}
               type="button"
@@ -258,7 +262,9 @@ export function DashboardView() {
                 layer === l && "bg-forest text-on-forest hover:text-on-forest",
               )}
             >
-              {l === "observed" ? t.now : t.nextMonth}
+              {l === "observed"
+                ? `${ml(shownMonth, "short")} · ${t.observedTag}`
+                : `${outlook ? ml(outlook.forecastMonth, "short") : t.nextMonth} · ${t.forecastTag}`}
             </button>
           ))}
         </div>
@@ -301,9 +307,9 @@ export function DashboardView() {
   );
 }
 
-function outlookHeadline(o: ReturnType<typeof regionalOutlook>, t: Dict): string {
+function outlookHeadline(o: ReturnType<typeof regionalOutlook>, t: Dict, lang: Lang): string {
   if (!o) return t.noOutlook;
-  return t.outlookHeadline(o.counts[1] + o.counts[2] + o.counts[3], o.total);
+  return t.outlookHeadline(o.counts[1] + o.counts[2] + o.counts[3], o.total, monthLabel(o.forecastMonth, "long", lang));
 }
 
 function RegionOutlook({ outlook, t, lang, oni }: { outlook: ReturnType<typeof regionalOutlook>; t: Dict; lang: Lang; oni?: number | null }) {
@@ -314,7 +320,7 @@ function RegionOutlook({ outlook, t, lang, oni }: { outlook: ReturnType<typeof r
       {outlook && <ElNinoWarning oni={oni} className="mt-3" />}
       {outlook ? (
         <>
-          <p className="mt-3 text-[15px] text-ink">{outlookHeadline(outlook, t)}, {monthLabel(outlook.forecastMonth, "long", lang)}.</p>
+          <p className="mt-3 text-[15px] text-ink">{outlookHeadline(outlook, t, lang)}.</p>
           <ul aria-label={t.byExpectedLevel} className="mt-3 flex flex-col gap-1.5">
             {([0, 1, 2, 3] as const).map((c) => (
               <li key={c} className="flex items-center justify-between gap-3">

@@ -22,7 +22,18 @@ function Level({ lang, classId }: { lang: Lang; classId: number | null | undefin
 export type FarmerRow = { province: string; name: string; now: number | null | undefined; next: number | null | undefined };
 
 /** Plain-language drought summary per province, in the farmer's language. Colour always comes with a word. */
-export function FarmerSummary({ rows, monthText }: { rows: FarmerRow[]; monthText: string }) {
+export function FarmerSummary({
+  rows,
+  monthText,
+  nowText,
+  nextText,
+}: {
+  rows: FarmerRow[];
+  monthText: string;
+  /** Column headings as month names; relative words go stale once the forecast month has started. */
+  nowText?: string;
+  nextText?: string;
+}) {
   const { lang, t } = useLang();
   const dry = rows.some((r) => (r.now ?? 0) >= 1 || (r.next ?? 0) >= 1);
   return (
@@ -36,8 +47,8 @@ export function FarmerSummary({ rows, monthText }: { rows: FarmerRow[]; monthTex
         <thead>
           <tr className="border-b border-line text-left text-sm text-ink-muted">
             <th scope="col" className="py-2 pr-3 font-medium">{t.province}</th>
-            <th scope="col" className="py-2 pr-3 font-medium">{t.now}</th>
-            <th scope="col" className="py-2 font-medium">{t.nextMonth}</th>
+            <th scope="col" className="py-2 pr-3 font-medium">{nowText ?? t.now}</th>
+            <th scope="col" className="py-2 font-medium">{nextText ? `${nextText} · ${t.forecastTag}` : t.nextMonth}</th>
           </tr>
         </thead>
         <tbody>

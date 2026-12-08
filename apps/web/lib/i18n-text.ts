@@ -64,6 +64,8 @@ const en = {
   outlookFor: (m: string) => `Experimental outlook, ${m}`,
   outlookOn: (m: string) => `outlook for ${m}`,
   notIssued: "not issued",
+  observedTag: "Observed",
+  forecastTag: "Forecast",
   now: "Now",
   nextMonth: "Next month",
   previousMonth: "Previous month",
@@ -83,8 +85,8 @@ const en = {
   regionNext: "Next month across the region",
   experimentalNote: "Experimental outlook. Model agreement is not a measure of confidence.",
   noOutlook: "No outlook issued yet",
-  outlookHeadline: (bad: number, total: number) =>
-    bad ? `${bad} of ${total} provinces may be in drought next month` : "No province expected in drought next month",
+  outlookHeadline: (bad: number, total: number, month: string) =>
+    bad ? `${bad} of ${total} provinces may be in drought in ${month}` : `No province expected in drought in ${month}`,
   disagree: (n: number, total: number) => `Models disagree in ${n} of ${total} provinces.`,
   noOutlookFromMonth: "No outlook has been issued from this month's data.",
   byExpectedLevel: "Provinces by expected drought level next month",
@@ -168,6 +170,8 @@ const tl: typeof en = {
   outlookFor: (m) => `Pagtataya (eksperimental), ${m}`,
   outlookOn: (m) => `pagtataya para sa ${m}`,
   notIssued: "wala pa",
+  observedTag: "Naobserbahan",
+  forecastTag: "Hula",
   now: "Ngayon",
   nextMonth: "Susunod na buwan",
   previousMonth: "Nakaraang buwan",
@@ -187,8 +191,8 @@ const tl: typeof en = {
   regionNext: "Susunod na buwan sa buong rehiyon",
   experimentalNote: "Eksperimental na pagtataya. Ang pagkakasundo ng mga modelo ay hindi sukat ng katiyakan.",
   noOutlook: "Wala pang pagtataya",
-  outlookHeadline: (bad, total) =>
-    bad ? `${bad} sa ${total} lalawigan ang maaaring matuyo sa susunod na buwan` : "Walang lalawigang inaasahang matuyo sa susunod na buwan",
+  outlookHeadline: (bad, total, month) =>
+    bad ? `${bad} sa ${total} lalawigan ang maaaring matuyo sa ${month}` : `Walang lalawigang inaasahang matuyo sa ${month}`,
   disagree: (n, total) => `Hindi magkasundo ang mga modelo sa ${n} sa ${total} lalawigan.`,
   noOutlookFromMonth: "Wala pang pagtataya mula sa datos ng buwang ito.",
   byExpectedLevel: "Mga lalawigan ayon sa inaasahang tagtuyot sa susunod na buwan",
@@ -266,6 +270,8 @@ const ceb: typeof en = {
   outlookFor: (m) => `Banabana (eksperimental), ${m}`,
   outlookOn: (m) => `banabana para sa ${m}`,
   notIssued: "wala pa",
+  observedTag: "Naobserbahan",
+  forecastTag: "Panagna",
   now: "Karon",
   nextMonth: "Sunod nga bulan",
   previousMonth: "Miaging bulan",
@@ -285,8 +291,8 @@ const ceb: typeof en = {
   regionNext: "Sunod nga bulan sa tibuok rehiyon",
   experimentalNote: "Eksperimental nga banabana. Ang pagkauyon sa mga modelo dili sukod sa kasiguroan.",
   noOutlook: "Wala pay banabana",
-  outlookHeadline: (bad, total) =>
-    bad ? `${bad} sa ${total} ka probinsya ang mahimong uga sa sunod nga bulan` : "Walay probinsya nga gidahom nga uga sa sunod nga bulan",
+  outlookHeadline: (bad, total, month) =>
+    bad ? `${bad} sa ${total} ka probinsya ang mahimong uga sa ${month}` : `Walay probinsya nga gidahom nga uga sa ${month}`,
   disagree: (n, total) => `Dili magkauyon ang mga modelo sa ${n} sa ${total} ka probinsya.`,
   noOutlookFromMonth: "Wala pay banabana gikan sa datos karong bulana.",
   byExpectedLevel: "Mga probinsya sumala sa gidahom nga hulaw sa sunod nga bulan",
@@ -364,6 +370,8 @@ const war: typeof en = {
   outlookFor: (m) => `Banabana (eksperimental), ${m}`,
   outlookOn: (m) => `banabana para han ${m}`,
   notIssued: "waray pa",
+  observedTag: "Naobserbahan",
+  forecastTag: "Tagna",
   now: "Yana",
   nextMonth: "Sunod nga bulan",
   previousMonth: "Naglabay nga bulan",
@@ -383,8 +391,8 @@ const war: typeof en = {
   regionNext: "Sunod nga bulan ha bug-os nga rehiyon",
   experimentalNote: "Eksperimental nga banabana. An pag-uyon han mga modelo diri sukol han kasiguruhan.",
   noOutlook: "Waray pa banabana",
-  outlookHeadline: (bad, total) =>
-    bad ? `${bad} han ${total} ka probinsya an bangin mamara ha sunod nga bulan` : "Waray probinsya nga ginlalaoman nga mamara ha sunod nga bulan",
+  outlookHeadline: (bad, total, month) =>
+    bad ? `${bad} han ${total} ka probinsya an bangin mamara ha ${month}` : `Waray probinsya nga ginlalaoman nga mamara ha ${month}`,
   disagree: (n, total) => `Diri nag-uuyon an mga modelo ha ${n} han ${total} ka probinsya.`,
   noOutlookFromMonth: "Waray pa banabana tikang ha datos hini nga bulan.",
   byExpectedLevel: "Mga probinsya sumala han ginlalaoman nga hulaw ha sunod nga bulan",
