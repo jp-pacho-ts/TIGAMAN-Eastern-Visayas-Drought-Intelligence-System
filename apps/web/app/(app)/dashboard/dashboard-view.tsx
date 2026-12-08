@@ -7,6 +7,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { RainfallSparkline } from "@/components/charts/rainfall-sparkline";
 import { DemoBadge } from "@/components/demo-badge";
 import { FarmerSummary } from "@/components/farmer-summary";
+import { ElNinoWarning, useLatestOni } from "@/components/outlook-panel";
 import { Choropleth, MapLegend, useProvinceNames } from "@/components/map/choropleth";
 import { SeverityLabel } from "@/components/severity-swatch";
 import { DashboardSkeleton } from "@/components/skeletons";
@@ -51,6 +52,7 @@ export function DashboardView() {
 
   const d = region.data?.data;
   const shownMonth = d?.month ?? null;
+  const oni = useLatestOni(shownMonth);
   const trend = useQuery({
     queryKey: ["climate-trend", province, shownMonth],
     enabled: !!province && !!shownMonth,
@@ -122,7 +124,7 @@ export function DashboardView() {
               </p>
             </div>
             <div className={cn(!wide && "lg:border-l lg:border-line lg:pl-6")}>
-              <RegionOutlook outlook={outlook} t={t} lang={lang} />
+              <RegionOutlook outlook={outlook} t={t} lang={lang} oni={oni} />
             </div>
           </article>
         )}
@@ -155,7 +157,7 @@ export function DashboardView() {
                   <p className="text-sm text-ink-muted">{t.loadingTrend}</p>
                 )
               ) : (
-                <RegionOutlook outlook={outlook} t={t} lang={lang} />
+                <RegionOutlook outlook={outlook} t={t} lang={lang} oni={oni} />
               )}
             </div>
           </article>
@@ -169,7 +171,7 @@ export function DashboardView() {
 
         {top && province && (
           <div className="mt-6 border-t border-line pt-6">
-            <RegionOutlook outlook={outlook} t={t} lang={lang} />
+            <RegionOutlook outlook={outlook} t={t} lang={lang} oni={oni} />
           </div>
         )}
 
@@ -212,6 +214,7 @@ export function DashboardView() {
               <p className="mt-1.5 text-lg leading-snug font-semibold text-balance text-ink lg:text-xl">{picked.headline}</p>
               <p className="mt-1.5 text-sm leading-relaxed text-ink">{picked.lead}</p>
               {picked.outlook && <p className="mt-1.5 text-sm text-ink-muted">{picked.outlook}</p>}
+              {picked.outlook && <ElNinoWarning oni={oni} className="mt-2" />}
               <Link href={`/monitoring?province=${picked.province}&month=${shownMonth}`} className="mt-2 inline-block text-sm font-medium text-forest underline underline-offset-4">
                 {t.fullDetail(picked.name)}
               </Link>
@@ -303,11 +306,12 @@ function outlookHeadline(o: ReturnType<typeof regionalOutlook>, t: Dict): string
   return t.outlookHeadline(o.counts[1] + o.counts[2] + o.counts[3], o.total);
 }
 
-function RegionOutlook({ outlook, t, lang }: { outlook: ReturnType<typeof regionalOutlook>; t: Dict; lang: Lang }) {
+function RegionOutlook({ outlook, t, lang, oni }: { outlook: ReturnType<typeof regionalOutlook>; t: Dict; lang: Lang; oni?: number | null }) {
   return (
     <div>
       <h3 className="text-base font-semibold text-ink">{t.regionNext}</h3>
       <p className="mt-1 text-xs text-ink-muted">{t.experimentalNote}</p>
+      {outlook && <ElNinoWarning oni={oni} className="mt-3" />}
       {outlook ? (
         <>
           <p className="mt-3 text-[15px] text-ink">{outlookHeadline(outlook, t)}, {monthLabel(outlook.forecastMonth, "long", lang)}.</p>
