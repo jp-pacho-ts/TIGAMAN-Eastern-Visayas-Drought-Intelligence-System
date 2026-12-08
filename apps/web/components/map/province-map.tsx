@@ -150,6 +150,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
     [towns.data],
   );
   const showTowns = zoom >= TOWN_ZOOM && zoom < TOWN_ZOOM_END;
+  const townStyle: L.PathOptions = { color: dark ? "#0A100E" : "#3F4A44", weight: 0.8, opacity: 0.55, fillColor: "#000", fillOpacity: 0 };
 
   const styleFor = (f?: Feature): L.PathOptions => {
     const s = severityFor(latest.current.classes[code(f)]);
@@ -159,7 +160,7 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       fillOpacity: latest.current.dimmed.includes(code(f)) ? 0.2 : 1,
       // Dark outline: pale classes (no drought, moderate) need an edge against the light base map.
       color: isSel ? (dark ? "#FFFFFF" : "#17382E") : dark ? "#0A100E" : "#3F4A44",
-      weight: isSel ? 3 : 1.25,
+      weight: isSel ? 3 : 2.25, // heavier than town lines (0.8) so provinces still read as units
       opacity: isSel ? 1 : 0.85,
     };
   };
@@ -245,11 +246,19 @@ export default function ProvinceMap({ boundaries, classes, selected, onSelect, m
       <ZoomWatch onZoom={setZoom} />
       <CtrlWheelZoom />
       {/* Town and city outlines. Drought is computed per province, so a town shows its province's value. */}
-      {towns.data && zoom >= TOWN_ZOOM && (
+      {/* Always drawn above the province fill so every municipality is visible; hover lifts one out. */}
+      {towns.data && (
         <GeoJSON
+          key={dark ? "towns-dark" : "towns-light"}
           data={towns.data}
-          style={{ color: "#3F4A44", weight: 0.75, opacity: 0.6, fillOpacity: 0, dashArray: "3 3" }}
+          style={townStyle}
           onEachFeature={(f, layer) => {
+            const path = layer as L.Path;
+            path.on("mouseover", () => {
+              path.setStyle({ color: dark ? "#FFFFFF" : "#17382E", weight: 2.5, opacity: 1 });
+              path.bringToFront();
+            });
+            path.on("mouseout", () => path.setStyle(townStyle));
             const prov = String(f.properties?.province ?? "");
             (layer as L.Path).bindTooltip(
               () =>
