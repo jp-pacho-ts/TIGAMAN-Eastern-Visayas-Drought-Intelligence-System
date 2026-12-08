@@ -11,3 +11,4 @@
 *.joblib
 *.zip
 # reports/ is kept: small, reviewable text produced by real runs
+/data/external/
